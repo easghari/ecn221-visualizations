@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ECN 221 Mini-Book, Chapter 1: Data and Statistics</title>
+<style>
+/* Contrast ratios (WCAG 2.1 AA), light mode on #fff:
+   text #2a2a2a 14.4:1 | navy #183478 11.7:1 | link #0046a0 8.8:1 | teal #006262 7.2:1 | red #a3261a 7.6:1
+   Dark mode on #161616: text #ececec 15.3:1 | heading #a9c4ff 10.4:1 | link #8ab4ff 8.6:1 | teal #6fd6d6 10.6:1 | red #ff9d91 8.9:1 */
+:root { --bg:#fff; --text:#2a2a2a; --head:#183478; --link:#0046a0; --teal:#006262; --red:#a3261a;
+  --box:#f3f6fb; --boxline:#183478; --ex:#f4f9f4; --exline:#1c7642; --warn:#fff6ee; --warnline:#a65600;
+  --rule:#767676; --th:#e8eef8; --mark:#ffe9a8; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg:#161616; --text:#ececec; --head:#a9c4ff; --link:#8ab4ff; --teal:#6fd6d6; --red:#ff9d91;
+    --box:#1d2533; --boxline:#a9c4ff; --ex:#1b2a20; --exline:#6cd49a; --warn:#2e241a; --warnline:#ffb866;
+    --rule:#9a9a9a; --th:#26303f; --mark:#5a4a00; }
+}
+* { box-sizing: border-box; }
+html { font-size: 100%; }
+body { margin: 0; padding: 1rem 1.25rem 4rem; background: var(--bg); color: var(--text);
+  font-family: Arial, Helvetica, sans-serif; font-size: 1.0625rem; line-height: 1.6; }
+header, nav, main { max-width: 70ch; margin: 0 auto; }
+.skip { position: absolute; left: -999rem; }
+.skip:focus { position: static; display: inline-block; padding: .5rem; }
+a { color: var(--link); text-decoration: underline; }
+:focus-visible { outline: 3px solid var(--link); outline-offset: 2px; }
+main:focus { outline: none; }
+.cover { padding: 2rem 0 1rem; border-bottom: 3px solid var(--head); }
+.course { font-weight: bold; color: var(--teal); margin: 0; }
+h1 { font-size: 2rem; line-height: 1.25; color: var(--head); margin: .4rem 0 .6rem; }
+.instructor { font-weight: bold; }
+h2 { font-size: 1.5rem; line-height: 1.3; color: var(--head); margin: 3rem 0 .8rem; padding-top: .6rem;
+  border-top: 2px solid var(--rule); }
+nav h2 { border-top: 0; margin-top: 1.5rem; }
+h3 { font-size: 1.2rem; color: var(--teal); margin: 2rem 0 .5rem; }
+h4 { font-size: 1.05rem; margin: 1.4rem 0 .4rem; }
+p { margin: 0 0 1.1em; }
+li { margin-bottom: .45em; }
+nav ol { padding-left: 1.6rem; }
+strong { font-weight: bold; }
+mark { background: var(--mark); color: inherit; font-weight: bold; padding: 0 .15em; }
+.key, .example, .warn, .steps, .try { border-left: 6px solid var(--boxline); background: var(--box);
+  padding: .9rem 1.1rem .2rem; margin: 1.4rem 0; border-radius: 0 6px 6px 0; }
+.example { border-color: var(--exline); background: var(--ex); }
+.warn { border-color: var(--warnline); background: var(--warn); }
+.try { border-style: dashed; border-width: 2px 2px 2px 6px; }
+details.answer { margin: 0 0 1rem; }
+summary { cursor: pointer; font-weight: bold; color: var(--link); text-decoration: underline; padding: .3rem 0; }
+.table-wrap { overflow-x: auto; margin: 1.2rem 0 1.6rem; }
+table { border-collapse: collapse; font-size: 1rem; }
+caption { text-align: left; font-weight: bold; padding: .3rem 0 .5rem; }
+th, td { border: 1px solid var(--rule); padding: .4rem .7rem; text-align: left; vertical-align: top; }
+thead th { background: var(--th); }
+tbody th { font-weight: bold; }
+.table-wrap.wide { width: min(94vw, 58rem); position: relative; left: 50%; transform: translateX(-50%); }
+.ztable { font-size: .875rem; margin: 0 auto; } .ztable td, .ztable th { padding: .25rem .45rem; text-align: right; white-space: nowrap; }
+figure { margin: 1.5rem 0; background: #fff; border: 1px solid var(--rule); border-radius: 6px; padding: .8rem; }
+figure img { display: block; max-width: 100%; height: auto; margin: 0 auto; }
+figcaption { color: #2a2a2a; font-size: .95rem; margin-top: .5rem; }
+math { font-size: 1.1em; }
+math[display="block"] { margin: 1rem 0; overflow-x: auto; max-width: 100%; }
+@media print { body { font-size: 11pt; } .skip, nav { display: none; } h2 { break-after: avoid; }
+  .key, .example, .warn, .steps, table, figure { break-inside: avoid; } details.answer > * { display: block; } }
+
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<header class="cover">
+<p class="course">ECN 221: Business Statistics</p>
+<h1>Chapter 1 Mini-Book: Data and Statistics</h1>
+<p class="blurb">A plain-language guide to the vocabulary of data: what a data set is made of, the kinds of variables and data, how studies are run, and the difference between describing a sample and drawing conclusions about a population.</p>
+<p class="instructor">Instructor: Ehsan Asghari-Ghara</p>
+</header>
+<nav aria-labelledby="contents-h">
+<h2 id="contents-h">Contents</h2>
+<ol><li><a href="#how-to-use-this-mini-book">How to use this mini-book</a></li><li><a href="#the-building-blocks-of-a-data-set-elements-variabl">The building blocks of a data set: elements, variables, observations</a></li><li><a href="#when-the-table-shows-counts-instead-of-individual-">When the table shows counts instead of individual elements</a></li><li><a href="#two-kinds-of-variables-categorical-and-quantitativ">Two kinds of variables: categorical and quantitative</a></li><li><a href="#the-four-scales-of-measurement">The four scales of measurement</a></li><li><a href="#cross-sectional-data-and-time-series-data">Cross-sectional data and time series data</a></li><li><a href="#observational-studies-and-experimental-studies">Observational studies and experimental studies</a></li><li><a href="#why-moving-together-does-not-mean-one-causes-the-o">Why “moving together” does not mean “one causes the other”</a></li><li><a href="#population-and-sample-parameter-and-statistic">Population and sample, parameter and statistic</a></li><li><a href="#describing-a-sample-or-drawing-conclusions-about-a">Describing a sample or drawing conclusions about a population</a></li><li><a href="#one-page-summary-of-chapter-1">One-page summary of Chapter 1</a></li></ol>
+</nav>
+<main id="main" tabindex="-1">
+<h2 id="how-to-use-this-mini-book">How to use this mini-book</h2>
+<p>This mini-book assumes you are seeing these ideas for the first time. You do not need any earlier statistics or strong math: the only arithmetic in this chapter is adding, multiplying and dividing whole numbers.</p>
+<p>Each section teaches one idea, shows a worked example, warns you about the usual trap, and ends with a short “Check yourself” box. The line under each heading tells you which Reinforcement Set (RS) the section prepares you for. Read a section, try its check, then open that Reinforcement Set.</p>
+<h2 id="the-building-blocks-of-a-data-set-elements-variabl">The building blocks of a data set: elements, variables, observations</h2>
+<p><em>Prepares you for RS 01.01 (Elements, Variables, Observations).</em></p>
+<p><strong>Data</strong> are the facts and figures that are collected, analyzed and summarized. All the data collected for one study form a <strong>data set</strong>. Most data sets you will meet look like a table, and every part of that table has a name.</p>
+<div aria-label="A small data set on four hotels (scrollable table)" class="table-wrap" role="region" tabindex="0"><table>
+<caption>A small data set on four hotels</caption>
+<thead>
+<tr class="header">
+<th scope="col">Hotel</th>
+<th scope="col">Star rating (1 to 5)</th>
+<th scope="col">Nightly rate ($)</th>
+<th scope="col">Number of rooms</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th scope="row">The Marlowe</th>
+<td>5</td>
+<td>125</td>
+<td>168</td>
+</tr>
+<tr class="even">
+<th scope="row">Hotel Sonora</th>
+<td>3</td>
+<td>171</td>
+<td>84</td>
+</tr>
+<tr class="odd">
+<th scope="row">Palm Court Inn</th>
+<td>5</td>
+<td>364</td>
+<td>224</td>
+</tr>
+<tr class="even">
+<th scope="row">The Wexford</th>
+<td>3</td>
+<td>330</td>
+<td>204</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>Elements</strong> are the things the data are about. Here the elements are the hotels. Each <em>row of data</em> is one element, so this data set has 4 elements. The row of column headings is not an element.</li>
+<li>A <strong>variable</strong> is a characteristic that is recorded for every element. Here the variables are star rating, nightly rate and number of rooms: 3 variables. The first column only <em>names</em> the elements, so it is not counted as a variable.</li>
+<li>An <strong>observation</strong> is the full set of measurements for one element: one whole row. The observation for Hotel Sonora is (3, 171, 84). There is always exactly one observation per element, so 4 elements means 4 observations.</li>
+<li>A <strong>data value</strong> is one single cell: one measurement of one variable for one element.</li>
+</ul>
+<div class="key">
+<p><strong>Key idea.</strong> Rows are elements (and observations). Columns after the name column are variables. The number of data values is</p>
+<p><math aria-label="data values equals elements times variables" display="block" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">data values</mtext><mo>=</mo><mtext mathvariant="normal">elements</mtext><mo>×</mo><mtext mathvariant="normal">variables</mtext></mrow><annotation encoding="application/x-tex">\text{data values} = \text{elements} \times \text{variables}</annotation></semantics></math></p>
+</div>
+<p>For the hotel table: <math aria-label="4 times 3 equals 12" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mo>×</mo><mn>3</mn><mo>=</mo><mn>12</mn></mrow><annotation encoding="application/x-tex">4 \times 3 = 12</annotation></semantics></math> data values.</p>
+<div class="example">
+<p><strong>Worked example.</strong> A complete data set on 53 movies contains 636 data values. How many variables were recorded for each movie?</p>
+<p>Start from data values = elements × variables. We know two of the three numbers, so divide: variables <math aria-label="equals 636 divided by 53 equals 12" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>=</mo><mn>636</mn><mo>÷</mo><mn>53</mn><mo>=</mo><mn>12</mn></mrow><annotation encoding="application/x-tex">= 636 \div 53 = 12</annotation></semantics></math>.</p>
+<p>The same idea works the other way: if you know the data values and the number of variables, then elements = data values ÷ variables.</p>
+</div>
+<div class="warn">
+<p><strong>Common mistakes.</strong></p>
+<ul>
+<li>Counting the heading row as an element. Count only the rows of data.</li>
+<li>Counting the name column (Hotel, Employee, Runner) as a variable. It only labels the elements.</li>
+<li>Leaving out a column of code numbers, such as a badge number, a store number or an area code. A code is still a characteristic recorded for every element, so it <em>is</em> a variable.</li>
+<li>Counting cells when asked for observations. One observation is one whole row.</li>
+</ul>
+</div>
+<div class="try">
+<p><strong>Check yourself.</strong> A race organizer records, for each of 6 runners, the bib number, age, finish time, shoe brand and home state (the first column gives the runner’s name).</p>
+<ol type="1">
+<li>How many elements? How many observations?</li>
+<li>How many variables?</li>
+<li>How many data values?</li>
+</ol>
+<details class="answer"><summary>Show the answers</summary>
+<ol type="1">
+<li>6 elements and 6 observations (one per runner).</li>
+<li>5 variables. The bib number counts; the name column does not.</li>
+<li><math aria-label="6 times 5 equals 30" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>6</mn><mo>×</mo><mn>5</mn><mo>=</mo><mn>30</mn></mrow><annotation encoding="application/x-tex">6 \times 5 = 30</annotation></semantics></math> data values.</li>
+</ol>
+</details>
+</div>
+<h2 id="when-the-table-shows-counts-instead-of-individual-">When the table shows counts instead of individual elements</h2>
+<p><em>Prepares you for RS 01.02 (Frequency Table Counts).</em></p>
+<p>Sometimes a table does not list the elements one by one. Instead it groups them into classes and tells you <em>how many</em> elements fall in each class. This is called a frequency table (Chapter 2 is all about them).</p>
+<div aria-label="Daily miles driven by a group of delivery drivers (scrollable table)" class="table-wrap" role="region" tabindex="0"><table>
+<caption>Daily miles driven by a group of delivery drivers</caption>
+<thead>
+<tr class="header">
+<th scope="col">Miles per day</th>
+<th scope="col">Number of drivers</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th scope="row">[30 – 45)</th>
+<td>20</td>
+</tr>
+<tr class="even">
+<th scope="row">[45 – 60)</th>
+<td>6</td>
+</tr>
+<tr class="odd">
+<th scope="row">[60 – 75)</th>
+<td>11</td>
+</tr>
+<tr class="even">
+<th scope="row">[75 – 90)</th>
+<td>21</td>
+</tr>
+</tbody>
+</table></div>
+<p>The notation [30 – 45) means “from 30 up to, but not including, 45.” The square bracket includes the number next to it; the round bracket leaves it out.</p>
+<p>Read this table carefully, because the rows are <strong>not</strong> the elements any more.</p>
+<ul>
+<li><strong>Elements.</strong> The elements are the individual drivers. The second column says how many drivers are in each class, so add it up: <math aria-label="20 plus 6 plus 11 plus 21 equals 58" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>20</mn><mo>+</mo><mn>6</mn><mo>+</mo><mn>11</mn><mo>+</mo><mn>21</mn><mo>=</mo><mn>58</mn></mrow><annotation encoding="application/x-tex">20 + 6 + 11 + 21 = 58</annotation></semantics></math> drivers, so 58 elements.</li>
+<li><strong>Observations.</strong> One observation per element, so 58 observations.</li>
+<li><strong>Variables.</strong> Ask: what was actually recorded for one driver? Only one thing: the miles driven per day. So there is <strong>1 variable</strong>. The “Number of drivers” column is not a characteristic of any single driver; it is a summary count.</li>
+</ul>
+<div class="warn">
+<p><strong>Common mistake.</strong> Answering “4 elements” because the table has 4 rows, or “2 variables” because it has 2 columns. In a frequency table, add the counts to get the elements, and remember the count column is not a variable.</p>
+</div>
+<div class="try">
+<p><strong>Check yourself.</strong> A table of package weights has classes [0 – 4), [4 – 8), [8 – 12) with 34, 21 and 19 packages. How many variables, elements and observations are there?</p>
+<details class="answer"><summary>Show the answers</summary>
+<p>1 variable (weight). Elements <math aria-label="equals 34 plus 21 plus 19 equals 74" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>=</mo><mn>34</mn><mo>+</mo><mn>21</mn><mo>+</mo><mn>19</mn><mo>=</mo><mn>74</mn></mrow><annotation encoding="application/x-tex">= 34 + 21 + 19 = 74</annotation></semantics></math> packages, so 74 observations too.</p>
+</details>
+</div>
+<h2 id="two-kinds-of-variables-categorical-and-quantitativ">Two kinds of variables: categorical and quantitative</h2>
+<p><em>Prepares you for RS 01.03 (Categorical vs Quantitative).</em></p>
+<ul>
+<li>A <strong>quantitative</strong> variable tells you <em>how many</em> or <em>how much</em>. Examples: annual income in dollars, number of siblings, battery life in hours, weight of a package.</li>
+<li>A <strong>categorical</strong> variable places each element in a group or names a quality. Examples: genre of a movie, department, type of payment, level of education.</li>
+</ul>
+<div class="key">
+<p><strong>The one-question test.</strong> Ask: <em>does the average of this variable make sense?</em></p>
+<ul>
+<li>Yes → quantitative.</li>
+<li>No → categorical.</li>
+</ul>
+</div>
+<p>The average income of your customers means something. The “average genre” of a list of movies means nothing.</p>
+<div class="warn">
+<p><strong>The trap: numbers used as labels.</strong> A variable can be written with digits and still be categorical. The test still works: would averaging the numbers mean anything?</p>
+<ul>
+<li>Zip code, area code, phone number, room number, bus route number, badge number: averaging them is meaningless, so they are <strong>categorical</strong>.</li>
+<li>Codes such as 1 = married, 2 = divorced, 3 = single, or 1 = dissatisfied, 2 = neutral, 3 = satisfied: the numbers are only names for groups, so the variable is <strong>categorical</strong>.</li>
+</ul>
+</div>
+<div class="try">
+<p><strong>Check yourself.</strong> Categorical or quantitative?</p>
+<ol type="1">
+<li>Number of goals scored in a soccer match</li>
+<li>Area code of a phone number</li>
+<li>Hours of sleep last night</li>
+<li>Letter grade in a course</li>
+</ol>
+<details class="answer"><summary>Show the answers</summary>
+<ol type="1">
+<li>Quantitative (how many). 2. Categorical (a label written with digits). 3. Quantitative (how much). 4. Categorical.</li>
+</ol>
+</details>
+</div>
+<h2 id="the-four-scales-of-measurement">The four scales of measurement</h2>
+<p><em>Prepares you for RS 01.04 (Scales of Measurement).</em></p>
+<p>The scale of measurement is a finer description of a variable. Categorical variables split into two scales, and quantitative variables split into two scales.</p>
+<div aria-label="The four scales of measurement (scrollable table)" class="table-wrap" role="region" tabindex="0"><table>
+<caption>The four scales of measurement</caption>
+
+<thead>
+<tr class="header">
+<th scope="col">Scale</th>
+<th scope="col">Kind of variable</th>
+<th scope="col">What the values can do</th>
+<th scope="col">Examples</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th scope="row">Nominal</th>
+<td>Categorical</td>
+<td>Only name a group. No order.</td>
+<td>Department, payment type, phone operating system, zip code, yes/no coded as 1/0</td>
+</tr>
+<tr class="even">
+<th scope="row">Ordinal</th>
+<td>Categorical</td>
+<td>Name a group <em>and</em> the order or rank is meaningful.</td>
+<td>Letter grade, small/medium/large, star rating, class rank, low/medium/high priority, a 1 to 5 agree/disagree survey answer</td>
+</tr>
+<tr class="odd">
+<th scope="row">Interval</th>
+<td>Quantitative</td>
+<td>Differences are meaningful, but ratios are not, because zero does not mean “none.”</td>
+<td>Temperature in degrees Fahrenheit or Celsius, calendar year, SAT or ACT score</td>
+</tr>
+<tr class="even">
+<th scope="row">Ratio</th>
+<td>Quantitative</td>
+<td>Differences and ratios are meaningful; zero means “none of the quantity.”</td>
+<td>Income, distance, weight, calories, number of rooms, score on a 100-point exam</td>
+</tr>
+</tbody>
+</table></div>
+<div class="steps">
+<p><strong>A two-question recipe.</strong></p>
+<ol type="1">
+<li><em>Is the average meaningful?</em>
+<ul>
+<li><strong>No</strong> → the variable is categorical. Ask: <em>do the categories have a natural order or rank?</em> No order → <strong>nominal</strong>. Order → <strong>ordinal</strong>.</li>
+<li><strong>Yes</strong> → the variable is quantitative. Go to question 2.</li>
+</ul></li>
+<li><em>Is the ratio of two values meaningful?</em> (Does zero mean “none,” and does twice the number mean twice as much?) No → <strong>interval</strong>. Yes → <strong>ratio</strong>.</li>
+</ol>
+</div>
+<p>Why is temperature only interval? A day at 80°F is not “twice as hot” as a day at 40°F, and 0°F does not mean “no temperature.” But the <em>difference</em> is meaningful: 80°F is 40 degrees warmer than 40°F. The same goes for calendar years: the year 2000 is not “twice as late” as the year 1000, yet a company founded in 2010 is 10 years younger than one founded in 2000. ACT and SAT scores are treated the same way, because their scales do not start at a true zero.</p>
+<p>Why is a 100-point exam score ratio? Zero really means no points earned, and 80 points is twice as many points as 40.</p>
+<div class="warn">
+<p><strong>Common mistakes.</strong></p>
+<ul>
+<li>Ranks and ratings (1st, 2nd, 3rd; one to five stars; survey answers from 1 to 5) can be sorted, but the gaps between them are not measured amounts. They are <strong>ordinal</strong>, not interval or ratio.</li>
+<li>Digits used as labels (zip code, area code, 1 = yes and 0 = no) are <strong>nominal</strong>.</li>
+</ul>
+</div>
+<div class="try">
+<p><strong>Check yourself.</strong> Give the scale of measurement.</p>
+<ol type="1">
+<li>Oven temperature setting, in degrees Fahrenheit</li>
+<li>Size of a drink order (small, medium, large)</li>
+<li>Distance from home to campus, in miles</li>
+<li>Type of payment used (cash, credit card, debit card)</li>
+<li>Calendar year in which a company was founded</li>
+</ol>
+<details class="answer"><summary>Show the answers</summary>
+<ol type="1">
+<li>Interval. 2. Ordinal. 3. Ratio. 4. Nominal. 5. Interval.</li>
+</ol>
+</details>
+</div>
+<h2 id="cross-sectional-data-and-time-series-data">Cross-sectional data and time series data</h2>
+<p><em>Prepares you for RS 01.05 (Cross-Sectional vs Time Series).</em></p>
+<ul>
+<li><strong>Cross-sectional data</strong> are collected at the same, or approximately the same, point in time, across <em>many different elements</em>. It is a snapshot. Example: the rents of 80 apartments listed in Tempe this week.</li>
+<li><strong>Time series data</strong> are collected over <em>several time periods</em>, following the same thing. It is a movie. Example: the rent of one apartment in each of the last 8 years.</li>
+</ul>
+<div class="key">
+<p><strong>The test.</strong> Ask: <em>what changes from one value to the next?</em></p>
+<ul>
+<li>The <strong>element</strong> changes (different stations, stores, students, cities) while the time stays about the same → cross-sectional.</li>
+<li>The <strong>time</strong> changes (each day, week, quarter, year, birthday) while you follow the same thing → time series.</li>
+</ul>
+</div>
+<p>Look for clue words. “Each of 10 airports yesterday,” “20 universities this year,” “the 50 states in the 2020 census” point to cross-sectional data. “In each quarter over five years,” “at the end of each week,” “tested every month for two years” point to time series data.</p>
+<div class="try">
+<p><strong>Check yourself.</strong> Cross-sectional or time series?</p>
+<ol type="1">
+<li>The price of a gallon of gas at 40 different stations this morning</li>
+<li>One student’s score on each weekly quiz during a semester</li>
+<li>The number of employees at each of 30 companies on January 1</li>
+</ol>
+<details class="answer"><summary>Show the answers</summary>
+<ol type="1">
+<li>Cross-sectional. 2. Time series. 3. Cross-sectional.</li>
+</ol>
+</details>
+</div>
+<h2 id="observational-studies-and-experimental-studies">Observational studies and experimental studies</h2>
+<p><em>Prepares you for RS 01.06 (Observational vs Experimental).</em></p>
+<p>Data come from studies, and there are two kinds.</p>
+<ul>
+<li>In an <strong>experimental study</strong>, the researchers <em>assign</em> the variable of interest to the elements, usually at random. For example, doctors randomly assign patients to receive a new drug or a placebo and then compare recovery times. Because the researchers decide who gets what, they can control for other variables.</li>
+<li>In an <strong>observational study</strong>, the researchers make no attempt to control or influence the variable of interest. They only record what happens. For example, a researcher compares the lung health of people who already vape with people who do not.</li>
+</ul>
+<div class="key">
+<p><strong>The test.</strong> Ask: <em>who decided which group each element is in?</em></p>
+<ul>
+<li>The researchers decided (look for “randomly assign,” “randomly choose which …”) → experimental.</li>
+<li>The people or organizations chose for themselves, and the researchers only recorded, surveyed, reviewed records or compared what already happened → observational.</li>
+</ul>
+</div>
+<div class="warn">
+<p><strong>Common mistake.</strong> The word “compare” does not make a study an experiment. Comparing front-row students with back-row students is observational if students chose their own seats. It becomes experimental only if the professor <em>assigns</em> the seats.</p>
+<p>A survey is also observational: asking 2,000 adults how much coffee they drink changes nothing about how much coffee they drink.</p>
+</div>
+<div class="try">
+<p><strong>Check yourself.</strong> Observational or experimental?</p>
+<ol type="1">
+<li>A farm randomly chooses which plots receive a new fertilizer and compares crop yields.</li>
+<li>A company compares purchases by customers who chose to use its app with purchases by customers who did not.</li>
+</ol>
+<details class="answer"><summary>Show the answers</summary>
+<ol type="1">
+<li>Experimental (the farm assigned the fertilizer). 2. Observational (customers chose for themselves).</li>
+</ol>
+</details>
+</div>
+<h2 id="why-moving-together-does-not-mean-one-causes-the-o">Why “moving together” does not mean “one causes the other”</h2>
+<p><em>Prepares you for RS 01.07 (Correlation vs Causality).</em></p>
+<p>Two variables are <strong>correlated</strong> when they tend to move together: when one is higher, the other tends to be higher (or lower). <strong>Causality</strong> is a much stronger claim: changing one variable <em>makes</em> the other change.</p>
+<p>In observational data, two variables often move together only because a third, outside factor drives both of them. The classic example: on days when more sunglasses are sold, more ice cream is sold. Sunglasses do not cause ice cream sales. Hot, sunny weather raises both.</p>
+<div class="key">
+<p><strong>Key idea.</strong> Correlation found in observational data does not show causality, unless outside factors are controlled. That control is exactly what a randomized experiment provides.</p>
+</div>
+<div class="steps">
+<p><strong>How to find the outside factor.</strong> A good outside factor must explain <em>each</em> variable separately.</p>
+<ol type="1">
+<li>Read the relationship: “A goes with B.”</li>
+<li>For a candidate factor, ask: does it directly affect A? Does it also directly affect B?</li>
+<li>Choose the factor that answers yes to both.</li>
+</ol>
+</div>
+<div class="example">
+<p><strong>Worked examples.</strong></p>
+<ul>
+<li><em>Among elementary school children, those with larger shoe sizes read better.</em> Outside factor: the <strong>age of the child</strong>. Older children have bigger feet, and older children read better.</li>
+<li><em>On days when a beach has more lifeguards on duty, more swimmers need to be rescued.</em> Outside factor: the <strong>number of people at the beach</strong>. Crowded days get more lifeguards and also produce more rescues.</li>
+<li><em>Students who use a tutoring center earn lower grades than students who never go.</em> Outside factor: <strong>how much a student was struggling</strong> with the course. Struggling students are more likely to seek tutoring and more likely to have lower grades.</li>
+<li><em>Employees with larger offices earn higher salaries.</em> Outside factor: the employee’s <strong>rank in the company</strong>.</li>
+</ul>
+</div>
+<h2 id="population-and-sample-parameter-and-statistic">Population and sample, parameter and statistic</h2>
+<p><em>Prepares you for RS 01.08 (Population, Sample, Parameter, Statistic).</em></p>
+<ul>
+<li>The <strong>population</strong> is the set of <em>all</em> the units we are interested in.</li>
+<li>A <strong>sample</strong> is the subset of the population that we actually observe.</li>
+<li>A <strong>parameter</strong> is a number that describes the population. It is usually unknown, because we rarely see the whole population.</li>
+<li>A <strong>statistic</strong> is a number that describes the sample. It is calculated from the sample data, so it is known.</li>
+</ul>
+<p>A memory aid: <strong>p</strong>arameter goes with <strong>p</strong>opulation, and <strong>s</strong>tatistic goes with <strong>s</strong>ample.</p>
+<div class="example">
+<p><strong>Worked example.</strong> A university wants to know how many hours its 28,000 students study each week. It surveys 200 randomly selected students, who report an average of 23 hours a week; 61% of them study more than 20 hours a week.</p>
+<div aria-label="Labeling each part of the study-time survey (scrollable table)" class="table-wrap" role="region" tabindex="0"><table>
+<caption>Labeling each part of the study-time survey</caption>
+
+<thead>
+<tr class="header">
+<th scope="col">Description</th>
+<th scope="col">Label</th>
+<th scope="col">Why</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th scope="row">All 28,000 students at the university</th>
+<td>Population</td>
+<td>Everyone the question is about</td>
+</tr>
+<tr class="even">
+<th scope="row">The 200 students who were surveyed</th>
+<td>Sample</td>
+<td>The group actually observed</td>
+</tr>
+<tr class="odd">
+<th scope="row">The average of 23 hours reported by the surveyed students</th>
+<td>Statistic</td>
+<td>A summary of the sample (known)</td>
+</tr>
+<tr class="even">
+<th scope="row">The 61% of surveyed students who study more than 20 hours</th>
+<td>Statistic</td>
+<td>A summary of the sample (known)</td>
+</tr>
+<tr class="odd">
+<th scope="row">The average weekly study time of all students at the university</th>
+<td>Parameter</td>
+<td>A summary of the population (unknown)</td>
+</tr>
+<tr class="even">
+<th scope="row">The percentage of all students who study more than 20 hours a week</th>
+<td>Parameter</td>
+<td>A summary of the population (unknown)</td>
+</tr>
+</tbody>
+</table></div>
+<p>The sample has 200 elements. The population has 28,000 elements.</p>
+</div>
+<div class="steps">
+<p><strong>Recipe.</strong></p>
+<ol type="1">
+<li>Separate the two groups first. The big group the question is about is the population. The smaller group that was actually surveyed, examined or tested is the sample.</li>
+<li>For each number or summary, ask which group it describes. “Of all …” → parameter. “Of the surveyed / sampled / examined …” → statistic.</li>
+<li>If you are asked for the <em>size</em> of the sample or the population, pick the count of that group. Averages and percentages are results, not group sizes. Type the number without commas.</li>
+</ol>
+</div>
+<div class="try">
+<p><strong>Check yourself.</strong> A bank has 430,000 credit card accounts. It examines 350 of them: the average balance is $2,600, and 37% were paid in full last month. Label: (a) the 350 accounts, (b) the average balance of $2,600, (c) the percentage of all accounts that were paid in full.</p>
+<details class="answer"><summary>Show the answers</summary>
+<ol type="a">
+<li>Sample. (b) Statistic. (c) Parameter.</li>
+</ol>
+</details>
+</div>
+<h2 id="describing-a-sample-or-drawing-conclusions-about-a">Describing a sample or drawing conclusions about a population</h2>
+<p><em>Prepares you for RS 01.09 (Descriptive vs Inferential).</em></p>
+<p>Statistics has two jobs.</p>
+<ul>
+<li><strong>Descriptive statistics</strong> describe or summarize what we see in the sample, with numbers, tables or graphs. Nothing is claimed beyond the units that were observed.</li>
+<li><strong>Inferential statistics</strong> (statistical inference) use the information in a sample to draw conclusions about the population: to estimate, predict or conclude something about units that were <em>not</em> observed.</li>
+</ul>
+<div class="key">
+<p><strong>The test.</strong> Ask: <em>which group is the statement about?</em></p>
+<ul>
+<li>Only the units that were actually observed → descriptive.</li>
+<li>The whole population, based on the sample → inferential. Clue words: “estimates,” “concludes,” “all,” “everyone who will …,” “about 3% of all the phones it produces.”</li>
+</ul>
+</div>
+<div class="example">
+<p><strong>Worked examples.</strong></p>
+<ul>
+<li>“In a sample of 80 light bulbs, the average life was 1,180 hours.” → <strong>Descriptive.</strong> It reports what the 80 bulbs did.</li>
+<li>“A pie chart shows the majors of the 300 students who answered a campus survey.” → <strong>Descriptive.</strong> A graph of the sample.</li>
+<li>“Because 12 of 400 sampled phones were defective, a factory estimates that about 3% of <em>all</em> the phones it produces are defective.” → <strong>Inferential.</strong> It goes from the 400 phones to all phones.</li>
+<li>“After testing 30 cars, an automaker states that all cars of this model average about 34 miles per gallon.” → <strong>Inferential.</strong></li>
+<li>“The 30 cars that were tested averaged 34 miles per gallon.” → <strong>Descriptive.</strong> Same number, but the statement stays inside the sample.</li>
+</ul>
+</div>
+<div class="warn">
+<p><strong>Common mistake.</strong> Deciding by the kind of number (an average, a percentage) instead of by the group it talks about. The same average can be descriptive or inferential. What matters is whether the statement stops at the sample or reaches out to the population.</p>
+</div>
+<h2 id="one-page-summary-of-chapter-1">One-page summary of Chapter 1</h2>
+<div aria-label="Chapter 1 at a glance (scrollable table)" class="table-wrap" role="region" tabindex="0"><table>
+<caption>Chapter 1 at a glance</caption>
+
+<thead>
+<tr class="header">
+<th scope="col">Idea</th>
+<th scope="col">What to remember</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th scope="row">Elements</th>
+<td>The entities the data are about; one per row of data</td>
+</tr>
+<tr class="even">
+<th scope="row">Variables</th>
+<td>Characteristics recorded for every element; the name column does not count, code columns do</td>
+</tr>
+<tr class="odd">
+<th scope="row">Observations</th>
+<td>One whole row per element</td>
+</tr>
+<tr class="even">
+<th scope="row">Data values</th>
+<td>Elements × variables</td>
+</tr>
+<tr class="odd">
+<th scope="row">Frequency table</th>
+<td>Add the counts to get the elements; the count column is not a variable</td>
+</tr>
+<tr class="even">
+<th scope="row">Categorical or quantitative</th>
+<td>Does the average make sense? No → categorical; yes → quantitative</td>
+</tr>
+<tr class="odd">
+<th scope="row">Nominal, ordinal</th>
+<td>Categorical without order; categorical with order</td>
+</tr>
+<tr class="even">
+<th scope="row">Interval, ratio</th>
+<td>Quantitative without a true zero; quantitative with a true zero</td>
+</tr>
+<tr class="odd">
+<th scope="row">Cross-sectional or time series</th>
+<td>Many elements at one time; one thing over many time periods</td>
+</tr>
+<tr class="even">
+<th scope="row">Observational or experimental</th>
+<td>Researchers only record; researchers assign the variable of interest</td>
+</tr>
+<tr class="odd">
+<th scope="row">Correlation is not causality</th>
+<td>Look for an outside factor that drives both variables</td>
+</tr>
+<tr class="even">
+<th scope="row">Population, sample</th>
+<td>All the units of interest; the subset actually observed</td>
+</tr>
+<tr class="odd">
+<th scope="row">Parameter, statistic</th>
+<td>Describes the population (unknown); describes the sample (known)</td>
+</tr>
+<tr class="even">
+<th scope="row">Descriptive, inferential</th>
+<td>Summarizes the sample; concludes about the population</td>
+</tr>
+</tbody>
+</table></div>
+
+</main>
+</body>
+</html>

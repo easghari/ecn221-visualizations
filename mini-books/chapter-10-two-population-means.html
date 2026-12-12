@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ECN 221 Mini-Book, Chapter 10: Comparing Two Population Means</title>
+<style>
+/* Contrast ratios (WCAG 2.1 AA), light mode on #fff:
+   text #2a2a2a 14.4:1 | navy #183478 11.7:1 | link #0046a0 8.8:1 | teal #006262 7.2:1 | red #a3261a 7.6:1
+   Dark mode on #161616: text #ececec 15.3:1 | heading #a9c4ff 10.4:1 | link #8ab4ff 8.6:1 | teal #6fd6d6 10.6:1 | red #ff9d91 8.9:1 */
+:root { --bg:#fff; --text:#2a2a2a; --head:#183478; --link:#0046a0; --teal:#006262; --red:#a3261a;
+  --box:#f3f6fb; --boxline:#183478; --ex:#f4f9f4; --exline:#1c7642; --warn:#fff6ee; --warnline:#a65600;
+  --rule:#767676; --th:#e8eef8; --mark:#ffe9a8; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg:#161616; --text:#ececec; --head:#a9c4ff; --link:#8ab4ff; --teal:#6fd6d6; --red:#ff9d91;
+    --box:#1d2533; --boxline:#a9c4ff; --ex:#1b2a20; --exline:#6cd49a; --warn:#2e241a; --warnline:#ffb866;
+    --rule:#9a9a9a; --th:#26303f; --mark:#5a4a00; }
+}
+* { box-sizing: border-box; }
+html { font-size: 100%; }
+body { margin: 0; padding: 1rem 1.25rem 4rem; background: var(--bg); color: var(--text);
+  font-family: Arial, Helvetica, sans-serif; font-size: 1.0625rem; line-height: 1.6; }
+header, nav, main { max-width: 70ch; margin: 0 auto; }
+.skip { position: absolute; left: -999rem; }
+.skip:focus { position: static; display: inline-block; padding: .5rem; }
+a { color: var(--link); text-decoration: underline; }
+:focus-visible { outline: 3px solid var(--link); outline-offset: 2px; }
+main:focus { outline: none; }
+.cover { padding: 2rem 0 1rem; border-bottom: 3px solid var(--head); }
+.course { font-weight: bold; color: var(--teal); margin: 0; }
+h1 { font-size: 2rem; line-height: 1.25; color: var(--head); margin: .4rem 0 .6rem; }
+.instructor { font-weight: bold; }
+h2 { font-size: 1.5rem; line-height: 1.3; color: var(--head); margin: 3rem 0 .8rem; padding-top: .6rem;
+  border-top: 2px solid var(--rule); }
+nav h2 { border-top: 0; margin-top: 1.5rem; }
+h3 { font-size: 1.2rem; color: var(--teal); margin: 2rem 0 .5rem; }
+h4 { font-size: 1.05rem; margin: 1.4rem 0 .4rem; }
+p { margin: 0 0 1.1em; }
+li { margin-bottom: .45em; }
+nav ol { padding-left: 1.6rem; }
+strong { font-weight: bold; }
+mark { background: var(--mark); color: inherit; font-weight: bold; padding: 0 .15em; }
+.key, .example, .warn, .steps, .try { border-left: 6px solid var(--boxline); background: var(--box);
+  padding: .9rem 1.1rem .2rem; margin: 1.4rem 0; border-radius: 0 6px 6px 0; }
+.example { border-color: var(--exline); background: var(--ex); }
+.warn { border-color: var(--warnline); background: var(--warn); }
+.try { border-style: dashed; border-width: 2px 2px 2px 6px; }
+details.answer { margin: 0 0 1rem; }
+summary { cursor: pointer; font-weight: bold; color: var(--link); text-decoration: underline; padding: .3rem 0; }
+.table-wrap { overflow-x: auto; margin: 1.2rem 0 1.6rem; }
+table { border-collapse: collapse; font-size: 1rem; }
+caption { text-align: left; font-weight: bold; padding: .3rem 0 .5rem; }
+th, td { border: 1px solid var(--rule); padding: .4rem .7rem; text-align: left; vertical-align: top; }
+thead th { background: var(--th); }
+tbody th { font-weight: bold; }
+.table-wrap.wide { width: min(94vw, 58rem); position: relative; left: 50%; transform: translateX(-50%); }
+.ztable { font-size: .875rem; margin: 0 auto; } .ztable td, .ztable th { padding: .25rem .45rem; text-align: right; white-space: nowrap; }
+figure { margin: 1.5rem 0; background: #fff; border: 1px solid var(--rule); border-radius: 6px; padding: .8rem; }
+figure img { display: block; max-width: 100%; height: auto; margin: 0 auto; }
+figcaption { color: #2a2a2a; font-size: .95rem; margin-top: .5rem; }
+math { font-size: 1.1em; }
+math[display="block"] { margin: 1rem 0; overflow-x: auto; max-width: 100%; }
+@media print { body { font-size: 11pt; } .skip, nav { display: none; } h2 { break-after: avoid; }
+  .key, .example, .warn, .steps, table, figure { break-inside: avoid; } details.answer > * { display: block; } }
+
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<header class="cover">
+<p class="course">ECN 221: Business Statistics</p>
+<h1>Chapter 10 Mini-Book: Comparing Two Population Means</h1>
+<p class="blurb">How to estimate and test the difference between two population means, with independent samples (sigmas known or unknown) and with matched samples.</p>
+<p class="instructor">Instructor: Ehsan Asghari-Ghara</p>
+</header>
+<nav aria-labelledby="contents-h">
+<h2 id="contents-h">Contents</h2>
+<ol><li><a href="#what-you-need-before-you-start">What you need before you start</a></li><li><a href="#the-point-estimate-of-the-difference-between-two-m">The point estimate of the difference between two means</a></li><li><a href="#the-sampling-distribution-of-the-difference">The sampling distribution of the difference</a></li><li><a href="#confidence-interval-for-the-difference-when-the-si">Confidence interval for the difference when the sigmas are known</a></li><li><a href="#writing-hypotheses-about-two-means">Writing hypotheses about two means</a></li><li><a href="#testing-two-means-when-the-sigmas-are-known">Testing two means when the sigmas are known</a></li><li><a href="#degrees-of-freedom-when-the-sigmas-are-unknown">Degrees of freedom when the sigmas are unknown</a></li><li><a href="#confidence-interval-for-the-difference-when-the-si-2">Confidence interval for the difference when the sigmas are unknown</a></li><li><a href="#testing-two-means-when-the-sigmas-are-unknown">Testing two means when the sigmas are unknown</a></li><li><a href="#independent-samples-or-matched-samples">Independent samples or matched samples?</a></li><li><a href="#working-with-matched-samples-the-differences">Working with matched samples: the differences</a></li><li><a href="#the-matched-samples-t-test">The matched samples t test</a></li><li><a href="#one-page-summary-of-chapter-10">One-page summary of Chapter 10</a></li><li><a href="#tables">Tables</a></li></ol>
+</nav>
+<main id="main" tabindex="-1">
+<h2 id="what-you-need-before-you-start">What you need before you start</h2>
+<p>This chapter repeats Chapters 8 and 9 with <strong>two</strong> populations instead of one. Every idea carries over:</p>
+<ul>
+<li>point estimate ± margin of error (Chapter 8);</li>
+<li>hypotheses, test statistic, critical value, p-value, decision (Chapter 9);</li>
+<li>z when the population standard deviations are known, t when they are not.</li>
+</ul>
+<p>Only three things are new: the point estimate is a <em>difference</em>, the standard error has a new formula, and the degrees of freedom for t have a new formula.</p>
+<p>The z table and the t table are printed at the end of this mini-book.</p>
+<h3 id="new-symbols">New symbols</h3>
+<p>A subscript 1 or 2 says which population or sample a quantity belongs to.</p>
+<div aria-label="Symbols used in this chapter (scrollable table)" class="table-wrap" role="region" tabindex="0"><table>
+<caption>Symbols used in this chapter</caption>
+
+<thead>
+<tr class="header">
+<th scope="col">Symbol</th>
+<th scope="col">How to say it</th>
+<th scope="col">What it means</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th scope="row"><math aria-label="mu sub 1" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>μ</mi><mn>1</mn></msub><annotation encoding="application/x-tex">\mu_1</annotation></semantics></math>, <math aria-label="mu sub 2" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>μ</mi><mn>2</mn></msub><annotation encoding="application/x-tex">\mu_2</annotation></semantics></math></th>
+<td>“mu one,” “mu two”</td>
+<td>The means of population 1 and population 2</td>
+</tr>
+<tr class="even">
+<th scope="row"><math aria-label="mu sub 1 minus mu sub 2" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>μ</mi><mn>1</mn></msub><mo>−</mo><msub><mi>μ</mi><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">\mu_1 - \mu_2</annotation></semantics></math></th>
+<td>“mu one minus mu two”</td>
+<td>The difference between the two population means: what we want to learn about</td>
+</tr>
+<tr class="odd">
+<th scope="row"><math aria-label="x bar sub 1" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mover><mi>x</mi><mo accent="true">‾</mo></mover><mn>1</mn></msub><annotation encoding="application/x-tex">\bar{x}_1</annotation></semantics></math>, <math aria-label="x bar sub 2" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mover><mi>x</mi><mo accent="true">‾</mo></mover><mn>2</mn></msub><annotation encoding="application/x-tex">\bar{x}_2</annotation></semantics></math></th>
+<td>“x bar one,” “x bar two”</td>
+<td>The two sample means</td>
+</tr>
+<tr class="even">
+<th scope="row"><math aria-label="n sub 1" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>n</mi><mn>1</mn></msub><annotation encoding="application/x-tex">n_1</annotation></semantics></math>, <math aria-label="n sub 2" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>n</mi><mn>2</mn></msub><annotation encoding="application/x-tex">n_2</annotation></semantics></math></th>
+<td>“n one,” “n two”</td>
+<td>The two sample sizes</td>
+</tr>
+<tr class="odd">
+<th scope="row"><math aria-label="sigma sub 1" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>σ</mi><mn>1</mn></msub><annotation encoding="application/x-tex">\sigma_1</annotation></semantics></math>, <math aria-label="sigma sub 2" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>σ</mi><mn>2</mn></msub><annotation encoding="application/x-tex">\sigma_2</annotation></semantics></math></th>
+<td>“sigma one,” “sigma two”</td>
+<td>The two population standard deviations</td>
+</tr>
+<tr class="even">
+<th scope="row"><math aria-label="s sub 1" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>s</mi><mn>1</mn></msub><annotation encoding="application/x-tex">s_1</annotation></semantics></math>, <math aria-label="s sub 2" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>s</mi><mn>2</mn></msub><annotation encoding="application/x-tex">s_2</annotation></semantics></math></th>
+<td>“s one,” “s two”</td>
+<td>The two sample standard deviations</td>
+</tr>
+<tr class="odd">
+<th scope="row"><math aria-label="D sub 0" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>D</mi><mn>0</mn></msub><annotation encoding="application/x-tex">D_0</annotation></semantics></math></th>
+<td>“D naught”</td>
+<td>The hypothesized difference <math aria-label="mu sub 1 minus mu sub 2" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>μ</mi><mn>1</mn></msub><mo>−</mo><msub><mi>μ</mi><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">\mu_1 - \mu_2</annotation></semantics></math> under the null hypothesis (usually 0)</td>
+</tr>
+<tr class="even">
+<th scope="row"><math aria-label="d" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math>, <math aria-label="d bar" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mi>d</mi><mo accent="true">‾</mo></mover><annotation encoding="application/x-tex">\bar{d}</annotation></semantics></math>, <math aria-label="s sub d" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>s</mi><mi>d</mi></msub><annotation encoding="application/x-tex">s_d</annotation></semantics></math></th>
+<td>“d,” “d bar,” “s sub d”</td>
+<td>For matched samples: one difference, the mean of the differences, their standard deviation</td>
+</tr>
+<tr class="odd">
+<th scope="row"><math aria-label="mu sub d" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>μ</mi><mi>d</mi></msub><annotation encoding="application/x-tex">\mu_d</annotation></semantics></math></th>
+<td>“mu sub d”</td>
+<td>The population mean difference, for matched samples</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="the-point-estimate-of-the-difference-between-two-m">The point estimate of the difference between two means</h2>
+<p><em>Prepares you for RS 10.01 (Point Estimate of the Difference).</em></p>
+<p>The best single guess of <math aria-label="mu sub 1 minus mu sub 2" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>μ</mi><mn>1</mn></msub><mo>−</mo><msub><mi>μ</mi><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">\mu_1 - \mu_2</annotation></semantics></math> is the difference between the two sample means:</p>
+<p><math aria-label="point estimate equals x bar sub 1 minus x bar sub 2" display="block" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">point estimate</mtext><mo>=</mo><msub><mover><mi>x</mi><mo accent="true">‾</mo></mover><mn>1</mn></msub><mo>−</mo><msub><mover><mi>x</mi><mo accent="true">‾</mo></mover><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">\text{point estimate} = \bar{x}_1 - \bar{x}_2</annotation></semantics></math></p>
+<div class="key">
+<p><strong>Subtract in the order the question gives: population 1 first.</strong> The answer is negative when the second sample mean is larger. A negative difference is perfectly fine; keep the minus sign.</p>
+</div>
+<div class="example">
+<p><strong>Worked examples.</strong></p>
+<ul>
+<li>Model X (population 1) has sample mean 42.4; model Y (population 2) has sample mean 41.2. Point estimate: <math aria-label="42.4 minus 41.2 equals 1.2" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>42.4</mn><mo>−</mo><mn>41.2</mn><mo>=</mo><mn>1.2</mn></mrow><annotation encoding="application/x-tex">42.4 - 41.2 = 1.2</annotation></semantics></math>.</li>
+<li>Phone A (population 1) has sample mean 20.8; phone B (population 2) has sample mean 23.4. Point estimate: <math aria-label="20.8 minus 23.4 equals minus 2.6" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>20.8</mn><mo>−</mo><mn>23.4</mn><mo>=</mo><mo>−</mo><mn>2.6</mn></mrow><annotation encoding="application/x-tex">20.8 - 23.4 = -2.6</annotation></semantics></math>.</li>
+</ul>
+</div>
+<h2 id="the-sampling-distribution-of-the-difference">The sampling distribution of the difference</h2>
+<p><em>Prepares you for RS 10.02 (Mean and Standard Error of the Difference) and RS 10.03 (Is the Difference Normal).</em></p>
+<p>Like a single sample mean, the difference <math aria-label="x bar sub 1 minus x bar sub 2" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover><mi>x</mi><mo accent="true">‾</mo></mover><mn>1</mn></msub><mo>−</mo><msub><mover><mi>x</mi><mo accent="true">‾</mo></mover><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">\bar{x}_1 - \bar{x}_2</annotation></semantics></math> changes from one pair of samples to the next. Its sampling distribution has a center, a spread and a shape.</p>
+<p><strong>Center.</strong> The difference is an unbiased estimator:</p>
+<p><math aria-label="E of (x bar sub 1 minus x bar sub 2) equals mu sub 1 minus mu sub 2" display="block" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mrow><mo form="prefix" stretchy="true">(</mo><msub><mover><mi>x</mi><mo accent="true">‾</mo></mover><mn>1</mn></msub><mo>−</mo><msub><mover><mi>x</mi><mo accent="true">‾</mo></mover><mn>2</mn></msub><mo form="postfix" stretchy="true">)</mo></mrow><mo>=</mo><msub><mi>μ</mi><mn>1</mn></msub><mo>−</mo><msub><mi>μ</mi><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">E(\bar{x}_1 - \bar{x}_2) = \mu_1 - \mu_2</annotation></semantics></math></p>
+<p><strong>Spread.</strong> For two <strong>independent</strong> samples (two separate, unrelated groups), the standard error of the difference is</p>
+<p><math aria-label="sigma sub x bar sub 1 minus x bar sub 2 equals the square root of sigma sub 1 squared over n sub 1 plus sigma sub 2 squared over n sub 2" display="block" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>σ</mi><mrow><msub><mover><mi>x</mi><mo accent="true">‾</mo></mover><mn>1</mn></msub><mo>−</mo><msub><mover><mi>x</mi><mo accent="true">‾</mo></mover><mn>2</mn></msub></mrow></msub><mo>=</mo><msqrt><mrow><mfrac><msubsup><mi>σ</mi><mn>1</mn><mn>2</mn></msubsup><msub><mi>n</mi><mn>1</mn></msub></mfrac><mo>+</mo><mfrac><msubsup><mi>σ</mi><mn>2</mn><mn>2</mn></msubsup><msub><mi>n</mi><mn>2</mn></msub></mfrac></mrow></msqrt></mrow><annotation encoding="application/x-tex">\sigma_{\bar{x}_1 - \bar{x}_2} = \sqrt{\frac{\sigma_1^2}{n_1} + \frac{\sigma_2^2}{n_2}}</annotation></semantics></math></p>
+<div class="steps">
+<p><strong>Computing the standard error.</strong></p>
+<ol type="1">
+<li>Square each standard deviation.</li>
+<li>Divide each square by its <strong>own</strong> sample size.</li>
+<li><strong>Add</strong> the two results (add, even though the estimate is a difference).</li>
+<li>Take the square root of the sum.</li>
+</ol>
+</div>
+<div class="example">
+<p><strong>Worked examples.</strong></p>
+<ul>
+<li><p>Population means 22.8 (phone A, population 1) and 25.2 (phone B, population 2). <math aria-label="E of (x bar sub 1 minus x bar sub 2) equals 22.8 minus 25.2 equals minus 2.4" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mrow><mo form="prefix" stretchy="true">(</mo><msub><mover><mi>x</mi><mo accent="true">‾</mo></mover><mn>1</mn></msub><mo>−</mo><msub><mover><mi>x</mi><mo accent="true">‾</mo></mover><mn>2</mn></msub><mo form="postfix" stretchy="true">)</mo></mrow><mo>=</mo><mn>22.8</mn><mo>−</mo><mn>25.2</mn><mo>=</mo><mo>−</mo><mn>2.4</mn></mrow><annotation encoding="application/x-tex">E(\bar{x}_1 - \bar{x}_2) = 22.8 - 25.2 = -2.4</annotation></semantics></math>.</p></li>
+<li><p>Machine 1: <math aria-label="n sub 1 equals 36" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>n</mi><mn>1</mn></msub><mo>=</mo><mn>36</mn></mrow><annotation encoding="application/x-tex">n_1 = 36</annotation></semantics></math>, <math aria-label="sigma sub 1 equals 4" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>σ</mi><mn>1</mn></msub><mo>=</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">\sigma_1 = 4</annotation></semantics></math>. Machine 2: <math aria-label="n sub 2 equals 32" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>n</mi><mn>2</mn></msub><mo>=</mo><mn>32</mn></mrow><annotation encoding="application/x-tex">n_2 = 32</annotation></semantics></math>, <math aria-label="sigma sub 2 equals 3" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>σ</mi><mn>2</mn></msub><mo>=</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">\sigma_2 = 3</annotation></semantics></math>.</p>
+<p><math aria-label="the square root of 4 squared over 36 plus 3 squared over 32 equals the square root of 0.4444 plus 0.2813 equals the square root of 0.7257 equals 0.8519" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msqrt><mrow><mfrac displaystyle="true"><msup><mn>4</mn><mn>2</mn></msup><mn>36</mn></mfrac><mo>+</mo><mfrac displaystyle="true"><msup><mn>3</mn><mn>2</mn></msup><mn>32</mn></mfrac></mrow></msqrt><mo>=</mo><msqrt><mrow><mn>0.4444</mn><mo>+</mo><mn>0.2813</mn></mrow></msqrt><mo>=</mo><msqrt><mn>0.7257</mn></msqrt><mo>=</mo><mn>0.8519</mn></mrow><annotation encoding="application/x-tex">\sqrt{\dfrac{4^2}{36} + \dfrac{3^2}{32}} = \sqrt{0.4444 + 0.2813} = \sqrt{0.7257} = 0.8519</annotation></semantics></math>.</p></li>
+</ul>
+</div>
+<div class="warn">
+<p><strong>Common mistakes.</strong> Adding the standard deviations before squaring; forgetting the square root at the end; subtracting the two pieces because the estimate is a difference. Variability always adds.</p>
+</div>
+<p><strong>Shape.</strong></p>
+<div aria-label="When the difference between two sample means is normal (scrollable table)" class="table-wrap" role="region" tabindex="0"><table>
+<caption>When the difference between two sample means is normal</caption>
+
+<thead>
+<tr class="header">
+<th scope="col">Situation</th>
+<th scope="col">Distribution of <math aria-label="x bar sub 1 minus x bar sub 2" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover><mi>x</mi><mo accent="true">‾</mo></mover><mn>1</mn></msub><mo>−</mo><msub><mover><mi>x</mi><mo accent="true">‾</mo></mover><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">\bar{x}_1 - \bar{x}_2</annotation></semantics></math></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th scope="row">Both populations are normal (any sample sizes)</th>
+<td>Normal</td>
+</tr>
+<tr class="even">
+<th scope="row">Population shapes not known, <strong>both</strong> sample sizes at least 30</th>
+<td>Normal, at least approximately</td>
+</tr>
+<tr class="odd">
+<th scope="row">Population shapes not known, <strong>either</strong> sample smaller than 30</th>
+<td>Cannot be determined</td>
+</tr>
+</tbody>
+</table></div>
+<p>So with unknown shapes, sample sizes 36 and 60 are fine, but 30 and 26 are not (26 is below 30), and 12 and 30 are not.</p>
+<h2 id="confidence-interval-for-the-difference-when-the-si">Confidence interval for the difference when the sigmas are known</h2>
+<p><em>Prepares you for RS 10.04 (Confidence Interval Sigmas Known).</em></p>
+<p><math aria-label="(x bar sub 1 minus x bar sub 2) plus or minus z sub alpha divided by 2 the square root of sigma sub 1 squared over n sub 1 plus sigma sub 2 squared over n sub 2" display="block" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo form="prefix" stretchy="true">(</mo><msub><mover><mi>x</mi><mo accent="true">‾</mo></mover><mn>1</mn></msub><mo>−</mo><msub><mover><mi>x</mi><mo accent="true">‾</mo></mover><mn>2</mn></msub><mo form="postfix" stretchy="true">)</mo></mrow><mo>±</mo><msub><mi>z</mi><mrow><mi>α</mi><mi>/</mi><mn>2</mn></mrow></msub><mspace width="0.167em"></mspace><msqrt><mrow><mfrac><msubsup><mi>σ</mi><mn>1</mn><mn>2</mn></msubsup><msub><mi>n</mi><mn>1</mn></msub></mfrac><mo>+</mo><mfrac><msubsup><mi>σ</mi><mn>2</mn><mn>2</mn></msubsup><msub><mi>n</mi><mn>2</mn></msub></mfrac></mrow></msqrt></mrow><annotation encoding="application/x-tex">(\bar{x}_1 - \bar{x}_2) \pm z_{\alpha/2}\,\sqrt{\frac{\sigma_1^2}{n_1} + \frac{\sigma_2^2}{n_2}}</annotation></semantics></math></p>
+<div class="steps">
+<p><strong>Recipe.</strong></p>
+<ol type="1">
+<li>Point estimate: <math aria-label="x bar sub 1 minus x bar sub 2" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover><mi>x</mi><mo accent="true">‾</mo></mover><mn>1</mn></msub><mo>−</mo><msub><mover><mi>x</mi><mo accent="true">‾</mo></mover><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">\bar{x}_1 - \bar{x}_2</annotation></semantics></math>.</li>
+<li>Standard error: <math aria-label="the square root of sigma sub 1 squared divided by n sub 1 plus sigma sub 2 squared divided by n sub 2" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msqrt><mrow><msubsup><mi>σ</mi><mn>1</mn><mn>2</mn></msubsup><mi>/</mi><msub><mi>n</mi><mn>1</mn></msub><mo>+</mo><msubsup><mi>σ</mi><mn>2</mn><mn>2</mn></msubsup><mi>/</mi><msub><mi>n</mi><mn>2</mn></msub></mrow></msqrt><annotation encoding="application/x-tex">\sqrt{\sigma_1^2/n_1 + \sigma_2^2/n_2}</annotation></semantics></math>.</li>
+<li>Margin of error: <math aria-label="z sub alpha divided by 2 times" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>z</mi><mrow><mi>α</mi><mi>/</mi><mn>2</mn></mrow></msub><mo>×</mo></mrow><annotation encoding="application/x-tex">z_{\alpha/2} \times</annotation></semantics></math> standard error. (1.645 for 90%, 1.96 for 95%, 2.576 for 99%; for other levels see Chapter 8.)</li>
+<li>Interval: point estimate minus and plus the margin of error.</li>
+</ol>
+</div>
+<div class="example">
+<p><strong>Margin of error from a given standard error.</strong> The standard error is 4.02 and the confidence level is 99%: margin of error <math aria-label="equals 2.576 times 4.02 equals 10.36" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>=</mo><mn>2.576</mn><mo>×</mo><mn>4.02</mn><mo>=</mo><mn>10.36</mn></mrow><annotation encoding="application/x-tex">= 2.576 \times 4.02 = 10.36</annotation></semantics></math>.</p>
+</div>
+<div class="example">
+<p><strong>Full interval.</strong> A company compares mean call lengths, in minutes, at two call centers. Independent random samples are taken, and the population standard deviations are known.</p>
+<div aria-label="Sample results for the two call centers (scrollable table)" class="table-wrap" role="region" tabindex="0"><table>
+<caption>Sample results for the two call centers</caption>
+<thead>
+<tr class="header">
+<th scope="col">Statistic</th>
+<th scope="col">Center 1</th>
+<th scope="col">Center 2</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th scope="row">Sample size</th>
+<td>40</td>
+<td>50</td>
+</tr>
+<tr class="even">
+<th scope="row">Sample mean</th>
+<td>14.8</td>
+<td>12.5</td>
+</tr>
+<tr class="odd">
+<th scope="row">Population standard deviation</th>
+<td>6</td>
+<td>5</td>
+</tr>
+</tbody>
+</table></div>
+<p>Build a 95% confidence interval for <math aria-label="mu sub 1 minus mu sub 2" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>μ</mi><mn>1</mn></msub><mo>−</mo><msub><mi>μ</mi><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">\mu_1 - \mu_2</annotation></semantics></math>.</p>
+<ol type="1">
+<li>Point estimate: <math aria-label="14.8 minus 12.5 equals 2.3" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>14.8</mn><mo>−</mo><mn>12.5</mn><mo>=</mo><mn>2.3</mn></mrow><annotation encoding="application/x-tex">14.8 - 12.5 = 2.3</annotation></semantics></math>.</li>
+<li>Standard error: <math aria-label="the square root of 6 squared over 40 plus 5 squared over 50 equals the square root of 0.9 plus 0.5 equals the square root of 1.4 equals 1.1832" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msqrt><mrow><mfrac displaystyle="true"><msup><mn>6</mn><mn>2</mn></msup><mn>40</mn></mfrac><mo>+</mo><mfrac displaystyle="true"><msup><mn>5</mn><mn>2</mn></msup><mn>50</mn></mfrac></mrow></msqrt><mo>=</mo><msqrt><mrow><mn>0.9</mn><mo>+</mo><mn>0.5</mn></mrow></msqrt><mo>=</mo><msqrt><mn>1.4</mn></msqrt><mo>=</mo><mn>1.1832</mn></mrow><annotation encoding="application/x-tex">\sqrt{\dfrac{6^2}{40} + \dfrac{5^2}{50}} = \sqrt{0.9 + 0.5} = \sqrt{1.4} = 1.1832</annotation></semantics></math>.</li>
+<li>Margin of error: <math aria-label="1.96 times 1.1832 equals 2.32" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1.96</mn><mo>×</mo><mn>1.1832</mn><mo>=</mo><mn>2.32</mn></mrow><annotation encoding="application/x-tex">1.96 \times 1.1832 = 2.32</annotation></semantics></math>.</li>
+<li>Interval: <math aria-label="2.3 minus 2.32 equals minus 0.02" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2.3</mn><mo>−</mo><mn>2.32</mn><mo>=</mo><mo>−</mo><mn>0.02</mn></mrow><annotation encoding="application/x-tex">2.3 - 2.32 = -0.02</annotation></semantics></math> to <math aria-label="2.3 plus 2.32 equals 4.62" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2.3</mn><mo>+</mo><mn>2.32</mn><mo>=</mo><mn>4.62</mn></mrow><annotation encoding="application/x-tex">2.3 + 2.32 = 4.62</annotation></semantics></math>.</li>
+</ol>
+<p>Both samples have at least 30 observations, so the method is valid.</p>
+</div>
+<h2 id="writing-hypotheses-about-two-means">Writing hypotheses about two means</h2>
+<p><em>Prepares you for RS 10.05 (Hypotheses for Two Means).</em></p>
+<p>Hypotheses about two means are written in terms of the difference <math aria-label="mu sub 1 minus mu sub 2" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>μ</mi><mn>1</mn></msub><mo>−</mo><msub><mi>μ</mi><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">\mu_1 - \mu_2</annotation></semantics></math> and a hypothesized difference <math aria-label="D sub 0" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>D</mi><mn>0</mn></msub><annotation encoding="application/x-tex">D_0</annotation></semantics></math>.</p>
+<div class="key">
+<p><strong><math aria-label="D sub 0" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>D</mi><mn>0</mn></msub><annotation encoding="application/x-tex">D_0</annotation></semantics></math> is almost always 0.</strong> The null hypothesis is the baseline of “no difference between the two population means,” and no difference means <math aria-label="mu sub 1 minus mu sub 2 equals 0" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>μ</mi><mn>1</mn></msub><mo>−</mo><msub><mi>μ</mi><mn>2</mn></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\mu_1 - \mu_2 = 0</annotation></semantics></math>.</p>
+</div>
+<div aria-label="Forms of a test about two means (scrollable table)" class="table-wrap" role="region" tabindex="0"><table>
+<caption>Forms of a test about two means</caption>
+
+<thead>
+<tr class="header">
+<th scope="col">The belief to be supported</th>
+<th scope="col">Alternative hypothesis</th>
+<th scope="col">Form of the test</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th scope="row">The mean of population 1 is <strong>lower</strong> than the mean of population 2</th>
+<td><math aria-label="H sub a : mu sub 1 minus mu sub 2 is less than 0" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>H</mi><mi>a</mi></msub><mo>:</mo><msub><mi>μ</mi><mn>1</mn></msub><mo>−</mo><msub><mi>μ</mi><mn>2</mn></msub><mo>&lt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">H_a: \mu_1 - \mu_2 &lt; 0</annotation></semantics></math></td>
+<td>Lower-tailed</td>
+</tr>
+<tr class="even">
+<th scope="row">The mean of population 1 is <strong>higher</strong> than the mean of population 2</th>
+<td><math aria-label="H sub a : mu sub 1 minus mu sub 2 is greater than 0" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>H</mi><mi>a</mi></msub><mo>:</mo><msub><mi>μ</mi><mn>1</mn></msub><mo>−</mo><msub><mi>μ</mi><mn>2</mn></msub><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">H_a: \mu_1 - \mu_2 &gt; 0</annotation></semantics></math></td>
+<td>Upper-tailed</td>
+</tr>
+<tr class="odd">
+<th scope="row">The two means are <strong>different</strong></th>
+<td><math aria-label="H sub a : mu sub 1 minus mu sub 2 is not equal to 0" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>H</mi><mi>a</mi></msub><mo>:</mo><msub><mi>μ</mi><mn>1</mn></msub><mo>−</mo><msub><mi>μ</mi><mn>2</mn></msub><mo>≠</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">H_a: \mu_1 - \mu_2 \ne 0</annotation></semantics></math></td>
+<td>Two-tailed</td>
+</tr>
+</tbody>
+</table></div>
+<div class="warn">
+<p><strong>Watch which population is number 1.</strong> “The mean is higher in population <strong>2</strong>” means <math aria-label="mu sub 2 is greater than mu sub 1" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>μ</mi><mn>2</mn></msub><mo>&gt;</mo><msub><mi>μ</mi><mn>1</mn></msub></mrow><annotation encoding="application/x-tex">\mu_2 &gt; \mu_1</annotation></semantics></math>, which is <math aria-label="mu sub 1 minus mu sub 2 is less than 0" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>μ</mi><mn>1</mn></msub><mo>−</mo><msub><mi>μ</mi><mn>2</mn></msub><mo>&lt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\mu_1 - \mu_2 &lt; 0</annotation></semantics></math>: a <strong>lower-tailed</strong> test. Always rewrite the belief as a statement about <math aria-label="mu sub 1 minus mu sub 2" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>μ</mi><mn>1</mn></msub><mo>−</mo><msub><mi>μ</mi><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">\mu_1 - \mu_2</annotation></semantics></math> before naming the form.</p>
+</div>
+<h2 id="testing-two-means-when-the-sigmas-are-known">Testing two means when the sigmas are known</h2>
+<p><em>Prepares you for RS 10.06 (Test of Two Means Sigmas Known).</em></p>
+<p><math aria-label="z equals the fraction ((x bar sub 1 minus x bar sub 2) minus D sub 0) over (the square root of sigma sub 1 squared over n sub 1 plus sigma sub 2 squared over n sub 2)" display="block" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi><mo>=</mo><mfrac><mrow><mrow><mo form="prefix" stretchy="true">(</mo><msub><mover><mi>x</mi><mo accent="true">‾</mo></mover><mn>1</mn></msub><mo>−</mo><msub><mover><mi>x</mi><mo accent="true">‾</mo></mover><mn>2</mn></msub><mo form="postfix" stretchy="true">)</mo></mrow><mo>−</mo><msub><mi>D</mi><mn>0</mn></msub></mrow><msqrt><mrow><mfrac displaystyle="true"><msubsup><mi>σ</mi><mn>1</mn><mn>2</mn></msubsup><msub><mi>n</mi><mn>1</mn></msub></mfrac><mo>+</mo><mfrac displaystyle="true"><msubsup><mi>σ</mi><mn>2</mn><mn>2</mn></msubsup><msub><mi>n</mi><mn>2</mn></msub></mfrac></mrow></msqrt></mfrac></mrow><annotation encoding="application/x-tex">z = \frac{(\bar{x}_1 - \bar{x}_2) - D_0}{\sqrt{\dfrac{\sigma_1^2}{n_1} + \dfrac{\sigma_2^2}{n_2}}}</annotation></semantics></math></p>
+<p>Everything after the test statistic is exactly Chapter 9: critical values from the z table, p-value as a left area, right area, or twice a tail area, and reject when p-value <math aria-label="is less than or equal to alpha" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≤</mo><mi>α</mi></mrow><annotation encoding="application/x-tex">\le \alpha</annotation></semantics></math>.</p>
+<div class="example">
+<p><strong>Worked example.</strong> Use the call center data. The analyst believes the population mean is higher for center 1 than for center 2. Use <math aria-label="alpha equals 0.05" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi><mo>=</mo><mn>0.05</mn></mrow><annotation encoding="application/x-tex">\alpha = 0.05</annotation></semantics></math>.</p>
+<ol type="1">
+<li><strong>Hypotheses.</strong> <math aria-label="H sub 0 : mu sub 1 minus mu sub 2 is less than or equal to 0" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>H</mi><mn>0</mn></msub><mo>:</mo><msub><mi>μ</mi><mn>1</mn></msub><mo>−</mo><msub><mi>μ</mi><mn>2</mn></msub><mo>≤</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">H_0: \mu_1 - \mu_2 \le 0</annotation></semantics></math> and <math aria-label="H sub a : mu sub 1 minus mu sub 2 is greater than 0" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>H</mi><mi>a</mi></msub><mo>:</mo><msub><mi>μ</mi><mn>1</mn></msub><mo>−</mo><msub><mi>μ</mi><mn>2</mn></msub><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">H_a: \mu_1 - \mu_2 &gt; 0</annotation></semantics></math> (upper-tailed).</li>
+<li><strong>Validity.</strong> Both samples have at least 30 observations.</li>
+<li><strong>Test statistic.</strong> <math aria-label="z equals the fraction ((14.8 minus 12.5) minus 0) over (1.1832) equals 2.3 over 1.1832 equals 1.94" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi><mo>=</mo><mfrac displaystyle="true"><mrow><mrow><mo form="prefix" stretchy="true">(</mo><mn>14.8</mn><mo>−</mo><mn>12.5</mn><mo form="postfix" stretchy="true">)</mo></mrow><mo>−</mo><mn>0</mn></mrow><mn>1.1832</mn></mfrac><mo>=</mo><mfrac displaystyle="true"><mn>2.3</mn><mn>1.1832</mn></mfrac><mo>=</mo><mn>1.94</mn></mrow><annotation encoding="application/x-tex">z = \dfrac{(14.8 - 12.5) - 0}{1.1832} = \dfrac{2.3}{1.1832} = 1.94</annotation></semantics></math>.</li>
+<li><strong>Critical value.</strong> Upper-tailed, <math aria-label="alpha equals 0.05" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi><mo>=</mo><mn>0.05</mn></mrow><annotation encoding="application/x-tex">\alpha = 0.05</annotation></semantics></math>: <math aria-label="1.645" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1.645</mn><annotation encoding="application/x-tex">1.645</annotation></semantics></math>. Since <math aria-label="1.94 is greater than or equal to 1.645" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1.94</mn><mo>≥</mo><mn>1.645</mn></mrow><annotation encoding="application/x-tex">1.94 \ge 1.645</annotation></semantics></math>, reject.</li>
+<li><strong>p-value.</strong> Area to the right of 1.94: <math aria-label="1 minus 0.9738 equals 0.0262" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>−</mo><mn>0.9738</mn><mo>=</mo><mn>0.0262</mn></mrow><annotation encoding="application/x-tex">1 - 0.9738 = 0.0262</annotation></semantics></math>. Since <math aria-label="0.0262 is less than or equal to 0.05" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.0262</mn><mo>≤</mo><mn>0.05</mn></mrow><annotation encoding="application/x-tex">0.0262 \le 0.05</annotation></semantics></math>, reject.</li>
+<li><strong>Decision.</strong> Reject <math aria-label="H sub 0" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>H</mi><mn>0</mn></msub><annotation encoding="application/x-tex">H_0</annotation></semantics></math>. At the 0.05 level there is sufficient evidence that the mean call length is higher at center 1.</li>
+</ol>
+</div>
+<p>With <math aria-label="alpha equals 0.01" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi><mo>=</mo><mn>0.01</mn></mrow><annotation encoding="application/x-tex">\alpha = 0.01</annotation></semantics></math> the critical value would be <math aria-label="2.326" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>2.326</mn><annotation encoding="application/x-tex">2.326</annotation></semantics></math>, and <math aria-label="1.94" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1.94</mn><annotation encoding="application/x-tex">1.94</annotation></semantics></math> is below it (equivalently <math aria-label="0.0262 is greater than 0.01" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.0262</mn><mo>&gt;</mo><mn>0.01</mn></mrow><annotation encoding="application/x-tex">0.0262 &gt; 0.01</annotation></semantics></math>): do not reject.</p>
+<h2 id="degrees-of-freedom-when-the-sigmas-are-unknown">Degrees of freedom when the sigmas are unknown</h2>
+<p><em>Prepares you for RS 10.07 (Degrees of Freedom for Two Samples).</em></p>
+<p>When the population standard deviations are unknown, we use the sample standard deviations <math aria-label="s sub 1" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>s</mi><mn>1</mn></msub><annotation encoding="application/x-tex">s_1</annotation></semantics></math> and <math aria-label="s sub 2" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>s</mi><mn>2</mn></msub><annotation encoding="application/x-tex">s_2</annotation></semantics></math> and the t distribution. With two samples, the degrees of freedom come from a longer formula. It looks frightening, but it is built from only two numbers.</p>
+<div class="steps">
+<p><strong>Degrees of freedom, step by step.</strong></p>
+<ol type="1">
+<li>Compute <math aria-label="a equals s sub 1 squared over n sub 1" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>=</mo><mfrac displaystyle="true"><msubsup><mi>s</mi><mn>1</mn><mn>2</mn></msubsup><msub><mi>n</mi><mn>1</mn></msub></mfrac></mrow><annotation encoding="application/x-tex">a = \dfrac{s_1^2}{n_1}</annotation></semantics></math> and <math aria-label="b equals s sub 2 squared over n sub 2" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mo>=</mo><mfrac displaystyle="true"><msubsup><mi>s</mi><mn>2</mn><mn>2</mn></msubsup><msub><mi>n</mi><mn>2</mn></msub></mfrac></mrow><annotation encoding="application/x-tex">b = \dfrac{s_2^2}{n_2}</annotation></semantics></math>.</li>
+<li>Top: <math aria-label="(a plus b) squared" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mrow><mo form="prefix" stretchy="true">(</mo><mi>a</mi><mo>+</mo><mi>b</mi><mo form="postfix" stretchy="true">)</mo></mrow><mn>2</mn></msup><annotation encoding="application/x-tex">(a + b)^2</annotation></semantics></math>.</li>
+<li>Bottom: <math aria-label="the fraction (a squared) over (n sub 1 minus 1) plus the fraction (b squared) over (n sub 2 minus 1)" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac displaystyle="true"><msup><mi>a</mi><mn>2</mn></msup><mrow><msub><mi>n</mi><mn>1</mn></msub><mo>−</mo><mn>1</mn></mrow></mfrac><mo>+</mo><mfrac displaystyle="true"><msup><mi>b</mi><mn>2</mn></msup><mrow><msub><mi>n</mi><mn>2</mn></msub><mo>−</mo><mn>1</mn></mrow></mfrac></mrow><annotation encoding="application/x-tex">\dfrac{a^2}{n_1 - 1} + \dfrac{b^2}{n_2 - 1}</annotation></semantics></math>.</li>
+<li>Divide top by bottom.</li>
+<li><strong>Always round down</strong> to a whole number, even when the decimal part is large (62.9 becomes 62).</li>
+</ol>
+</div>
+<p><math aria-label="d f equals the fraction ((s sub 1 squared over n sub 1 plus s sub 2 squared over n sub 2) squared) over (the fraction (1) over (n sub 1 minus 1) (s sub 1 squared over n sub 1) squared plus the fraction (1) over (n sub 2 minus 1) (s sub 2 squared over n sub 2) squared)" display="block" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mi>f</mi><mo>=</mo><mfrac><msup><mrow><mo form="prefix" stretchy="true">(</mo><mfrac displaystyle="true"><msubsup><mi>s</mi><mn>1</mn><mn>2</mn></msubsup><msub><mi>n</mi><mn>1</mn></msub></mfrac><mo>+</mo><mfrac displaystyle="true"><msubsup><mi>s</mi><mn>2</mn><mn>2</mn></msubsup><msub><mi>n</mi><mn>2</mn></msub></mfrac><mo form="postfix" stretchy="true">)</mo></mrow><mn>2</mn></msup><mrow><mfrac displaystyle="true"><mn>1</mn><mrow><msub><mi>n</mi><mn>1</mn></msub><mo>−</mo><mn>1</mn></mrow></mfrac><msup><mrow><mo form="prefix" stretchy="true">(</mo><mfrac displaystyle="true"><msubsup><mi>s</mi><mn>1</mn><mn>2</mn></msubsup><msub><mi>n</mi><mn>1</mn></msub></mfrac><mo form="postfix" stretchy="true">)</mo></mrow><mn>2</mn></msup><mo>+</mo><mfrac displaystyle="true"><mn>1</mn><mrow><msub><mi>n</mi><mn>2</mn></msub><mo>−</mo><mn>1</mn></mrow></mfrac><msup><mrow><mo form="prefix" stretchy="true">(</mo><mfrac displaystyle="true"><msubsup><mi>s</mi><mn>2</mn><mn>2</mn></msubsup><msub><mi>n</mi><mn>2</mn></msub></mfrac><mo form="postfix" stretchy="true">)</mo></mrow><mn>2</mn></msup></mrow></mfrac></mrow><annotation encoding="application/x-tex">df = \frac{\left(\dfrac{s_1^2}{n_1} + \dfrac{s_2^2}{n_2}\right)^2}{\dfrac{1}{n_1 - 1}\left(\dfrac{s_1^2}{n_1}\right)^2 + \dfrac{1}{n_2 - 1}\left(\dfrac{s_2^2}{n_2}\right)^2}</annotation></semantics></math></p>
+<div class="example">
+<p><strong>Worked example.</strong> Two sections of a course take the same exam.</p>
+<div aria-label="Sample results for the two sections (scrollable table)" class="table-wrap" role="region" tabindex="0"><table>
+<caption>Sample results for the two sections</caption>
+<thead>
+<tr class="header">
+<th scope="col">Statistic</th>
+<th scope="col">Section 1</th>
+<th scope="col">Section 2</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th scope="row">Sample size</th>
+<td>35</td>
+<td>40</td>
+</tr>
+<tr class="even">
+<th scope="row">Sample mean</th>
+<td>72.5</td>
+<td>76.1</td>
+</tr>
+<tr class="odd">
+<th scope="row">Sample standard deviation</th>
+<td>8</td>
+<td>6</td>
+</tr>
+</tbody>
+</table></div>
+<ol type="1">
+<li><math aria-label="a equals 8 squared divided by 35 equals 64 divided by 35 equals 1.8286" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>=</mo><msup><mn>8</mn><mn>2</mn></msup><mi>/</mi><mn>35</mn><mo>=</mo><mn>64</mn><mi>/</mi><mn>35</mn><mo>=</mo><mn>1.8286</mn></mrow><annotation encoding="application/x-tex">a = 8^2/35 = 64/35 = 1.8286</annotation></semantics></math> and <math aria-label="b equals 6 squared divided by 40 equals 36 divided by 40 equals 0.9" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mo>=</mo><msup><mn>6</mn><mn>2</mn></msup><mi>/</mi><mn>40</mn><mo>=</mo><mn>36</mn><mi>/</mi><mn>40</mn><mo>=</mo><mn>0.9</mn></mrow><annotation encoding="application/x-tex">b = 6^2/40 = 36/40 = 0.9</annotation></semantics></math>.</li>
+<li>Top: <math aria-label="(1.8286 plus 0.9) squared equals 2.7286 squared equals 7.4451" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mrow><mo form="prefix" stretchy="true">(</mo><mn>1.8286</mn><mo>+</mo><mn>0.9</mn><mo form="postfix" stretchy="true">)</mo></mrow><mn>2</mn></msup><mo>=</mo><msup><mn>2.7286</mn><mn>2</mn></msup><mo>=</mo><mn>7.4451</mn></mrow><annotation encoding="application/x-tex">(1.8286 + 0.9)^2 = 2.7286^2 = 7.4451</annotation></semantics></math>.</li>
+<li>Bottom: <math aria-label="1.8286 squared over 34 plus 0.9 squared over 39 equals 3.3437 over 34 plus 0.81 over 39 equals 0.0983 plus 0.0208 equals 0.1191" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac displaystyle="true"><msup><mn>1.8286</mn><mn>2</mn></msup><mn>34</mn></mfrac><mo>+</mo><mfrac displaystyle="true"><msup><mn>0.9</mn><mn>2</mn></msup><mn>39</mn></mfrac><mo>=</mo><mfrac displaystyle="true"><mn>3.3437</mn><mn>34</mn></mfrac><mo>+</mo><mfrac displaystyle="true"><mn>0.81</mn><mn>39</mn></mfrac><mo>=</mo><mn>0.0983</mn><mo>+</mo><mn>0.0208</mn><mo>=</mo><mn>0.1191</mn></mrow><annotation encoding="application/x-tex">\dfrac{1.8286^2}{34} + \dfrac{0.9^2}{39} = \dfrac{3.3437}{34} + \dfrac{0.81}{39} = 0.0983 + 0.0208 = 0.1191</annotation></semantics></math>.</li>
+<li><math aria-label="7.4451 divided by 0.1191 equals 62.5" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>7.4451</mn><mo>÷</mo><mn>0.1191</mn><mo>=</mo><mn>62.5</mn></mrow><annotation encoding="application/x-tex">7.4451 \div 0.1191 = 62.5</annotation></semantics></math>.</li>
+<li>Round down: <strong>62 degrees of freedom</strong>.</li>
+</ol>
+</div>
+<p>Two shortcuts appear in the Reinforcement Sets:</p>
+<ul>
+<li>Often the question simply <strong>gives</strong> the degrees of freedom (“the degrees of freedom are 94”). Use that number.</li>
+<li>If the question says to <strong>assume the two population variances are equal</strong>, use <math aria-label="d f equals n sub 1 plus n sub 2 minus 2" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mi>f</mi><mo>=</mo><msub><mi>n</mi><mn>1</mn></msub><mo>+</mo><msub><mi>n</mi><mn>2</mn></msub><mo>−</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">df = n_1 + n_2 - 2</annotation></semantics></math>.</li>
+</ul>
+<h2 id="confidence-interval-for-the-difference-when-the-si-2">Confidence interval for the difference when the sigmas are unknown</h2>
+<p><em>Prepares you for RS 10.08 (Confidence Interval Sigmas Unknown).</em></p>
+<p><math aria-label="(x bar sub 1 minus x bar sub 2) plus or minus t sub alpha divided by 2 the square root of s sub 1 squared over n sub 1 plus s sub 2 squared over n sub 2" display="block" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo form="prefix" stretchy="true">(</mo><msub><mover><mi>x</mi><mo accent="true">‾</mo></mover><mn>1</mn></msub><mo>−</mo><msub><mover><mi>x</mi><mo accent="true">‾</mo></mover><mn>2</mn></msub><mo form="postfix" stretchy="true">)</mo></mrow><mo>±</mo><msub><mi>t</mi><mrow><mi>α</mi><mi>/</mi><mn>2</mn></mrow></msub><mspace width="0.167em"></mspace><msqrt><mrow><mfrac><msubsup><mi>s</mi><mn>1</mn><mn>2</mn></msubsup><msub><mi>n</mi><mn>1</mn></msub></mfrac><mo>+</mo><mfrac><msubsup><mi>s</mi><mn>2</mn><mn>2</mn></msubsup><msub><mi>n</mi><mn>2</mn></msub></mfrac></mrow></msqrt></mrow><annotation encoding="application/x-tex">(\bar{x}_1 - \bar{x}_2) \pm t_{\alpha/2}\,\sqrt{\frac{s_1^2}{n_1} + \frac{s_2^2}{n_2}}</annotation></semantics></math></p>
+<div class="steps">
+<p><strong>Recipe.</strong></p>
+<ol type="1">
+<li>Point estimate: <math aria-label="x bar sub 1 minus x bar sub 2" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover><mi>x</mi><mo accent="true">‾</mo></mover><mn>1</mn></msub><mo>−</mo><msub><mover><mi>x</mi><mo accent="true">‾</mo></mover><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">\bar{x}_1 - \bar{x}_2</annotation></semantics></math>.</li>
+<li>Standard error: <math aria-label="the square root of s sub 1 squared divided by n sub 1 plus s sub 2 squared divided by n sub 2" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msqrt><mrow><msubsup><mi>s</mi><mn>1</mn><mn>2</mn></msubsup><mi>/</mi><msub><mi>n</mi><mn>1</mn></msub><mo>+</mo><msubsup><mi>s</mi><mn>2</mn><mn>2</mn></msubsup><mi>/</mi><msub><mi>n</mi><mn>2</mn></msub></mrow></msqrt><annotation encoding="application/x-tex">\sqrt{s_1^2/n_1 + s_2^2/n_2}</annotation></semantics></math> (same shape as before, with <math aria-label="s" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math> in place of <math aria-label="sigma" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>σ</mi><annotation encoding="application/x-tex">\sigma</annotation></semantics></math>).</li>
+<li>Degrees of freedom: the value given, or <math aria-label="n sub 1 plus n sub 2 minus 2" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>n</mi><mn>1</mn></msub><mo>+</mo><msub><mi>n</mi><mn>2</mn></msub><mo>−</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">n_1 + n_2 - 2</annotation></semantics></math> if the variances are assumed equal, or the formula.</li>
+<li>t value: row = degrees of freedom, column = <math aria-label="alpha divided by 2" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">\alpha/2</annotation></semantics></math>.</li>
+<li>Margin of error <math aria-label="equals t times" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>=</mo><mi>t</mi><mo>×</mo></mrow><annotation encoding="application/x-tex">= t \times</annotation></semantics></math> standard error; interval = point estimate ± margin of error.</li>
+</ol>
+</div>
+<div class="example">
+<p><strong>Finding the t value.</strong> A 98% confidence interval with 86 degrees of freedom: <math aria-label="alpha divided by 2 equals 0.01" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi><mi>/</mi><mn>2</mn><mo>=</mo><mn>0.01</mn></mrow><annotation encoding="application/x-tex">\alpha/2 = 0.01</annotation></semantics></math>. Row 86, column 0.01 → <math aria-label="t equals 2.370" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>=</mo><mn>2.370</mn></mrow><annotation encoding="application/x-tex">t = 2.370</annotation></semantics></math>.</p>
+</div>
+<div class="example">
+<p><strong>Full interval.</strong> Use the two sections. Assume the two population variances are equal, and build a 90% confidence interval for <math aria-label="mu sub 1 minus mu sub 2" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>μ</mi><mn>1</mn></msub><mo>−</mo><msub><mi>μ</mi><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">\mu_1 - \mu_2</annotation></semantics></math>.</p>
+<ol type="1">
+<li>Point estimate: <math aria-label="72.5 minus 76.1 equals minus 3.6" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>72.5</mn><mo>−</mo><mn>76.1</mn><mo>=</mo><mo>−</mo><mn>3.6</mn></mrow><annotation encoding="application/x-tex">72.5 - 76.1 = -3.6</annotation></semantics></math>.</li>
+<li>Standard error: <math aria-label="the square root of 1.8286 plus 0.9 equals the square root of 2.7286 equals 1.6518" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msqrt><mrow><mn>1.8286</mn><mo>+</mo><mn>0.9</mn></mrow></msqrt><mo>=</mo><msqrt><mn>2.7286</mn></msqrt><mo>=</mo><mn>1.6518</mn></mrow><annotation encoding="application/x-tex">\sqrt{1.8286 + 0.9} = \sqrt{2.7286} = 1.6518</annotation></semantics></math>.</li>
+<li>Degrees of freedom: <math aria-label="35 plus 40 minus 2 equals 73" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>35</mn><mo>+</mo><mn>40</mn><mo>−</mo><mn>2</mn><mo>=</mo><mn>73</mn></mrow><annotation encoding="application/x-tex">35 + 40 - 2 = 73</annotation></semantics></math>.</li>
+<li><math aria-label="alpha divided by 2 equals 0.05" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi><mi>/</mi><mn>2</mn><mo>=</mo><mn>0.05</mn></mrow><annotation encoding="application/x-tex">\alpha/2 = 0.05</annotation></semantics></math>. Row 73, column 0.05 → <math aria-label="t equals 1.666" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>=</mo><mn>1.666</mn></mrow><annotation encoding="application/x-tex">t = 1.666</annotation></semantics></math>.</li>
+<li>Margin of error: <math aria-label="1.666 times 1.6518 equals 2.75" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1.666</mn><mo>×</mo><mn>1.6518</mn><mo>=</mo><mn>2.75</mn></mrow><annotation encoding="application/x-tex">1.666 \times 1.6518 = 2.75</annotation></semantics></math>. Interval: <math aria-label="minus 3.6 minus 2.75 equals minus 6.35" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>3.6</mn><mo>−</mo><mn>2.75</mn><mo>=</mo><mo>−</mo><mn>6.35</mn></mrow><annotation encoding="application/x-tex">-3.6 - 2.75 = -6.35</annotation></semantics></math> to <math aria-label="minus 3.6 plus 2.75 equals minus 0.85" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>3.6</mn><mo>+</mo><mn>2.75</mn><mo>=</mo><mo>−</mo><mn>0.85</mn></mrow><annotation encoding="application/x-tex">-3.6 + 2.75 = -0.85</annotation></semantics></math>.</li>
+</ol>
+</div>
+<div class="warn">
+<p><strong>Negative limits.</strong> When the point estimate is negative, both limits may be negative. The lower limit is the one further left on the number line: <math aria-label="minus 6.35" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>6.35</mn></mrow><annotation encoding="application/x-tex">-6.35</annotation></semantics></math> is lower than <math aria-label="minus 0.85" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>0.85</mn></mrow><annotation encoding="application/x-tex">-0.85</annotation></semantics></math>.</p>
+</div>
+<p>If the degrees of freedom are larger than the last rows of the t table, use the closest row, or a spreadsheet: <code>=T.INV(1 - 0.05, 73)</code> gives the t value with upper-tail area 0.05 and 73 degrees of freedom.</p>
+<h2 id="testing-two-means-when-the-sigmas-are-unknown">Testing two means when the sigmas are unknown</h2>
+<p><em>Prepares you for RS 10.09 (Test of Two Means Sigmas Unknown).</em></p>
+<p><math aria-label="t equals the fraction ((x bar sub 1 minus x bar sub 2) minus D sub 0) over (the square root of s sub 1 squared over n sub 1 plus s sub 2 squared over n sub 2)" display="block" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>=</mo><mfrac><mrow><mrow><mo form="prefix" stretchy="true">(</mo><msub><mover><mi>x</mi><mo accent="true">‾</mo></mover><mn>1</mn></msub><mo>−</mo><msub><mover><mi>x</mi><mo accent="true">‾</mo></mover><mn>2</mn></msub><mo form="postfix" stretchy="true">)</mo></mrow><mo>−</mo><msub><mi>D</mi><mn>0</mn></msub></mrow><msqrt><mrow><mfrac displaystyle="true"><msubsup><mi>s</mi><mn>1</mn><mn>2</mn></msubsup><msub><mi>n</mi><mn>1</mn></msub></mfrac><mo>+</mo><mfrac displaystyle="true"><msubsup><mi>s</mi><mn>2</mn><mn>2</mn></msubsup><msub><mi>n</mi><mn>2</mn></msub></mfrac></mrow></msqrt></mfrac></mrow><annotation encoding="application/x-tex">t = \frac{(\bar{x}_1 - \bar{x}_2) - D_0}{\sqrt{\dfrac{s_1^2}{n_1} + \dfrac{s_2^2}{n_2}}}</annotation></semantics></math></p>
+<div class="example">
+<p><strong>Worked example.</strong> Use the two sections. The analyst wants to test whether the two population means are different. From the degrees of freedom formula, the degrees of freedom are 62. Use <math aria-label="alpha equals 0.05" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi><mo>=</mo><mn>0.05</mn></mrow><annotation encoding="application/x-tex">\alpha = 0.05</annotation></semantics></math>.</p>
+<ol type="1">
+<li><strong>Hypotheses.</strong> <math aria-label="H sub 0 : mu sub 1 minus mu sub 2 equals 0" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>H</mi><mn>0</mn></msub><mo>:</mo><msub><mi>μ</mi><mn>1</mn></msub><mo>−</mo><msub><mi>μ</mi><mn>2</mn></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">H_0: \mu_1 - \mu_2 = 0</annotation></semantics></math> and <math aria-label="H sub a : mu sub 1 minus mu sub 2 is not equal to 0" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>H</mi><mi>a</mi></msub><mo>:</mo><msub><mi>μ</mi><mn>1</mn></msub><mo>−</mo><msub><mi>μ</mi><mn>2</mn></msub><mo>≠</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">H_a: \mu_1 - \mu_2 \ne 0</annotation></semantics></math> (two-tailed).</li>
+<li><strong>Validity.</strong> Both samples have at least 30 observations.</li>
+<li><strong>Test statistic.</strong> <math aria-label="t equals the fraction ((72.5 minus 76.1) minus 0) over (1.6518) equals the fraction (minus 3.6) over (1.6518) equals minus 2.18" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>=</mo><mfrac displaystyle="true"><mrow><mrow><mo form="prefix" stretchy="true">(</mo><mn>72.5</mn><mo>−</mo><mn>76.1</mn><mo form="postfix" stretchy="true">)</mo></mrow><mo>−</mo><mn>0</mn></mrow><mn>1.6518</mn></mfrac><mo>=</mo><mfrac displaystyle="true"><mrow><mo>−</mo><mn>3.6</mn></mrow><mn>1.6518</mn></mfrac><mo>=</mo><mo>−</mo><mn>2.18</mn></mrow><annotation encoding="application/x-tex">t = \dfrac{(72.5 - 76.1) - 0}{1.6518} = \dfrac{-3.6}{1.6518} = -2.18</annotation></semantics></math>.</li>
+<li><strong>Critical values.</strong> Two-tailed, so <math aria-label="alpha divided by 2 equals 0.025" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi><mi>/</mi><mn>2</mn><mo>=</mo><mn>0.025</mn></mrow><annotation encoding="application/x-tex">\alpha/2 = 0.025</annotation></semantics></math>. Row 62, column 0.025 → <math aria-label="plus or minus 1.999" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>±</mo><mn>1.999</mn></mrow><annotation encoding="application/x-tex">\pm 1.999</annotation></semantics></math>. Since <math aria-label="minus 2.18 is less than or equal to minus 1.999" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>2.18</mn><mo>≤</mo><mo>−</mo><mn>1.999</mn></mrow><annotation encoding="application/x-tex">-2.18 \le -1.999</annotation></semantics></math>, reject.</li>
+<li><strong>p-value.</strong> <code>=T.DIST.2T(2.18, 62)</code> <math aria-label="equals 0.0331" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>=</mo><mn>0.0331</mn></mrow><annotation encoding="application/x-tex">= 0.0331</annotation></semantics></math>. Since <math aria-label="0.0331 is less than or equal to 0.05" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.0331</mn><mo>≤</mo><mn>0.05</mn></mrow><annotation encoding="application/x-tex">0.0331 \le 0.05</annotation></semantics></math>, reject.</li>
+<li><strong>Decision.</strong> Reject <math aria-label="H sub 0" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>H</mi><mn>0</mn></msub><annotation encoding="application/x-tex">H_0</annotation></semantics></math>: the difference between the two sample means is statistically significant.</li>
+</ol>
+</div>
+<p>Spreadsheet formulas for t areas (from Chapter 9): left area <code>=T.DIST(t, df, TRUE)</code>, right area <code>=T.DIST.RT(t, df)</code>, two-tailed p-value <code>=T.DIST.2T(ABS(t), df)</code>.</p>
+<h2 id="independent-samples-or-matched-samples">Independent samples or matched samples?</h2>
+<p><em>Prepares you for RS 10.10 (Independent or Matched Samples).</em></p>
+<p>Everything so far assumed <strong>independent samples</strong>: two separate groups of participants that are not related to each other.</p>
+<p><strong>Matched samples</strong> are related: each measurement in one sample is paired with a specific measurement in the other. The most common case is the same participant measured twice.</p>
+<div aria-label="Recognizing independent and matched samples (scrollable table)" class="table-wrap" role="region" tabindex="0"><table>
+<caption>Recognizing independent and matched samples</caption>
+
+<thead>
+<tr class="header">
+<th scope="col">Study design</th>
+<th scope="col">Kind of samples</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th scope="row">The same employees rate their job satisfaction before and after a policy change</th>
+<td>Matched</td>
+</tr>
+<tr class="even">
+<th scope="row">In each pair of twins, one twin gets a training program and the other does not</th>
+<td>Matched</td>
+</tr>
+<tr class="odd">
+<th scope="row">Each of 12 drivers tests both brand A and brand B tires</th>
+<td>Matched</td>
+</tr>
+<tr class="even">
+<th scope="row">A sample of model X chargers and a separate sample of model Y chargers are monitored</th>
+<td>Independent</td>
+</tr>
+<tr class="odd">
+<th scope="row">40 customers at store 1 and 50 different customers at store 2 are surveyed</th>
+<td>Independent</td>
+</tr>
+</tbody>
+</table></div>
+<div class="key">
+<p><strong>The test.</strong> Can you draw a line from each value in one sample to its natural partner in the other (same person, same store, same twin pair)? Yes → matched. No → independent.</p>
+</div>
+<h2 id="working-with-matched-samples-the-differences">Working with matched samples: the differences</h2>
+<p><em>Prepares you for RS 10.11 (Matched Samples Differences).</em></p>
+<p>The trick with matched samples: compute one <strong>difference</strong> for each pair, and then forget the original two columns. The list of differences is a single sample, and everything from Chapters 3, 8 and 9 applies to it.</p>
+<p><math aria-label="d equals after minus before; d bar equals the fraction (the sum of d) over (n); s sub d equals the square root of (the fraction (the sum of (d minus d bar) squared) over (n minus 1))" display="block" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mo>=</mo><mtext mathvariant="normal">after</mtext><mo>−</mo><mtext mathvariant="normal">before</mtext><mspace width="2.0em"></mspace><mover><mi>d</mi><mo accent="true">‾</mo></mover><mo>=</mo><mfrac><mrow><mo>∑</mo><mi>d</mi></mrow><mi>n</mi></mfrac><mspace width="2.0em"></mspace><msub><mi>s</mi><mi>d</mi></msub><mo>=</mo><msqrt><mfrac><mrow><mo>∑</mo><msup><mrow><mo form="prefix" stretchy="true">(</mo><mi>d</mi><mo>−</mo><mover><mi>d</mi><mo accent="true">‾</mo></mover><mo form="postfix" stretchy="true">)</mo></mrow><mn>2</mn></msup></mrow><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow></mfrac></msqrt></mrow><annotation encoding="application/x-tex">d = \text{after} - \text{before} \qquad \bar{d} = \frac{\sum d}{n} \qquad s_d = \sqrt{\frac{\sum (d - \bar{d})^2}{n - 1}}</annotation></semantics></math></p>
+<p>Here <math aria-label="n" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math> is the number of <strong>pairs</strong>.</p>
+<div class="example">
+<p><strong>Worked example.</strong> Weekly sales (thousand dollars) of 5 stores before and after an advertising campaign.</p>
+<div aria-label="Differences for the five stores (scrollable table)" class="table-wrap" role="region" tabindex="0"><table style="width:100%;">
+<caption>Differences for the five stores</caption>
+
+<thead>
+<tr class="header">
+<th scope="col">Store</th>
+<th scope="col">Before</th>
+<th scope="col">After</th>
+<th scope="col"><math aria-label="d" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math> = after − before</th>
+<th scope="col"><math aria-label="d minus d bar" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mo>−</mo><mover><mi>d</mi><mo accent="true">‾</mo></mover></mrow><annotation encoding="application/x-tex">d - \bar{d}</annotation></semantics></math></th>
+<th scope="col"><math aria-label="(d minus d bar) squared" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mrow><mo form="prefix" stretchy="true">(</mo><mi>d</mi><mo>−</mo><mover><mi>d</mi><mo accent="true">‾</mo></mover><mo form="postfix" stretchy="true">)</mo></mrow><mn>2</mn></msup><annotation encoding="application/x-tex">(d - \bar{d})^2</annotation></semantics></math></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th scope="row">1</th>
+<td>46</td>
+<td>49</td>
+<td>3</td>
+<td>0.2</td>
+<td>0.04</td>
+</tr>
+<tr class="even">
+<th scope="row">2</th>
+<td>31</td>
+<td>31</td>
+<td>0</td>
+<td>−2.8</td>
+<td>7.84</td>
+</tr>
+<tr class="odd">
+<th scope="row">3</th>
+<td>48</td>
+<td>46</td>
+<td>−2</td>
+<td>−4.8</td>
+<td>23.04</td>
+</tr>
+<tr class="even">
+<th scope="row">4</th>
+<td>45</td>
+<td>54</td>
+<td>9</td>
+<td>6.2</td>
+<td>38.44</td>
+</tr>
+<tr class="odd">
+<th scope="row">5</th>
+<td>48</td>
+<td>52</td>
+<td>4</td>
+<td>1.2</td>
+<td>1.44</td>
+</tr>
+<tr class="even">
+<th scope="row">Total</th>
+<td></td>
+<td></td>
+<td>14</td>
+<td>0</td>
+<td>70.80</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>The difference for store 4 is <math aria-label="54 minus 45 equals 9" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>54</mn><mo>−</mo><mn>45</mn><mo>=</mo><mn>9</mn></mrow><annotation encoding="application/x-tex">54 - 45 = 9</annotation></semantics></math>. For store 3 it is <math aria-label="46 minus 48 equals minus 2" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>46</mn><mo>−</mo><mn>48</mn><mo>=</mo><mo>−</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">46 - 48 = -2</annotation></semantics></math>: keep the sign.</li>
+<li>Mean of the differences: <math aria-label="d bar equals 14 divided by 5 equals 2.8" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>d</mi><mo accent="true">‾</mo></mover><mo>=</mo><mn>14</mn><mi>/</mi><mn>5</mn><mo>=</mo><mn>2.8</mn></mrow><annotation encoding="application/x-tex">\bar{d} = 14/5 = 2.8</annotation></semantics></math>.</li>
+<li>Standard deviation of the differences: <math aria-label="s sub d equals the square root of (70.8 divided by (5 minus 1)) equals the square root of 17.7 equals 4.21" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>s</mi><mi>d</mi></msub><mo>=</mo><msqrt><mrow><mn>70.8</mn><mi>/</mi><mrow><mo form="prefix" stretchy="true">(</mo><mn>5</mn><mo>−</mo><mn>1</mn><mo form="postfix" stretchy="true">)</mo></mrow></mrow></msqrt><mo>=</mo><msqrt><mn>17.7</mn></msqrt><mo>=</mo><mn>4.21</mn></mrow><annotation encoding="application/x-tex">s_d = \sqrt{70.8/(5 - 1)} = \sqrt{17.7} = 4.21</annotation></semantics></math>.</li>
+</ul>
+</div>
+<div class="warn">
+<p><strong>Common mistakes.</strong> Subtracting in the wrong order (the question defines <math aria-label="d" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math>; follow it), dropping a minus sign, or dividing by <math aria-label="n" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math> instead of <math aria-label="n minus 1" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">n - 1</annotation></semantics></math> for <math aria-label="s sub d" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>s</mi><mi>d</mi></msub><annotation encoding="application/x-tex">s_d</annotation></semantics></math>.</p>
+</div>
+<h2 id="the-matched-samples-t-test">The matched samples t test</h2>
+<p><em>Prepares you for RS 10.12 (Matched Samples t Test).</em></p>
+<p>The hypotheses are about <math aria-label="mu sub d" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>μ</mi><mi>d</mi></msub><annotation encoding="application/x-tex">\mu_d</annotation></semantics></math>, the population mean difference. The baseline is “no change”: <math aria-label="mu sub d equals 0" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>μ</mi><mi>d</mi></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\mu_d = 0</annotation></semantics></math>.</p>
+<p><math aria-label="t equals the fraction (d bar minus 0) over (s sub d divided by the square root of n); with n minus 1 degrees of freedom" display="block" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>=</mo><mfrac><mrow><mover><mi>d</mi><mo accent="true">‾</mo></mover><mo>−</mo><mn>0</mn></mrow><mrow><msub><mi>s</mi><mi>d</mi></msub><mi>/</mi><msqrt><mi>n</mi></msqrt></mrow></mfrac><mspace width="2.0em"></mspace><mrow><mtext mathvariant="normal">with </mtext><mspace width="0.333em"></mspace></mrow><mi>n</mi><mo>−</mo><mn>1</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> degrees of freedom</mtext></mrow></mrow><annotation encoding="application/x-tex">t = \frac{\bar{d} - 0}{s_d/\sqrt{n}} \qquad \text{with } n - 1 \text{ degrees of freedom}</annotation></semantics></math></p>
+<p>This is the one-sample t test of Chapter 9 applied to the differences.</p>
+<div aria-label="Forms of the matched samples test (scrollable table)" class="table-wrap" role="region" tabindex="0"><table>
+<caption>Forms of the matched samples test</caption>
+
+<thead>
+<tr class="header">
+<th scope="col">Belief</th>
+<th scope="col">Alternative</th>
+<th scope="col">Form</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th scope="row">The mean difference is greater than 0 (an increase)</th>
+<td><math aria-label="H sub a : mu sub d is greater than 0" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>H</mi><mi>a</mi></msub><mo>:</mo><msub><mi>μ</mi><mi>d</mi></msub><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">H_a: \mu_d &gt; 0</annotation></semantics></math></td>
+<td>Upper-tailed</td>
+</tr>
+<tr class="even">
+<th scope="row">The mean difference is less than 0 (a decrease)</th>
+<td><math aria-label="H sub a : mu sub d is less than 0" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>H</mi><mi>a</mi></msub><mo>:</mo><msub><mi>μ</mi><mi>d</mi></msub><mo>&lt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">H_a: \mu_d &lt; 0</annotation></semantics></math></td>
+<td>Lower-tailed</td>
+</tr>
+<tr class="odd">
+<th scope="row">The mean difference is not 0 (a change)</th>
+<td><math aria-label="H sub a : mu sub d is not equal to 0" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>H</mi><mi>a</mi></msub><mo>:</mo><msub><mi>μ</mi><mi>d</mi></msub><mo>≠</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">H_a: \mu_d \ne 0</annotation></semantics></math></td>
+<td>Two-tailed</td>
+</tr>
+</tbody>
+</table></div>
+<div class="example">
+<p><strong>Worked example.</strong> Use the five stores (<math aria-label="d bar equals 2.8" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>d</mi><mo accent="true">‾</mo></mover><mo>=</mo><mn>2.8</mn></mrow><annotation encoding="application/x-tex">\bar{d} = 2.8</annotation></semantics></math>, <math aria-label="s sub d equals 4.2071" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>s</mi><mi>d</mi></msub><mo>=</mo><mn>4.2071</mn></mrow><annotation encoding="application/x-tex">s_d = 4.2071</annotation></semantics></math>, <math aria-label="n equals 5" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">n = 5</annotation></semantics></math>), and suppose the differences are normally distributed. The researcher believes the campaign increased mean sales. Use <math aria-label="alpha equals 0.05" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi><mo>=</mo><mn>0.05</mn></mrow><annotation encoding="application/x-tex">\alpha = 0.05</annotation></semantics></math>.</p>
+<ol type="1">
+<li><strong>Hypotheses.</strong> <math aria-label="H sub 0 : mu sub d is less than or equal to 0" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>H</mi><mn>0</mn></msub><mo>:</mo><msub><mi>μ</mi><mi>d</mi></msub><mo>≤</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">H_0: \mu_d \le 0</annotation></semantics></math> and <math aria-label="H sub a : mu sub d is greater than 0" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>H</mi><mi>a</mi></msub><mo>:</mo><msub><mi>μ</mi><mi>d</mi></msub><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">H_a: \mu_d &gt; 0</annotation></semantics></math> (upper-tailed).</li>
+<li><strong>Degrees of freedom.</strong> <math aria-label="n minus 1 equals 5 minus 1 equals 4" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>−</mo><mn>1</mn><mo>=</mo><mn>5</mn><mo>−</mo><mn>1</mn><mo>=</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">n - 1 = 5 - 1 = 4</annotation></semantics></math>.</li>
+<li><strong>Critical value.</strong> Row 4, column 0.05 → <math aria-label="2.132" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>2.132</mn><annotation encoding="application/x-tex">2.132</annotation></semantics></math>.</li>
+<li><strong>Test statistic.</strong> Standard error <math aria-label="equals 4.2071 divided by the square root of 5 equals 1.8815" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>=</mo><mn>4.2071</mn><mi>/</mi><msqrt><mn>5</mn></msqrt><mo>=</mo><mn>1.8815</mn></mrow><annotation encoding="application/x-tex">= 4.2071/\sqrt{5} = 1.8815</annotation></semantics></math>. <math aria-label="t equals 2.8 divided by 1.8815 equals 1.49" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>=</mo><mn>2.8</mn><mi>/</mi><mn>1.8815</mn><mo>=</mo><mn>1.49</mn></mrow><annotation encoding="application/x-tex">t = 2.8/1.8815 = 1.49</annotation></semantics></math>.</li>
+<li><strong>p-value.</strong> <code>=T.DIST.RT(1.49, 4)</code> <math aria-label="equals 0.1052" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>=</mo><mn>0.1052</mn></mrow><annotation encoding="application/x-tex">= 0.1052</annotation></semantics></math>.</li>
+<li><strong>Decision.</strong> <math aria-label="1.49 is less than 2.132" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1.49</mn><mo>&lt;</mo><mn>2.132</mn></mrow><annotation encoding="application/x-tex">1.49 &lt; 2.132</annotation></semantics></math> and <math aria-label="0.1052 is greater than 0.05" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.1052</mn><mo>&gt;</mo><mn>0.05</mn></mrow><annotation encoding="application/x-tex">0.1052 &gt; 0.05</annotation></semantics></math>: do not reject <math aria-label="H sub 0" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>H</mi><mn>0</mn></msub><annotation encoding="application/x-tex">H_0</annotation></semantics></math>. There is not enough evidence that the campaign increased mean sales.</li>
+</ol>
+</div>
+<div class="example">
+<p><strong>From summary numbers.</strong> 25 households; the differences have mean 3.1 and standard deviation 14.4; the belief is an increase; <math aria-label="alpha equals 0.10" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi><mo>=</mo><mn>0.10</mn></mrow><annotation encoding="application/x-tex">\alpha = 0.10</annotation></semantics></math>. Degrees of freedom <math aria-label="equals 24" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>=</mo><mn>24</mn></mrow><annotation encoding="application/x-tex">= 24</annotation></semantics></math>. Critical value: row 24, column 0.10 → <math aria-label="1.318" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1.318</mn><annotation encoding="application/x-tex">1.318</annotation></semantics></math>. <math aria-label="t equals 3.1 divided by (14.4 divided by the square root of 25) equals 3.1 divided by 2.88 equals 1.08" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>=</mo><mn>3.1</mn><mi>/</mi><mrow><mo form="prefix" stretchy="true">(</mo><mn>14.4</mn><mi>/</mi><msqrt><mn>25</mn></msqrt><mo form="postfix" stretchy="true">)</mo></mrow><mo>=</mo><mn>3.1</mn><mi>/</mi><mn>2.88</mn><mo>=</mo><mn>1.08</mn></mrow><annotation encoding="application/x-tex">t = 3.1/(14.4/\sqrt{25}) = 3.1/2.88 = 1.08</annotation></semantics></math>. p-value: <code>=T.DIST.RT(1.08, 24)</code> <math aria-label="equals 0.1454" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>=</mo><mn>0.1454</mn></mrow><annotation encoding="application/x-tex">= 0.1454</annotation></semantics></math> (with the unrounded statistic, 0.1462). Do not reject <math aria-label="H sub 0" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>H</mi><mn>0</mn></msub><annotation encoding="application/x-tex">H_0</annotation></semantics></math>.</p>
+</div>
+<h2 id="one-page-summary-of-chapter-10">One-page summary of Chapter 10</h2>
+<div aria-label="Chapter 10 at a glance (scrollable table)" class="table-wrap" role="region" tabindex="0"><table>
+<caption>Chapter 10 at a glance</caption>
+
+<thead>
+<tr class="header">
+<th scope="col">Situation</th>
+<th scope="col">Standard error</th>
+<th scope="col">Distribution</th>
+<th scope="col">Degrees of freedom</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th scope="row">Independent samples, <math aria-label="sigma sub 1" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>σ</mi><mn>1</mn></msub><annotation encoding="application/x-tex">\sigma_1</annotation></semantics></math> and <math aria-label="sigma sub 2" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>σ</mi><mn>2</mn></msub><annotation encoding="application/x-tex">\sigma_2</annotation></semantics></math> known</th>
+<td><math aria-label="the square root of sigma sub 1 squared divided by n sub 1 plus sigma sub 2 squared divided by n sub 2" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msqrt><mrow><msubsup><mi>σ</mi><mn>1</mn><mn>2</mn></msubsup><mi>/</mi><msub><mi>n</mi><mn>1</mn></msub><mo>+</mo><msubsup><mi>σ</mi><mn>2</mn><mn>2</mn></msubsup><mi>/</mi><msub><mi>n</mi><mn>2</mn></msub></mrow></msqrt><annotation encoding="application/x-tex">\sqrt{\sigma_1^2/n_1 + \sigma_2^2/n_2}</annotation></semantics></math></td>
+<td>z</td>
+<td>Not needed</td>
+</tr>
+<tr class="even">
+<th scope="row">Independent samples, <math aria-label="sigma sub 1" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>σ</mi><mn>1</mn></msub><annotation encoding="application/x-tex">\sigma_1</annotation></semantics></math> and <math aria-label="sigma sub 2" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>σ</mi><mn>2</mn></msub><annotation encoding="application/x-tex">\sigma_2</annotation></semantics></math> unknown</th>
+<td><math aria-label="the square root of s sub 1 squared divided by n sub 1 plus s sub 2 squared divided by n sub 2" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msqrt><mrow><msubsup><mi>s</mi><mn>1</mn><mn>2</mn></msubsup><mi>/</mi><msub><mi>n</mi><mn>1</mn></msub><mo>+</mo><msubsup><mi>s</mi><mn>2</mn><mn>2</mn></msubsup><mi>/</mi><msub><mi>n</mi><mn>2</mn></msub></mrow></msqrt><annotation encoding="application/x-tex">\sqrt{s_1^2/n_1 + s_2^2/n_2}</annotation></semantics></math></td>
+<td>t</td>
+<td>Formula rounded down; or given; or <math aria-label="n sub 1 plus n sub 2 minus 2" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>n</mi><mn>1</mn></msub><mo>+</mo><msub><mi>n</mi><mn>2</mn></msub><mo>−</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">n_1 + n_2 - 2</annotation></semantics></math> if variances are assumed equal</td>
+</tr>
+<tr class="odd">
+<th scope="row">Matched samples</th>
+<td><math aria-label="s sub d divided by the square root of n" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>s</mi><mi>d</mi></msub><mi>/</mi><msqrt><mi>n</mi></msqrt></mrow><annotation encoding="application/x-tex">s_d/\sqrt{n}</annotation></semantics></math></td>
+<td>t</td>
+<td><math aria-label="n minus 1" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">n - 1</annotation></semantics></math>, where <math aria-label="n" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math> is the number of pairs</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>Point estimate: <math aria-label="x bar sub 1 minus x bar sub 2" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover><mi>x</mi><mo accent="true">‾</mo></mover><mn>1</mn></msub><mo>−</mo><msub><mover><mi>x</mi><mo accent="true">‾</mo></mover><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">\bar{x}_1 - \bar{x}_2</annotation></semantics></math> (or <math aria-label="d bar" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mi>d</mi><mo accent="true">‾</mo></mover><annotation encoding="application/x-tex">\bar{d}</annotation></semantics></math> for matched samples). Subtract in the stated order.</li>
+<li>Confidence interval: point estimate ± (z or t) × standard error.</li>
+<li>Test statistic: (point estimate − <math aria-label="D sub 0" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>D</mi><mn>0</mn></msub><annotation encoding="application/x-tex">D_0</annotation></semantics></math>) ÷ standard error, with <math aria-label="D sub 0 equals 0" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>D</mi><mn>0</mn></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">D_0 = 0</annotation></semantics></math> for “no difference.”</li>
+<li>Decisions: exactly as in Chapter 9.</li>
+</ul>
+<h2 id="tables">Tables</h2>
+<h3 id="standard-normal-table">Standard normal table</h3>
+<div aria-label="Standard normal table, negative values of z: area under the curve to the left of z (scrollable table)" class="table-wrap wide" role="region" tabindex="0"><table class="ztable"><caption>Standard normal table, negative values of z: area under the curve to the left of z</caption><thead><tr><th scope="col">z</th><th scope="col">0.00</th><th scope="col">0.01</th><th scope="col">0.02</th><th scope="col">0.03</th><th scope="col">0.04</th><th scope="col">0.05</th><th scope="col">0.06</th><th scope="col">0.07</th><th scope="col">0.08</th><th scope="col">0.09</th></tr></thead><tbody><tr><th scope="row">−3.0</th><td>0.0013</td><td>0.0013</td><td>0.0013</td><td>0.0012</td><td>0.0012</td><td>0.0011</td><td>0.0011</td><td>0.0011</td><td>0.0010</td><td>0.0010</td></tr><tr><th scope="row">−2.9</th><td>0.0019</td><td>0.0018</td><td>0.0018</td><td>0.0017</td><td>0.0016</td><td>0.0016</td><td>0.0015</td><td>0.0015</td><td>0.0014</td><td>0.0014</td></tr><tr><th scope="row">−2.8</th><td>0.0026</td><td>0.0025</td><td>0.0024</td><td>0.0023</td><td>0.0023</td><td>0.0022</td><td>0.0021</td><td>0.0021</td><td>0.0020</td><td>0.0019</td></tr><tr><th scope="row">−2.7</th><td>0.0035</td><td>0.0034</td><td>0.0033</td><td>0.0032</td><td>0.0031</td><td>0.0030</td><td>0.0029</td><td>0.0028</td><td>0.0027</td><td>0.0026</td></tr><tr><th scope="row">−2.6</th><td>0.0047</td><td>0.0045</td><td>0.0044</td><td>0.0043</td><td>0.0041</td><td>0.0040</td><td>0.0039</td><td>0.0038</td><td>0.0037</td><td>0.0036</td></tr><tr><th scope="row">−2.5</th><td>0.0062</td><td>0.0060</td><td>0.0059</td><td>0.0057</td><td>0.0055</td><td>0.0054</td><td>0.0052</td><td>0.0051</td><td>0.0049</td><td>0.0048</td></tr><tr><th scope="row">−2.4</th><td>0.0082</td><td>0.0080</td><td>0.0078</td><td>0.0075</td><td>0.0073</td><td>0.0071</td><td>0.0069</td><td>0.0068</td><td>0.0066</td><td>0.0064</td></tr><tr><th scope="row">−2.3</th><td>0.0107</td><td>0.0104</td><td>0.0102</td><td>0.0099</td><td>0.0096</td><td>0.0094</td><td>0.0091</td><td>0.0089</td><td>0.0087</td><td>0.0084</td></tr><tr><th scope="row">−2.2</th><td>0.0139</td><td>0.0136</td><td>0.0132</td><td>0.0129</td><td>0.0125</td><td>0.0122</td><td>0.0119</td><td>0.0116</td><td>0.0113</td><td>0.0110</td></tr><tr><th scope="row">−2.1</th><td>0.0179</td><td>0.0174</td><td>0.0170</td><td>0.0166</td><td>0.0162</td><td>0.0158</td><td>0.0154</td><td>0.0150</td><td>0.0146</td><td>0.0143</td></tr><tr><th scope="row">−2.0</th><td>0.0228</td><td>0.0222</td><td>0.0217</td><td>0.0212</td><td>0.0207</td><td>0.0202</td><td>0.0197</td><td>0.0192</td><td>0.0188</td><td>0.0183</td></tr><tr><th scope="row">−1.9</th><td>0.0287</td><td>0.0281</td><td>0.0274</td><td>0.0268</td><td>0.0262</td><td>0.0256</td><td>0.0250</td><td>0.0244</td><td>0.0239</td><td>0.0233</td></tr><tr><th scope="row">−1.8</th><td>0.0359</td><td>0.0351</td><td>0.0344</td><td>0.0336</td><td>0.0329</td><td>0.0322</td><td>0.0314</td><td>0.0307</td><td>0.0301</td><td>0.0294</td></tr><tr><th scope="row">−1.7</th><td>0.0446</td><td>0.0436</td><td>0.0427</td><td>0.0418</td><td>0.0409</td><td>0.0401</td><td>0.0392</td><td>0.0384</td><td>0.0375</td><td>0.0367</td></tr><tr><th scope="row">−1.6</th><td>0.0548</td><td>0.0537</td><td>0.0526</td><td>0.0516</td><td>0.0505</td><td>0.0495</td><td>0.0485</td><td>0.0475</td><td>0.0465</td><td>0.0455</td></tr><tr><th scope="row">−1.5</th><td>0.0668</td><td>0.0655</td><td>0.0643</td><td>0.0630</td><td>0.0618</td><td>0.0606</td><td>0.0594</td><td>0.0582</td><td>0.0571</td><td>0.0559</td></tr><tr><th scope="row">−1.4</th><td>0.0808</td><td>0.0793</td><td>0.0778</td><td>0.0764</td><td>0.0749</td><td>0.0735</td><td>0.0721</td><td>0.0708</td><td>0.0694</td><td>0.0681</td></tr><tr><th scope="row">−1.3</th><td>0.0968</td><td>0.0951</td><td>0.0934</td><td>0.0918</td><td>0.0901</td><td>0.0885</td><td>0.0869</td><td>0.0853</td><td>0.0838</td><td>0.0823</td></tr><tr><th scope="row">−1.2</th><td>0.1151</td><td>0.1131</td><td>0.1112</td><td>0.1093</td><td>0.1075</td><td>0.1056</td><td>0.1038</td><td>0.1020</td><td>0.1003</td><td>0.0985</td></tr><tr><th scope="row">−1.1</th><td>0.1357</td><td>0.1335</td><td>0.1314</td><td>0.1292</td><td>0.1271</td><td>0.1251</td><td>0.1230</td><td>0.1210</td><td>0.1190</td><td>0.1170</td></tr><tr><th scope="row">−1.0</th><td>0.1587</td><td>0.1562</td><td>0.1539</td><td>0.1515</td><td>0.1492</td><td>0.1469</td><td>0.1446</td><td>0.1423</td><td>0.1401</td><td>0.1379</td></tr><tr><th scope="row">−0.9</th><td>0.1841</td><td>0.1814</td><td>0.1788</td><td>0.1762</td><td>0.1736</td><td>0.1711</td><td>0.1685</td><td>0.1660</td><td>0.1635</td><td>0.1611</td></tr><tr><th scope="row">−0.8</th><td>0.2119</td><td>0.2090</td><td>0.2061</td><td>0.2033</td><td>0.2005</td><td>0.1977</td><td>0.1949</td><td>0.1922</td><td>0.1894</td><td>0.1867</td></tr><tr><th scope="row">−0.7</th><td>0.2420</td><td>0.2389</td><td>0.2358</td><td>0.2327</td><td>0.2296</td><td>0.2266</td><td>0.2236</td><td>0.2206</td><td>0.2177</td><td>0.2148</td></tr><tr><th scope="row">−0.6</th><td>0.2743</td><td>0.2709</td><td>0.2676</td><td>0.2643</td><td>0.2611</td><td>0.2578</td><td>0.2546</td><td>0.2514</td><td>0.2483</td><td>0.2451</td></tr><tr><th scope="row">−0.5</th><td>0.3085</td><td>0.3050</td><td>0.3015</td><td>0.2981</td><td>0.2946</td><td>0.2912</td><td>0.2877</td><td>0.2843</td><td>0.2810</td><td>0.2776</td></tr><tr><th scope="row">−0.4</th><td>0.3446</td><td>0.3409</td><td>0.3372</td><td>0.3336</td><td>0.3300</td><td>0.3264</td><td>0.3228</td><td>0.3192</td><td>0.3156</td><td>0.3121</td></tr><tr><th scope="row">−0.3</th><td>0.3821</td><td>0.3783</td><td>0.3745</td><td>0.3707</td><td>0.3669</td><td>0.3632</td><td>0.3594</td><td>0.3557</td><td>0.3520</td><td>0.3483</td></tr><tr><th scope="row">−0.2</th><td>0.4207</td><td>0.4168</td><td>0.4129</td><td>0.4090</td><td>0.4052</td><td>0.4013</td><td>0.3974</td><td>0.3936</td><td>0.3897</td><td>0.3859</td></tr><tr><th scope="row">−0.1</th><td>0.4602</td><td>0.4562</td><td>0.4522</td><td>0.4483</td><td>0.4443</td><td>0.4404</td><td>0.4364</td><td>0.4325</td><td>0.4286</td><td>0.4247</td></tr><tr><th scope="row">−0.0</th><td>0.5000</td><td>0.4960</td><td>0.4920</td><td>0.4880</td><td>0.4840</td><td>0.4801</td><td>0.4761</td><td>0.4721</td><td>0.4681</td><td>0.4641</td></tr></tbody></table></div>
+<div aria-label="Standard normal table, positive values of z: area under the curve to the left of z (scrollable table)" class="table-wrap wide" role="region" tabindex="0"><table class="ztable"><caption>Standard normal table, positive values of z: area under the curve to the left of z</caption><thead><tr><th scope="col">z</th><th scope="col">0.00</th><th scope="col">0.01</th><th scope="col">0.02</th><th scope="col">0.03</th><th scope="col">0.04</th><th scope="col">0.05</th><th scope="col">0.06</th><th scope="col">0.07</th><th scope="col">0.08</th><th scope="col">0.09</th></tr></thead><tbody><tr><th scope="row">0.0</th><td>0.5000</td><td>0.5040</td><td>0.5080</td><td>0.5120</td><td>0.5160</td><td>0.5199</td><td>0.5239</td><td>0.5279</td><td>0.5319</td><td>0.5359</td></tr><tr><th scope="row">0.1</th><td>0.5398</td><td>0.5438</td><td>0.5478</td><td>0.5517</td><td>0.5557</td><td>0.5596</td><td>0.5636</td><td>0.5675</td><td>0.5714</td><td>0.5753</td></tr><tr><th scope="row">0.2</th><td>0.5793</td><td>0.5832</td><td>0.5871</td><td>0.5910</td><td>0.5948</td><td>0.5987</td><td>0.6026</td><td>0.6064</td><td>0.6103</td><td>0.6141</td></tr><tr><th scope="row">0.3</th><td>0.6179</td><td>0.6217</td><td>0.6255</td><td>0.6293</td><td>0.6331</td><td>0.6368</td><td>0.6406</td><td>0.6443</td><td>0.6480</td><td>0.6517</td></tr><tr><th scope="row">0.4</th><td>0.6554</td><td>0.6591</td><td>0.6628</td><td>0.6664</td><td>0.6700</td><td>0.6736</td><td>0.6772</td><td>0.6808</td><td>0.6844</td><td>0.6879</td></tr><tr><th scope="row">0.5</th><td>0.6915</td><td>0.6950</td><td>0.6985</td><td>0.7019</td><td>0.7054</td><td>0.7088</td><td>0.7123</td><td>0.7157</td><td>0.7190</td><td>0.7224</td></tr><tr><th scope="row">0.6</th><td>0.7257</td><td>0.7291</td><td>0.7324</td><td>0.7357</td><td>0.7389</td><td>0.7422</td><td>0.7454</td><td>0.7486</td><td>0.7517</td><td>0.7549</td></tr><tr><th scope="row">0.7</th><td>0.7580</td><td>0.7611</td><td>0.7642</td><td>0.7673</td><td>0.7704</td><td>0.7734</td><td>0.7764</td><td>0.7794</td><td>0.7823</td><td>0.7852</td></tr><tr><th scope="row">0.8</th><td>0.7881</td><td>0.7910</td><td>0.7939</td><td>0.7967</td><td>0.7995</td><td>0.8023</td><td>0.8051</td><td>0.8078</td><td>0.8106</td><td>0.8133</td></tr><tr><th scope="row">0.9</th><td>0.8159</td><td>0.8186</td><td>0.8212</td><td>0.8238</td><td>0.8264</td><td>0.8289</td><td>0.8315</td><td>0.8340</td><td>0.8365</td><td>0.8389</td></tr><tr><th scope="row">1.0</th><td>0.8413</td><td>0.8438</td><td>0.8461</td><td>0.8485</td><td>0.8508</td><td>0.8531</td><td>0.8554</td><td>0.8577</td><td>0.8599</td><td>0.8621</td></tr><tr><th scope="row">1.1</th><td>0.8643</td><td>0.8665</td><td>0.8686</td><td>0.8708</td><td>0.8729</td><td>0.8749</td><td>0.8770</td><td>0.8790</td><td>0.8810</td><td>0.8830</td></tr><tr><th scope="row">1.2</th><td>0.8849</td><td>0.8869</td><td>0.8888</td><td>0.8907</td><td>0.8925</td><td>0.8944</td><td>0.8962</td><td>0.8980</td><td>0.8997</td><td>0.9015</td></tr><tr><th scope="row">1.3</th><td>0.9032</td><td>0.9049</td><td>0.9066</td><td>0.9082</td><td>0.9099</td><td>0.9115</td><td>0.9131</td><td>0.9147</td><td>0.9162</td><td>0.9177</td></tr><tr><th scope="row">1.4</th><td>0.9192</td><td>0.9207</td><td>0.9222</td><td>0.9236</td><td>0.9251</td><td>0.9265</td><td>0.9279</td><td>0.9292</td><td>0.9306</td><td>0.9319</td></tr><tr><th scope="row">1.5</th><td>0.9332</td><td>0.9345</td><td>0.9357</td><td>0.9370</td><td>0.9382</td><td>0.9394</td><td>0.9406</td><td>0.9418</td><td>0.9429</td><td>0.9441</td></tr><tr><th scope="row">1.6</th><td>0.9452</td><td>0.9463</td><td>0.9474</td><td>0.9484</td><td>0.9495</td><td>0.9505</td><td>0.9515</td><td>0.9525</td><td>0.9535</td><td>0.9545</td></tr><tr><th scope="row">1.7</th><td>0.9554</td><td>0.9564</td><td>0.9573</td><td>0.9582</td><td>0.9591</td><td>0.9599</td><td>0.9608</td><td>0.9616</td><td>0.9625</td><td>0.9633</td></tr><tr><th scope="row">1.8</th><td>0.9641</td><td>0.9649</td><td>0.9656</td><td>0.9664</td><td>0.9671</td><td>0.9678</td><td>0.9686</td><td>0.9693</td><td>0.9699</td><td>0.9706</td></tr><tr><th scope="row">1.9</th><td>0.9713</td><td>0.9719</td><td>0.9726</td><td>0.9732</td><td>0.9738</td><td>0.9744</td><td>0.9750</td><td>0.9756</td><td>0.9761</td><td>0.9767</td></tr><tr><th scope="row">2.0</th><td>0.9772</td><td>0.9778</td><td>0.9783</td><td>0.9788</td><td>0.9793</td><td>0.9798</td><td>0.9803</td><td>0.9808</td><td>0.9812</td><td>0.9817</td></tr><tr><th scope="row">2.1</th><td>0.9821</td><td>0.9826</td><td>0.9830</td><td>0.9834</td><td>0.9838</td><td>0.9842</td><td>0.9846</td><td>0.9850</td><td>0.9854</td><td>0.9857</td></tr><tr><th scope="row">2.2</th><td>0.9861</td><td>0.9864</td><td>0.9868</td><td>0.9871</td><td>0.9875</td><td>0.9878</td><td>0.9881</td><td>0.9884</td><td>0.9887</td><td>0.9890</td></tr><tr><th scope="row">2.3</th><td>0.9893</td><td>0.9896</td><td>0.9898</td><td>0.9901</td><td>0.9904</td><td>0.9906</td><td>0.9909</td><td>0.9911</td><td>0.9913</td><td>0.9916</td></tr><tr><th scope="row">2.4</th><td>0.9918</td><td>0.9920</td><td>0.9922</td><td>0.9925</td><td>0.9927</td><td>0.9929</td><td>0.9931</td><td>0.9932</td><td>0.9934</td><td>0.9936</td></tr><tr><th scope="row">2.5</th><td>0.9938</td><td>0.9940</td><td>0.9941</td><td>0.9943</td><td>0.9945</td><td>0.9946</td><td>0.9948</td><td>0.9949</td><td>0.9951</td><td>0.9952</td></tr><tr><th scope="row">2.6</th><td>0.9953</td><td>0.9955</td><td>0.9956</td><td>0.9957</td><td>0.9959</td><td>0.9960</td><td>0.9961</td><td>0.9962</td><td>0.9963</td><td>0.9964</td></tr><tr><th scope="row">2.7</th><td>0.9965</td><td>0.9966</td><td>0.9967</td><td>0.9968</td><td>0.9969</td><td>0.9970</td><td>0.9971</td><td>0.9972</td><td>0.9973</td><td>0.9974</td></tr><tr><th scope="row">2.8</th><td>0.9974</td><td>0.9975</td><td>0.9976</td><td>0.9977</td><td>0.9977</td><td>0.9978</td><td>0.9979</td><td>0.9979</td><td>0.9980</td><td>0.9981</td></tr><tr><th scope="row">2.9</th><td>0.9981</td><td>0.9982</td><td>0.9982</td><td>0.9983</td><td>0.9984</td><td>0.9984</td><td>0.9985</td><td>0.9985</td><td>0.9986</td><td>0.9986</td></tr><tr><th scope="row">3.0</th><td>0.9987</td><td>0.9987</td><td>0.9987</td><td>0.9988</td><td>0.9988</td><td>0.9989</td><td>0.9989</td><td>0.9989</td><td>0.9990</td><td>0.9990</td></tr></tbody></table></div>
+<h3 id="t-distribution-table">t distribution table</h3>
+<div aria-label="t distribution table. Rows: degrees of freedom (df). Columns: area in the upper tail. Each entry is the t value with that area to its right. (scrollable table)" class="table-wrap wide" role="region" tabindex="0"><table class="ztable"><caption>t distribution table. Rows: degrees of freedom (df). Columns: area in the upper tail. Each entry is the t value with that area to its right.</caption><thead><tr><th scope="col"><abbr title="Degrees of freedom">df</abbr></th><th scope="col">0.1</th><th scope="col">0.08</th><th scope="col">0.075</th><th scope="col">0.06</th><th scope="col">0.05</th><th scope="col">0.04</th><th scope="col">0.03</th><th scope="col">0.025</th><th scope="col">0.02</th><th scope="col">0.015</th><th scope="col">0.01</th><th scope="col">0.005</th></tr></thead><tbody><tr><th scope="row">1</th><td>3.078</td><td>3.895</td><td>4.165</td><td>5.242</td><td>6.314</td><td>7.916</td><td>10.579</td><td>12.706</td><td>15.895</td><td>21.205</td><td>31.821</td><td>63.657</td></tr><tr><th scope="row">2</th><td>1.886</td><td>2.189</td><td>2.282</td><td>2.620</td><td>2.920</td><td>3.320</td><td>3.896</td><td>4.303</td><td>4.849</td><td>5.643</td><td>6.965</td><td>9.925</td></tr><tr><th scope="row">3</th><td>1.638</td><td>1.859</td><td>1.924</td><td>2.156</td><td>2.353</td><td>2.605</td><td>2.951</td><td>3.182</td><td>3.482</td><td>3.896</td><td>4.541</td><td>5.841</td></tr><tr><th scope="row">4</th><td>1.533</td><td>1.723</td><td>1.778</td><td>1.971</td><td>2.132</td><td>2.333</td><td>2.601</td><td>2.776</td><td>2.999</td><td>3.298</td><td>3.747</td><td>4.604</td></tr><tr><th scope="row">5</th><td>1.476</td><td>1.649</td><td>1.699</td><td>1.873</td><td>2.015</td><td>2.191</td><td>2.422</td><td>2.571</td><td>2.757</td><td>3.003</td><td>3.365</td><td>4.032</td></tr><tr><th scope="row">6</th><td>1.440</td><td>1.603</td><td>1.650</td><td>1.812</td><td>1.943</td><td>2.104</td><td>2.313</td><td>2.447</td><td>2.612</td><td>2.829</td><td>3.143</td><td>3.707</td></tr><tr><th scope="row">7</th><td>1.415</td><td>1.572</td><td>1.617</td><td>1.770</td><td>1.895</td><td>2.046</td><td>2.241</td><td>2.365</td><td>2.517</td><td>2.715</td><td>2.998</td><td>3.499</td></tr><tr><th scope="row">8</th><td>1.397</td><td>1.549</td><td>1.592</td><td>1.740</td><td>1.860</td><td>2.004</td><td>2.189</td><td>2.306</td><td>2.449</td><td>2.634</td><td>2.896</td><td>3.355</td></tr><tr><th scope="row">9</th><td>1.383</td><td>1.532</td><td>1.574</td><td>1.718</td><td>1.833</td><td>1.973</td><td>2.150</td><td>2.262</td><td>2.398</td><td>2.574</td><td>2.821</td><td>3.250</td></tr><tr><th scope="row">10</th><td>1.372</td><td>1.518</td><td>1.559</td><td>1.700</td><td>1.812</td><td>1.948</td><td>2.120</td><td>2.228</td><td>2.359</td><td>2.527</td><td>2.764</td><td>3.169</td></tr><tr><th scope="row">11</th><td>1.363</td><td>1.507</td><td>1.548</td><td>1.686</td><td>1.796</td><td>1.928</td><td>2.096</td><td>2.201</td><td>2.328</td><td>2.491</td><td>2.718</td><td>3.106</td></tr><tr><th scope="row">12</th><td>1.356</td><td>1.498</td><td>1.538</td><td>1.674</td><td>1.782</td><td>1.912</td><td>2.076</td><td>2.179</td><td>2.303</td><td>2.461</td><td>2.681</td><td>3.055</td></tr><tr><th scope="row">13</th><td>1.350</td><td>1.490</td><td>1.530</td><td>1.664</td><td>1.771</td><td>1.899</td><td>2.060</td><td>2.160</td><td>2.282</td><td>2.436</td><td>2.650</td><td>3.012</td></tr><tr><th scope="row">14</th><td>1.345</td><td>1.484</td><td>1.523</td><td>1.656</td><td>1.761</td><td>1.887</td><td>2.046</td><td>2.145</td><td>2.264</td><td>2.415</td><td>2.624</td><td>2.977</td></tr><tr><th scope="row">15</th><td>1.341</td><td>1.478</td><td>1.517</td><td>1.649</td><td>1.753</td><td>1.878</td><td>2.034</td><td>2.131</td><td>2.249</td><td>2.397</td><td>2.602</td><td>2.947</td></tr><tr><th scope="row">16</th><td>1.337</td><td>1.474</td><td>1.512</td><td>1.642</td><td>1.746</td><td>1.869</td><td>2.024</td><td>2.120</td><td>2.235</td><td>2.382</td><td>2.583</td><td>2.921</td></tr><tr><th scope="row">17</th><td>1.333</td><td>1.469</td><td>1.508</td><td>1.637</td><td>1.740</td><td>1.862</td><td>2.015</td><td>2.110</td><td>2.224</td><td>2.368</td><td>2.567</td><td>2.898</td></tr><tr><th scope="row">18</th><td>1.330</td><td>1.466</td><td>1.504</td><td>1.632</td><td>1.734</td><td>1.855</td><td>2.007</td><td>2.101</td><td>2.214</td><td>2.356</td><td>2.552</td><td>2.878</td></tr><tr><th scope="row">19</th><td>1.328</td><td>1.462</td><td>1.500</td><td>1.628</td><td>1.729</td><td>1.850</td><td>2.000</td><td>2.093</td><td>2.205</td><td>2.346</td><td>2.539</td><td>2.861</td></tr><tr><th scope="row">20</th><td>1.325</td><td>1.459</td><td>1.497</td><td>1.624</td><td>1.725</td><td>1.844</td><td>1.994</td><td>2.086</td><td>2.197</td><td>2.336</td><td>2.528</td><td>2.845</td></tr><tr><th scope="row">21</th><td>1.323</td><td>1.457</td><td>1.494</td><td>1.621</td><td>1.721</td><td>1.840</td><td>1.988</td><td>2.080</td><td>2.189</td><td>2.328</td><td>2.518</td><td>2.831</td></tr><tr><th scope="row">22</th><td>1.321</td><td>1.454</td><td>1.492</td><td>1.618</td><td>1.717</td><td>1.835</td><td>1.983</td><td>2.074</td><td>2.183</td><td>2.320</td><td>2.508</td><td>2.819</td></tr><tr><th scope="row">23</th><td>1.319</td><td>1.452</td><td>1.489</td><td>1.615</td><td>1.714</td><td>1.832</td><td>1.978</td><td>2.069</td><td>2.177</td><td>2.313</td><td>2.500</td><td>2.807</td></tr><tr><th scope="row">24</th><td>1.318</td><td>1.450</td><td>1.487</td><td>1.612</td><td>1.711</td><td>1.828</td><td>1.974</td><td>2.064</td><td>2.172</td><td>2.307</td><td>2.492</td><td>2.797</td></tr><tr><th scope="row">25</th><td>1.316</td><td>1.448</td><td>1.485</td><td>1.610</td><td>1.708</td><td>1.825</td><td>1.970</td><td>2.060</td><td>2.167</td><td>2.301</td><td>2.485</td><td>2.787</td></tr><tr><th scope="row">26</th><td>1.315</td><td>1.446</td><td>1.483</td><td>1.608</td><td>1.706</td><td>1.822</td><td>1.967</td><td>2.056</td><td>2.162</td><td>2.296</td><td>2.479</td><td>2.779</td></tr><tr><th scope="row">27</th><td>1.314</td><td>1.445</td><td>1.482</td><td>1.606</td><td>1.703</td><td>1.819</td><td>1.963</td><td>2.052</td><td>2.158</td><td>2.291</td><td>2.473</td><td>2.771</td></tr><tr><th scope="row">28</th><td>1.313</td><td>1.443</td><td>1.480</td><td>1.604</td><td>1.701</td><td>1.817</td><td>1.960</td><td>2.048</td><td>2.154</td><td>2.286</td><td>2.467</td><td>2.763</td></tr><tr><th scope="row">29</th><td>1.311</td><td>1.442</td><td>1.479</td><td>1.602</td><td>1.699</td><td>1.814</td><td>1.957</td><td>2.045</td><td>2.150</td><td>2.282</td><td>2.462</td><td>2.756</td></tr><tr><th scope="row">30</th><td>1.310</td><td>1.441</td><td>1.477</td><td>1.600</td><td>1.697</td><td>1.812</td><td>1.955</td><td>2.042</td><td>2.147</td><td>2.278</td><td>2.457</td><td>2.750</td></tr><tr><th scope="row">31</th><td>1.309</td><td>1.440</td><td>1.476</td><td>1.599</td><td>1.696</td><td>1.810</td><td>1.952</td><td>2.040</td><td>2.144</td><td>2.275</td><td>2.453</td><td>2.744</td></tr><tr><th scope="row">32</th><td>1.309</td><td>1.439</td><td>1.475</td><td>1.597</td><td>1.694</td><td>1.808</td><td>1.950</td><td>2.037</td><td>2.141</td><td>2.271</td><td>2.449</td><td>2.738</td></tr><tr><th scope="row">33</th><td>1.308</td><td>1.437</td><td>1.474</td><td>1.596</td><td>1.692</td><td>1.806</td><td>1.948</td><td>2.035</td><td>2.138</td><td>2.268</td><td>2.445</td><td>2.733</td></tr><tr><th scope="row">34</th><td>1.307</td><td>1.436</td><td>1.473</td><td>1.595</td><td>1.691</td><td>1.805</td><td>1.946</td><td>2.032</td><td>2.136</td><td>2.265</td><td>2.441</td><td>2.728</td></tr><tr><th scope="row">35</th><td>1.306</td><td>1.436</td><td>1.472</td><td>1.594</td><td>1.690</td><td>1.803</td><td>1.944</td><td>2.030</td><td>2.133</td><td>2.262</td><td>2.438</td><td>2.724</td></tr><tr><th scope="row">36</th><td>1.306</td><td>1.435</td><td>1.471</td><td>1.593</td><td>1.688</td><td>1.802</td><td>1.942</td><td>2.028</td><td>2.131</td><td>2.260</td><td>2.434</td><td>2.719</td></tr><tr><th scope="row">37</th><td>1.305</td><td>1.434</td><td>1.470</td><td>1.592</td><td>1.687</td><td>1.800</td><td>1.940</td><td>2.026</td><td>2.129</td><td>2.257</td><td>2.431</td><td>2.715</td></tr><tr><th scope="row">38</th><td>1.304</td><td>1.433</td><td>1.469</td><td>1.591</td><td>1.686</td><td>1.799</td><td>1.939</td><td>2.024</td><td>2.127</td><td>2.255</td><td>2.429</td><td>2.712</td></tr><tr><th scope="row">39</th><td>1.304</td><td>1.432</td><td>1.468</td><td>1.590</td><td>1.685</td><td>1.798</td><td>1.937</td><td>2.023</td><td>2.125</td><td>2.252</td><td>2.426</td><td>2.708</td></tr><tr><th scope="row">40</th><td>1.303</td><td>1.432</td><td>1.468</td><td>1.589</td><td>1.684</td><td>1.796</td><td>1.936</td><td>2.021</td><td>2.123</td><td>2.250</td><td>2.423</td><td>2.704</td></tr><tr><th scope="row">41</th><td>1.303</td><td>1.431</td><td>1.467</td><td>1.588</td><td>1.683</td><td>1.795</td><td>1.934</td><td>2.020</td><td>2.121</td><td>2.248</td><td>2.421</td><td>2.701</td></tr><tr><th scope="row">42</th><td>1.302</td><td>1.430</td><td>1.466</td><td>1.587</td><td>1.682</td><td>1.794</td><td>1.933</td><td>2.018</td><td>2.120</td><td>2.246</td><td>2.418</td><td>2.698</td></tr><tr><th scope="row">43</th><td>1.302</td><td>1.430</td><td>1.466</td><td>1.586</td><td>1.681</td><td>1.793</td><td>1.932</td><td>2.017</td><td>2.118</td><td>2.244</td><td>2.416</td><td>2.695</td></tr><tr><th scope="row">44</th><td>1.301</td><td>1.429</td><td>1.465</td><td>1.586</td><td>1.680</td><td>1.792</td><td>1.931</td><td>2.015</td><td>2.116</td><td>2.243</td><td>2.414</td><td>2.692</td></tr><tr><th scope="row">45</th><td>1.301</td><td>1.429</td><td>1.465</td><td>1.585</td><td>1.679</td><td>1.791</td><td>1.929</td><td>2.014</td><td>2.115</td><td>2.241</td><td>2.412</td><td>2.690</td></tr><tr><th scope="row">46</th><td>1.300</td><td>1.428</td><td>1.464</td><td>1.584</td><td>1.679</td><td>1.790</td><td>1.928</td><td>2.013</td><td>2.114</td><td>2.239</td><td>2.410</td><td>2.687</td></tr><tr><th scope="row">47</th><td>1.300</td><td>1.428</td><td>1.463</td><td>1.584</td><td>1.678</td><td>1.789</td><td>1.927</td><td>2.012</td><td>2.112</td><td>2.238</td><td>2.408</td><td>2.685</td></tr><tr><th scope="row">48</th><td>1.299</td><td>1.427</td><td>1.463</td><td>1.583</td><td>1.677</td><td>1.789</td><td>1.926</td><td>2.011</td><td>2.111</td><td>2.237</td><td>2.407</td><td>2.682</td></tr><tr><th scope="row">49</th><td>1.299</td><td>1.427</td><td>1.462</td><td>1.582</td><td>1.677</td><td>1.788</td><td>1.925</td><td>2.010</td><td>2.110</td><td>2.235</td><td>2.405</td><td>2.680</td></tr><tr><th scope="row">50</th><td>1.299</td><td>1.426</td><td>1.462</td><td>1.582</td><td>1.676</td><td>1.787</td><td>1.924</td><td>2.009</td><td>2.109</td><td>2.234</td><td>2.403</td><td>2.678</td></tr><tr><th scope="row">51</th><td>1.298</td><td>1.426</td><td>1.462</td><td>1.581</td><td>1.675</td><td>1.786</td><td>1.924</td><td>2.008</td><td>2.108</td><td>2.233</td><td>2.402</td><td>2.676</td></tr><tr><th scope="row">52</th><td>1.298</td><td>1.425</td><td>1.461</td><td>1.581</td><td>1.675</td><td>1.786</td><td>1.923</td><td>2.007</td><td>2.107</td><td>2.231</td><td>2.400</td><td>2.674</td></tr><tr><th scope="row">53</th><td>1.298</td><td>1.425</td><td>1.461</td><td>1.580</td><td>1.674</td><td>1.785</td><td>1.922</td><td>2.006</td><td>2.106</td><td>2.230</td><td>2.399</td><td>2.672</td></tr><tr><th scope="row">54</th><td>1.297</td><td>1.425</td><td>1.460</td><td>1.580</td><td>1.674</td><td>1.784</td><td>1.921</td><td>2.005</td><td>2.105</td><td>2.229</td><td>2.397</td><td>2.670</td></tr><tr><th scope="row">55</th><td>1.297</td><td>1.424</td><td>1.460</td><td>1.579</td><td>1.673</td><td>1.784</td><td>1.920</td><td>2.004</td><td>2.104</td><td>2.228</td><td>2.396</td><td>2.668</td></tr><tr><th scope="row">56</th><td>1.297</td><td>1.424</td><td>1.460</td><td>1.579</td><td>1.673</td><td>1.783</td><td>1.920</td><td>2.003</td><td>2.103</td><td>2.227</td><td>2.395</td><td>2.667</td></tr><tr><th scope="row">57</th><td>1.297</td><td>1.424</td><td>1.459</td><td>1.578</td><td>1.672</td><td>1.782</td><td>1.919</td><td>2.002</td><td>2.102</td><td>2.226</td><td>2.394</td><td>2.665</td></tr><tr><th scope="row">58</th><td>1.296</td><td>1.423</td><td>1.459</td><td>1.578</td><td>1.672</td><td>1.782</td><td>1.918</td><td>2.002</td><td>2.101</td><td>2.225</td><td>2.392</td><td>2.663</td></tr><tr><th scope="row">59</th><td>1.296</td><td>1.423</td><td>1.459</td><td>1.578</td><td>1.671</td><td>1.781</td><td>1.918</td><td>2.001</td><td>2.100</td><td>2.224</td><td>2.391</td><td>2.662</td></tr><tr><th scope="row">60</th><td>1.296</td><td>1.423</td><td>1.458</td><td>1.577</td><td>1.671</td><td>1.781</td><td>1.917</td><td>2.000</td><td>2.099</td><td>2.223</td><td>2.390</td><td>2.660</td></tr><tr><th scope="row">61</th><td>1.296</td><td>1.422</td><td>1.458</td><td>1.577</td><td>1.670</td><td>1.780</td><td>1.916</td><td>2.000</td><td>2.099</td><td>2.222</td><td>2.389</td><td>2.659</td></tr><tr><th scope="row">62</th><td>1.295</td><td>1.422</td><td>1.458</td><td>1.576</td><td>1.670</td><td>1.780</td><td>1.916</td><td>1.999</td><td>2.098</td><td>2.221</td><td>2.388</td><td>2.657</td></tr><tr><th scope="row">63</th><td>1.295</td><td>1.422</td><td>1.457</td><td>1.576</td><td>1.669</td><td>1.779</td><td>1.915</td><td>1.998</td><td>2.097</td><td>2.220</td><td>2.387</td><td>2.656</td></tr><tr><th scope="row">64</th><td>1.295</td><td>1.422</td><td>1.457</td><td>1.576</td><td>1.669</td><td>1.779</td><td>1.915</td><td>1.998</td><td>2.096</td><td>2.220</td><td>2.386</td><td>2.655</td></tr><tr><th scope="row">65</th><td>1.295</td><td>1.421</td><td>1.457</td><td>1.575</td><td>1.669</td><td>1.778</td><td>1.914</td><td>1.997</td><td>2.096</td><td>2.219</td><td>2.385</td><td>2.654</td></tr><tr><th scope="row">66</th><td>1.295</td><td>1.421</td><td>1.456</td><td>1.575</td><td>1.668</td><td>1.778</td><td>1.914</td><td>1.997</td><td>2.095</td><td>2.218</td><td>2.384</td><td>2.652</td></tr><tr><th scope="row">67</th><td>1.294</td><td>1.421</td><td>1.456</td><td>1.575</td><td>1.668</td><td>1.778</td><td>1.913</td><td>1.996</td><td>2.095</td><td>2.217</td><td>2.383</td><td>2.651</td></tr><tr><th scope="row">68</th><td>1.294</td><td>1.421</td><td>1.456</td><td>1.575</td><td>1.668</td><td>1.777</td><td>1.913</td><td>1.995</td><td>2.094</td><td>2.217</td><td>2.382</td><td>2.650</td></tr><tr><th scope="row">69</th><td>1.294</td><td>1.420</td><td>1.456</td><td>1.574</td><td>1.667</td><td>1.777</td><td>1.912</td><td>1.995</td><td>2.093</td><td>2.216</td><td>2.382</td><td>2.649</td></tr><tr><th scope="row">70</th><td>1.294</td><td>1.420</td><td>1.456</td><td>1.574</td><td>1.667</td><td>1.776</td><td>1.912</td><td>1.994</td><td>2.093</td><td>2.215</td><td>2.381</td><td>2.648</td></tr><tr><th scope="row">71</th><td>1.294</td><td>1.420</td><td>1.455</td><td>1.574</td><td>1.667</td><td>1.776</td><td>1.911</td><td>1.994</td><td>2.092</td><td>2.215</td><td>2.380</td><td>2.647</td></tr><tr><th scope="row">72</th><td>1.293</td><td>1.420</td><td>1.455</td><td>1.573</td><td>1.666</td><td>1.776</td><td>1.911</td><td>1.993</td><td>2.092</td><td>2.214</td><td>2.379</td><td>2.646</td></tr><tr><th scope="row">73</th><td>1.293</td><td>1.420</td><td>1.455</td><td>1.573</td><td>1.666</td><td>1.775</td><td>1.910</td><td>1.993</td><td>2.091</td><td>2.213</td><td>2.379</td><td>2.645</td></tr><tr><th scope="row">74</th><td>1.293</td><td>1.419</td><td>1.455</td><td>1.573</td><td>1.666</td><td>1.775</td><td>1.910</td><td>1.993</td><td>2.091</td><td>2.213</td><td>2.378</td><td>2.644</td></tr><tr><th scope="row">75</th><td>1.293</td><td>1.419</td><td>1.454</td><td>1.573</td><td>1.665</td><td>1.775</td><td>1.910</td><td>1.992</td><td>2.090</td><td>2.212</td><td>2.377</td><td>2.643</td></tr><tr><th scope="row">76</th><td>1.293</td><td>1.419</td><td>1.454</td><td>1.572</td><td>1.665</td><td>1.774</td><td>1.909</td><td>1.992</td><td>2.090</td><td>2.212</td><td>2.376</td><td>2.642</td></tr><tr><th scope="row">77</th><td>1.293</td><td>1.419</td><td>1.454</td><td>1.572</td><td>1.665</td><td>1.774</td><td>1.909</td><td>1.991</td><td>2.089</td><td>2.211</td><td>2.376</td><td>2.641</td></tr><tr><th scope="row">78</th><td>1.292</td><td>1.419</td><td>1.454</td><td>1.572</td><td>1.665</td><td>1.774</td><td>1.909</td><td>1.991</td><td>2.089</td><td>2.211</td><td>2.375</td><td>2.640</td></tr><tr><th scope="row">79</th><td>1.292</td><td>1.418</td><td>1.454</td><td>1.572</td><td>1.664</td><td>1.773</td><td>1.908</td><td>1.990</td><td>2.088</td><td>2.210</td><td>2.374</td><td>2.640</td></tr><tr><th scope="row">80</th><td>1.292</td><td>1.418</td><td>1.453</td><td>1.572</td><td>1.664</td><td>1.773</td><td>1.908</td><td>1.990</td><td>2.088</td><td>2.209</td><td>2.374</td><td>2.639</td></tr><tr><th scope="row">81</th><td>1.292</td><td>1.418</td><td>1.453</td><td>1.571</td><td>1.664</td><td>1.773</td><td>1.908</td><td>1.990</td><td>2.087</td><td>2.209</td><td>2.373</td><td>2.638</td></tr><tr><th scope="row">82</th><td>1.292</td><td>1.418</td><td>1.453</td><td>1.571</td><td>1.664</td><td>1.773</td><td>1.907</td><td>1.989</td><td>2.087</td><td>2.209</td><td>2.373</td><td>2.637</td></tr><tr><th scope="row">83</th><td>1.292</td><td>1.418</td><td>1.453</td><td>1.571</td><td>1.663</td><td>1.772</td><td>1.907</td><td>1.989</td><td>2.087</td><td>2.208</td><td>2.372</td><td>2.636</td></tr><tr><th scope="row">84</th><td>1.292</td><td>1.418</td><td>1.453</td><td>1.571</td><td>1.663</td><td>1.772</td><td>1.907</td><td>1.989</td><td>2.086</td><td>2.208</td><td>2.372</td><td>2.636</td></tr><tr><th scope="row">85</th><td>1.292</td><td>1.417</td><td>1.453</td><td>1.571</td><td>1.663</td><td>1.772</td><td>1.906</td><td>1.988</td><td>2.086</td><td>2.207</td><td>2.371</td><td>2.635</td></tr><tr><th scope="row">86</th><td>1.291</td><td>1.417</td><td>1.453</td><td>1.570</td><td>1.663</td><td>1.772</td><td>1.906</td><td>1.988</td><td>2.085</td><td>2.207</td><td>2.370</td><td>2.634</td></tr><tr><th scope="row">87</th><td>1.291</td><td>1.417</td><td>1.452</td><td>1.570</td><td>1.663</td><td>1.771</td><td>1.906</td><td>1.988</td><td>2.085</td><td>2.206</td><td>2.370</td><td>2.634</td></tr><tr><th scope="row">88</th><td>1.291</td><td>1.417</td><td>1.452</td><td>1.570</td><td>1.662</td><td>1.771</td><td>1.905</td><td>1.987</td><td>2.085</td><td>2.206</td><td>2.369</td><td>2.633</td></tr><tr><th scope="row">89</th><td>1.291</td><td>1.417</td><td>1.452</td><td>1.570</td><td>1.662</td><td>1.771</td><td>1.905</td><td>1.987</td><td>2.084</td><td>2.205</td><td>2.369</td><td>2.632</td></tr><tr><th scope="row">90</th><td>1.291</td><td>1.417</td><td>1.452</td><td>1.570</td><td>1.662</td><td>1.771</td><td>1.905</td><td>1.987</td><td>2.084</td><td>2.205</td><td>2.368</td><td>2.632</td></tr><tr><th scope="row">91</th><td>1.291</td><td>1.417</td><td>1.452</td><td>1.570</td><td>1.662</td><td>1.770</td><td>1.905</td><td>1.986</td><td>2.084</td><td>2.205</td><td>2.368</td><td>2.631</td></tr><tr><th scope="row">92</th><td>1.291</td><td>1.417</td><td>1.452</td><td>1.569</td><td>1.662</td><td>1.770</td><td>1.904</td><td>1.986</td><td>2.083</td><td>2.204</td><td>2.368</td><td>2.630</td></tr><tr><th scope="row">93</th><td>1.291</td><td>1.416</td><td>1.452</td><td>1.569</td><td>1.661</td><td>1.770</td><td>1.904</td><td>1.986</td><td>2.083</td><td>2.204</td><td>2.367</td><td>2.630</td></tr><tr><th scope="row">94</th><td>1.291</td><td>1.416</td><td>1.451</td><td>1.569</td><td>1.661</td><td>1.770</td><td>1.904</td><td>1.986</td><td>2.083</td><td>2.204</td><td>2.367</td><td>2.629</td></tr><tr><th scope="row">95</th><td>1.291</td><td>1.416</td><td>1.451</td><td>1.569</td><td>1.661</td><td>1.770</td><td>1.904</td><td>1.985</td><td>2.082</td><td>2.203</td><td>2.366</td><td>2.629</td></tr><tr><th scope="row">96</th><td>1.290</td><td>1.416</td><td>1.451</td><td>1.569</td><td>1.661</td><td>1.769</td><td>1.903</td><td>1.985</td><td>2.082</td><td>2.203</td><td>2.366</td><td>2.628</td></tr><tr><th scope="row">97</th><td>1.290</td><td>1.416</td><td>1.451</td><td>1.569</td><td>1.661</td><td>1.769</td><td>1.903</td><td>1.985</td><td>2.082</td><td>2.202</td><td>2.365</td><td>2.627</td></tr><tr><th scope="row">98</th><td>1.290</td><td>1.416</td><td>1.451</td><td>1.568</td><td>1.661</td><td>1.769</td><td>1.903</td><td>1.984</td><td>2.081</td><td>2.202</td><td>2.365</td><td>2.627</td></tr><tr><th scope="row">99</th><td>1.290</td><td>1.416</td><td>1.451</td><td>1.568</td><td>1.660</td><td>1.769</td><td>1.903</td><td>1.984</td><td>2.081</td><td>2.202</td><td>2.365</td><td>2.626</td></tr><tr><th scope="row">100</th><td>1.290</td><td>1.416</td><td>1.451</td><td>1.568</td><td>1.660</td><td>1.769</td><td>1.902</td><td>1.984</td><td>2.081</td><td>2.201</td><td>2.364</td><td>2.626</td></tr><tr><th scope="row">110</th><td>1.289</td><td>1.415</td><td>1.450</td><td>1.567</td><td>1.659</td><td>1.767</td><td>1.900</td><td>1.982</td><td>2.078</td><td>2.199</td><td>2.361</td><td>2.621</td></tr><tr><th scope="row">120</th><td>1.289</td><td>1.414</td><td>1.449</td><td>1.566</td><td>1.658</td><td>1.766</td><td>1.899</td><td>1.980</td><td>2.076</td><td>2.196</td><td>2.358</td><td>2.617</td></tr><tr><th scope="row">130</th><td>1.288</td><td>1.413</td><td>1.448</td><td>1.565</td><td>1.657</td><td>1.764</td><td>1.897</td><td>1.978</td><td>2.075</td><td>2.194</td><td>2.355</td><td>2.614</td></tr><tr><th scope="row">140</th><td>1.288</td><td>1.413</td><td>1.447</td><td>1.564</td><td>1.656</td><td>1.763</td><td>1.896</td><td>1.977</td><td>2.073</td><td>2.192</td><td>2.353</td><td>2.611</td></tr><tr><th scope="row">150</th><td>1.287</td><td>1.412</td><td>1.447</td><td>1.564</td><td>1.655</td><td>1.763</td><td>1.895</td><td>1.976</td><td>2.072</td><td>2.191</td><td>2.351</td><td>2.609</td></tr><tr><th scope="row">160</th><td>1.287</td><td>1.412</td><td>1.446</td><td>1.563</td><td>1.654</td><td>1.762</td><td>1.894</td><td>1.975</td><td>2.071</td><td>2.190</td><td>2.350</td><td>2.607</td></tr><tr><th scope="row">170</th><td>1.287</td><td>1.411</td><td>1.446</td><td>1.563</td><td>1.654</td><td>1.761</td><td>1.893</td><td>1.974</td><td>2.070</td><td>2.188</td><td>2.348</td><td>2.605</td></tr><tr><th scope="row">180</th><td>1.286</td><td>1.411</td><td>1.446</td><td>1.562</td><td>1.653</td><td>1.761</td><td>1.893</td><td>1.973</td><td>2.069</td><td>2.187</td><td>2.347</td><td>2.603</td></tr><tr><th scope="row">190</th><td>1.286</td><td>1.411</td><td>1.445</td><td>1.562</td><td>1.653</td><td>1.760</td><td>1.892</td><td>1.973</td><td>2.068</td><td>2.187</td><td>2.346</td><td>2.602</td></tr><tr><th scope="row">200</th><td>1.286</td><td>1.410</td><td>1.445</td><td>1.561</td><td>1.653</td><td>1.760</td><td>1.892</td><td>1.972</td><td>2.067</td><td>2.186</td><td>2.345</td><td>2.601</td></tr><tr><th scope="row">Infinity (z)</th><td>1.282</td><td>1.405</td><td>1.440</td><td>1.555</td><td>1.645</td><td>1.751</td><td>1.881</td><td>1.960</td><td>2.054</td><td>2.170</td><td>2.326</td><td>2.576</td></tr></tbody></table></div>
+
+</main>
+</body>
+</html>

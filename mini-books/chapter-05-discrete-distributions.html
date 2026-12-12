@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ECN 221 Mini-Book, Chapter 5: Discrete Probability Distributions</title>
+<style>
+/* Contrast ratios (WCAG 2.1 AA), light mode on #fff:
+   text #2a2a2a 14.4:1 | navy #183478 11.7:1 | link #0046a0 8.8:1 | teal #006262 7.2:1 | red #a3261a 7.6:1
+   Dark mode on #161616: text #ececec 15.3:1 | heading #a9c4ff 10.4:1 | link #8ab4ff 8.6:1 | teal #6fd6d6 10.6:1 | red #ff9d91 8.9:1 */
+:root { --bg:#fff; --text:#2a2a2a; --head:#183478; --link:#0046a0; --teal:#006262; --red:#a3261a;
+  --box:#f3f6fb; --boxline:#183478; --ex:#f4f9f4; --exline:#1c7642; --warn:#fff6ee; --warnline:#a65600;
+  --rule:#767676; --th:#e8eef8; --mark:#ffe9a8; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg:#161616; --text:#ececec; --head:#a9c4ff; --link:#8ab4ff; --teal:#6fd6d6; --red:#ff9d91;
+    --box:#1d2533; --boxline:#a9c4ff; --ex:#1b2a20; --exline:#6cd49a; --warn:#2e241a; --warnline:#ffb866;
+    --rule:#9a9a9a; --th:#26303f; --mark:#5a4a00; }
+}
+* { box-sizing: border-box; }
+html { font-size: 100%; }
+body { margin: 0; padding: 1rem 1.25rem 4rem; background: var(--bg); color: var(--text);
+  font-family: Arial, Helvetica, sans-serif; font-size: 1.0625rem; line-height: 1.6; }
+header, nav, main { max-width: 70ch; margin: 0 auto; }
+.skip { position: absolute; left: -999rem; }
+.skip:focus { position: static; display: inline-block; padding: .5rem; }
+a { color: var(--link); text-decoration: underline; }
+:focus-visible { outline: 3px solid var(--link); outline-offset: 2px; }
+main:focus { outline: none; }
+.cover { padding: 2rem 0 1rem; border-bottom: 3px solid var(--head); }
+.course { font-weight: bold; color: var(--teal); margin: 0; }
+h1 { font-size: 2rem; line-height: 1.25; color: var(--head); margin: .4rem 0 .6rem; }
+.instructor { font-weight: bold; }
+h2 { font-size: 1.5rem; line-height: 1.3; color: var(--head); margin: 3rem 0 .8rem; padding-top: .6rem;
+  border-top: 2px solid var(--rule); }
+nav h2 { border-top: 0; margin-top: 1.5rem; }
+h3 { font-size: 1.2rem; color: var(--teal); margin: 2rem 0 .5rem; }
+h4 { font-size: 1.05rem; margin: 1.4rem 0 .4rem; }
+p { margin: 0 0 1.1em; }
+li { margin-bottom: .45em; }
+nav ol { padding-left: 1.6rem; }
+strong { font-weight: bold; }
+mark { background: var(--mark); color: inherit; font-weight: bold; padding: 0 .15em; }
+.key, .example, .warn, .steps, .try { border-left: 6px solid var(--boxline); background: var(--box);
+  padding: .9rem 1.1rem .2rem; margin: 1.4rem 0; border-radius: 0 6px 6px 0; }
+.example { border-color: var(--exline); background: var(--ex); }
+.warn { border-color: var(--warnline); background: var(--warn); }
+.try { border-style: dashed; border-width: 2px 2px 2px 6px; }
+details.answer { margin: 0 0 1rem; }
+summary { cursor: pointer; font-weight: bold; color: var(--link); text-decoration: underline; padding: .3rem 0; }
+.table-wrap { overflow-x: auto; margin: 1.2rem 0 1.6rem; }
+table { border-collapse: collapse; font-size: 1rem; }
+caption { text-align: left; font-weight: bold; padding: .3rem 0 .5rem; }
+th, td { border: 1px solid var(--rule); padding: .4rem .7rem; text-align: left; vertical-align: top; }
+thead th { background: var(--th); }
+tbody th { font-weight: bold; }
+.table-wrap.wide { width: min(94vw, 58rem); position: relative; left: 50%; transform: translateX(-50%); }
+.ztable { font-size: .875rem; margin: 0 auto; } .ztable td, .ztable th { padding: .25rem .45rem; text-align: right; white-space: nowrap; }
+figure { margin: 1.5rem 0; background: #fff; border: 1px solid var(--rule); border-radius: 6px; padding: .8rem; }
+figure img { display: block; max-width: 100%; height: auto; margin: 0 auto; }
+figcaption { color: #2a2a2a; font-size: .95rem; margin-top: .5rem; }
+math { font-size: 1.1em; }
+math[display="block"] { margin: 1rem 0; overflow-x: auto; max-width: 100%; }
+@media print { body { font-size: 11pt; } .skip, nav { display: none; } h2 { break-after: avoid; }
+  .key, .example, .warn, .steps, table, figure { break-inside: avoid; } details.answer > * { display: block; } }
+
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<header class="cover">
+<p class="course">ECN 221: Business Statistics</p>
+<h1>Chapter 5 Mini-Book: Discrete Probability Distributions</h1>
+<p class="blurb">How to describe a random quantity with a table of probabilities, how to find its expected value and spread, and how to use four named distributions: uniform, Bernoulli, binomial and Poisson.</p>
+<p class="instructor">Instructor: Ehsan Asghari-Ghara</p>
+</header>
+<nav aria-labelledby="contents-h">
+<h2 id="contents-h">Contents</h2>
+<ol><li><a href="#what-you-need-before-you-start">What you need before you start</a></li><li><a href="#random-variables-turning-outcomes-into-numbers">Random variables: turning outcomes into numbers</a></li><li><a href="#the-probability-distribution-of-a-discrete-random-">The probability distribution of a discrete random variable</a></li><li><a href="#expected-value-the-long-run-average">Expected value: the long-run average</a></li><li><a href="#variance-and-standard-deviation-of-a-random-variab">Variance and standard deviation of a random variable</a></li><li><a href="#when-the-probabilities-are-given-by-a-formula">When the probabilities are given by a formula</a></li><li><a href="#the-discrete-uniform-distribution-every-value-equa">The discrete uniform distribution: every value equally likely</a></li><li><a href="#the-bernoulli-distribution-one-trial-success-or-fa">The Bernoulli distribution: one trial, success or failure</a></li><li><a href="#the-binomial-distribution-counting-successes-in-n-">The binomial distribution: counting successes in n trials</a></li><li><a href="#binomial-probabilities-for-a-range-of-values">Binomial probabilities for a range of values</a></li><li><a href="#mean-and-variance-of-a-binomial-random-variable">Mean and variance of a binomial random variable</a></li><li><a href="#the-poisson-distribution-counting-occurrences-in-a">The Poisson distribution: counting occurrences in an interval</a></li><li><a href="#poisson-probabilities-for-a-range-of-values">Poisson probabilities for a range of values</a></li><li><a href="#mean-variance-and-standard-deviation-of-a-poisson-">Mean, variance and standard deviation of a Poisson random variable</a></li><li><a href="#choosing-between-the-binomial-and-the-poisson">Choosing between the binomial and the Poisson</a></li><li><a href="#one-page-summary-of-chapter-5">One-page summary of Chapter 5</a></li></ol>
+</nav>
+<main id="main" tabindex="-1">
+<h2 id="what-you-need-before-you-start">What you need before you start</h2>
+<p>From Chapter 4 you need: the two requirements for probabilities, the complement rule <math aria-label="P of (A complement) equals 1 minus P of (A)" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mrow><mo form="prefix" stretchy="true">(</mo><msup><mi>A</mi><mi>c</mi></msup><mo form="postfix" stretchy="true">)</mo></mrow><mo>=</mo><mn>1</mn><mo>−</mo><mi>P</mi><mrow><mo form="prefix" stretchy="true">(</mo><mi>A</mi><mo form="postfix" stretchy="true">)</mo></mrow></mrow><annotation encoding="application/x-tex">P(A^c) = 1 - P(A)</annotation></semantics></math>, factorials, and the combination formula. From Chapter 3 you need the ideas of mean, variance and standard deviation.</p>
+<h3 id="new-symbols">New symbols</h3>
+<div aria-label="Symbols used in this chapter (scrollable table)" class="table-wrap" role="region" tabindex="0"><table>
+<caption>Symbols used in this chapter</caption>
+
+<thead>
+<tr class="header">
+<th scope="col">Symbol</th>
+<th scope="col">How to say it</th>
+<th scope="col">What it means</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th scope="row"><math aria-label="X" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>X</mi><annotation encoding="application/x-tex">X</annotation></semantics></math></th>
+<td>“capital X”</td>
+<td>A random variable: a number that depends on the outcome of an experiment</td>
+</tr>
+<tr class="even">
+<th scope="row"><math aria-label="x" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math></th>
+<td>“small x”</td>
+<td>One particular value that <math aria-label="X" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>X</mi><annotation encoding="application/x-tex">X</annotation></semantics></math> can take</td>
+</tr>
+<tr class="odd">
+<th scope="row"><math aria-label="f of (x)" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo form="prefix" stretchy="true">(</mo><mi>x</mi><mo form="postfix" stretchy="true">)</mo></mrow></mrow><annotation encoding="application/x-tex">f(x)</annotation></semantics></math></th>
+<td>“f of x”</td>
+<td>The probability that <math aria-label="X" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>X</mi><annotation encoding="application/x-tex">X</annotation></semantics></math> takes the value <math aria-label="x" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math></td>
+</tr>
+<tr class="even">
+<th scope="row"><math aria-label="P of (X equals 2)" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mrow><mo form="prefix" stretchy="true">(</mo><mi>X</mi><mo>=</mo><mn>2</mn><mo form="postfix" stretchy="true">)</mo></mrow></mrow><annotation encoding="application/x-tex">P(X = 2)</annotation></semantics></math></th>
+<td>“the probability that X equals 2”</td>
+<td>Same thing as <math aria-label="f of (2)" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo form="prefix" stretchy="true">(</mo><mn>2</mn><mo form="postfix" stretchy="true">)</mo></mrow></mrow><annotation encoding="application/x-tex">f(2)</annotation></semantics></math></td>
+</tr>
+<tr class="odd">
+<th scope="row"><math aria-label="E of (X)" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mrow><mo form="prefix" stretchy="true">(</mo><mi>X</mi><mo form="postfix" stretchy="true">)</mo></mrow></mrow><annotation encoding="application/x-tex">E(X)</annotation></semantics></math> or <math aria-label="mu" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>μ</mi><annotation encoding="application/x-tex">\mu</annotation></semantics></math></th>
+<td>“the expected value of X” or “mu”</td>
+<td>The mean of the random variable</td>
+</tr>
+<tr class="even">
+<th scope="row"><math aria-label="Var (X)" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">Var</mtext><mrow><mo form="prefix" stretchy="true">(</mo><mi>X</mi><mo form="postfix" stretchy="true">)</mo></mrow></mrow><annotation encoding="application/x-tex">\text{Var}(X)</annotation></semantics></math> or <math aria-label="sigma squared" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>σ</mi><mn>2</mn></msup><annotation encoding="application/x-tex">\sigma^2</annotation></semantics></math></th>
+<td>“the variance of X” or “sigma squared”</td>
+<td>The variance of the random variable</td>
+</tr>
+<tr class="odd">
+<th scope="row"><math aria-label="sigma" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>σ</mi><annotation encoding="application/x-tex">\sigma</annotation></semantics></math></th>
+<td>“sigma”</td>
+<td>The standard deviation of the random variable</td>
+</tr>
+<tr class="even">
+<th scope="row"><math aria-label="is less than or equal to" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>≤</mo><annotation encoding="application/x-tex">\le</annotation></semantics></math> and <math aria-label="is greater than or equal to" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>≥</mo><annotation encoding="application/x-tex">\ge</annotation></semantics></math></th>
+<td>“at most” and “at least”</td>
+<td>Less than or equal to; greater than or equal to</td>
+</tr>
+<tr class="odd">
+<th scope="row"><math aria-label="p to the power k" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>p</mi><mi>k</mi></msup><annotation encoding="application/x-tex">p^k</annotation></semantics></math></th>
+<td>“p to the power k”</td>
+<td><math aria-label="p" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math> multiplied by itself <math aria-label="k" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math> times. Any number to the power 0 is 1.</td>
+</tr>
+<tr class="even">
+<th scope="row"><math aria-label="e" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>e</mi><annotation encoding="application/x-tex">e</annotation></semantics></math></th>
+<td>“e”</td>
+<td>A fixed number, about 2.71828. Calculators have an <math aria-label="e to the power x" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>e</mi><mi>x</mi></msup><annotation encoding="application/x-tex">e^x</annotation></semantics></math> key.</td>
+</tr>
+<tr class="odd">
+<th scope="row"><math aria-label="lambda" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>λ</mi><annotation encoding="application/x-tex">\lambda</annotation></semantics></math></th>
+<td>“lambda”</td>
+<td>The mean of a Poisson distribution</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="random-variables-turning-outcomes-into-numbers">Random variables: turning outcomes into numbers</h2>
+<p><em>Prepares you for RS 05.01 (Discrete or Continuous) and RS 05.02 (Random Variables).</em></p>
+<p>A <strong>random variable</strong> is a numerical description of the outcome of an experiment. It assigns one number to each outcome.</p>
+<div class="example">
+<p><strong>Worked example.</strong> A coin is flipped twice. Let <math aria-label="X" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>X</mi><annotation encoding="application/x-tex">X</annotation></semantics></math> be the number of heads.</p>
+<div aria-label="The value of X for each of the four outcomes (scrollable table)" class="table-wrap" role="region" tabindex="0"><table>
+<caption>The value of X for each of the four outcomes</caption>
+<thead>
+<tr class="header">
+<th scope="col">Outcome</th>
+<th scope="col">Value of <math aria-label="X" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>X</mi><annotation encoding="application/x-tex">X</annotation></semantics></math></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th scope="row">(head, head)</th>
+<td>2</td>
+</tr>
+<tr class="even">
+<th scope="row">(head, tail)</th>
+<td>1</td>
+</tr>
+<tr class="odd">
+<th scope="row">(tail, head)</th>
+<td>1</td>
+</tr>
+<tr class="even">
+<th scope="row">(tail, tail)</th>
+<td>0</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>For the outcome (tail, head), <math aria-label="X equals 1" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">X = 1</annotation></semantics></math>: read the definition of <math aria-label="X" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>X</mi><annotation encoding="application/x-tex">X</annotation></semantics></math> and count.</li>
+<li><math aria-label="X" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>X</mi><annotation encoding="application/x-tex">X</annotation></semantics></math> can take <strong>3</strong> different values: 0, 1 and 2. Different outcomes can give the same value.</li>
+<li><strong>Two</strong> of the four outcomes give <math aria-label="X equals 1" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">X = 1</annotation></semantics></math>; one gives <math aria-label="X equals 0" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">X = 0</annotation></semantics></math>; one gives <math aria-label="X equals 2" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">X = 2</annotation></semantics></math>.</li>
+</ul>
+</div>
+<h3 id="discrete-or-continuous">Discrete or continuous</h3>
+<ul>
+<li>A <strong>discrete</strong> random variable has values you can list one after another: 0, 1, 2, and so on. <em>Counts are always discrete.</em> Examples: the number of defective items in a shipment, the number of customers who enter a bank in a day, the number of typing errors on a page.</li>
+<li>A <strong>continuous</strong> random variable can take any value in an interval, so there is no “next” value after a given one. <em>Measurements are continuous.</em> Examples: time, weight, distance, temperature, speed, the amount of coffee dispensed.</li>
+</ul>
+<div class="key">
+<p><strong>The test.</strong> “The number of …” → discrete. A measurement with units such as minutes, pounds, ounces, degrees or miles per hour → continuous.</p>
+</div>
+<p>This chapter is about discrete random variables. Chapter 6 covers continuous ones.</p>
+<h2 id="the-probability-distribution-of-a-discrete-random-">The probability distribution of a discrete random variable</h2>
+<p><em>Prepares you for RS 05.03 (Probability Distribution) and RS 05.04 (Conditions for a PMF).</em></p>
+<p>A <strong>probability distribution</strong> tells you how the total probability of 1 is spread over the values of <math aria-label="X" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>X</mi><annotation encoding="application/x-tex">X</annotation></semantics></math>. For a discrete random variable it is a table (or a formula) giving <math aria-label="f of (x)" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo form="prefix" stretchy="true">(</mo><mi>x</mi><mo form="postfix" stretchy="true">)</mo></mrow></mrow><annotation encoding="application/x-tex">f(x)</annotation></semantics></math>, the probability of each value <math aria-label="x" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>. This <math aria-label="f of (x)" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo form="prefix" stretchy="true">(</mo><mi>x</mi><mo form="postfix" stretchy="true">)</mo></mrow></mrow><annotation encoding="application/x-tex">f(x)</annotation></semantics></math> is called the <strong>probability function</strong> (also called the probability mass function, or PMF).</p>
+<h3 id="where-the-probabilities-come-from">Where the probabilities come from</h3>
+<div class="example">
+<p><strong>From equally likely outcomes.</strong> In the two-coin example, the four outcomes are equally likely. So <math aria-label="f of (0) equals 1 divided by 4 equals 0.25" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo form="prefix" stretchy="true">(</mo><mn>0</mn><mo form="postfix" stretchy="true">)</mo></mrow><mo>=</mo><mn>1</mn><mo>÷</mo><mn>4</mn><mo>=</mo><mn>0.25</mn></mrow><annotation encoding="application/x-tex">f(0) = 1 \div 4 = 0.25</annotation></semantics></math>, <math aria-label="f of (1) equals 2 divided by 4 equals 0.5" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo form="prefix" stretchy="true">(</mo><mn>1</mn><mo form="postfix" stretchy="true">)</mo></mrow><mo>=</mo><mn>2</mn><mo>÷</mo><mn>4</mn><mo>=</mo><mn>0.5</mn></mrow><annotation encoding="application/x-tex">f(1) = 2 \div 4 = 0.5</annotation></semantics></math> and <math aria-label="f of (2) equals 1 divided by 4 equals 0.25" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo form="prefix" stretchy="true">(</mo><mn>2</mn><mo form="postfix" stretchy="true">)</mo></mrow><mo>=</mo><mn>1</mn><mo>÷</mo><mn>4</mn><mo>=</mo><mn>0.25</mn></mrow><annotation encoding="application/x-tex">f(2) = 1 \div 4 = 0.25</annotation></semantics></math>.</p>
+<p>A student guesses on one true-or-false question, and <math aria-label="X" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>X</mi><annotation encoding="application/x-tex">X</annotation></semantics></math> is the number of correct answers. The two outcomes are equally likely, so <math aria-label="f of (0) equals 1 divided by 2 equals 0.5" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo form="prefix" stretchy="true">(</mo><mn>0</mn><mo form="postfix" stretchy="true">)</mo></mrow><mo>=</mo><mn>1</mn><mo>÷</mo><mn>2</mn><mo>=</mo><mn>0.5</mn></mrow><annotation encoding="application/x-tex">f(0) = 1 \div 2 = 0.5</annotation></semantics></math>.</p>
+</div>
+<div class="example">
+<p><strong>From past data.</strong> Past data for 100 days give the number of employees absent from an office.</p>
+<div aria-label="Turning past data into a probability distribution (scrollable table)" class="table-wrap" role="region" tabindex="0"><table>
+<caption>Turning past data into a probability distribution</caption>
+<thead>
+<tr class="header">
+<th scope="col">Number absent, <math aria-label="x" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math></th>
+<th scope="col">Number of days</th>
+<th scope="col"><math aria-label="f of (x)" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo form="prefix" stretchy="true">(</mo><mi>x</mi><mo form="postfix" stretchy="true">)</mo></mrow></mrow><annotation encoding="application/x-tex">f(x)</annotation></semantics></math></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th scope="row">0</th>
+<td>30</td>
+<td>0.30</td>
+</tr>
+<tr class="even">
+<th scope="row">1</th>
+<td>36</td>
+<td>0.36</td>
+</tr>
+<tr class="odd">
+<th scope="row">2</th>
+<td>22</td>
+<td>0.22</td>
+</tr>
+<tr class="even">
+<th scope="row">3</th>
+<td>12</td>
+<td>0.12</td>
+</tr>
+<tr class="odd">
+<th scope="row">Total</th>
+<td>100</td>
+<td>1.00</td>
+</tr>
+</tbody>
+</table></div>
+<p><math aria-label="f of (x) equals the fraction (number of days with that value) over (total number of days)" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo form="prefix" stretchy="true">(</mo><mi>x</mi><mo form="postfix" stretchy="true">)</mo></mrow><mo>=</mo><mfrac displaystyle="true"><mtext mathvariant="normal">number of days with that value</mtext><mtext mathvariant="normal">total number of days</mtext></mfrac></mrow><annotation encoding="application/x-tex">f(x) = \dfrac{\text{number of days with that value}}{\text{total number of days}}</annotation></semantics></math>, so <math aria-label="f of (2) equals 22 divided by 100 equals 0.22" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo form="prefix" stretchy="true">(</mo><mn>2</mn><mo form="postfix" stretchy="true">)</mo></mrow><mo>=</mo><mn>22</mn><mo>÷</mo><mn>100</mn><mo>=</mo><mn>0.22</mn></mrow><annotation encoding="application/x-tex">f(2) = 22 \div 100 = 0.22</annotation></semantics></math>. This is the relative frequency method from Chapter 4.</p>
+</div>
+<h3 id="the-two-required-conditions">The two required conditions</h3>
+<div class="key">
+<p><strong>A valid discrete probability distribution must satisfy both:</strong></p>
+<ol type="1">
+<li><math aria-label="f of (x) is greater than or equal to 0" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo form="prefix" stretchy="true">(</mo><mi>x</mi><mo form="postfix" stretchy="true">)</mo></mrow><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">f(x) \ge 0</annotation></semantics></math> for every value of <math aria-label="x" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>.</li>
+<li>The values of <math aria-label="f of (x)" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo form="prefix" stretchy="true">(</mo><mi>x</mi><mo form="postfix" stretchy="true">)</mo></mrow></mrow><annotation encoding="application/x-tex">f(x)</annotation></semantics></math> add up to exactly 1.</li>
+</ol>
+</div>
+<div class="example">
+<p><strong>Worked examples.</strong></p>
+<ul>
+<li><math aria-label="f of (0) equals 0.47" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo form="prefix" stretchy="true">(</mo><mn>0</mn><mo form="postfix" stretchy="true">)</mo></mrow><mo>=</mo><mn>0.47</mn></mrow><annotation encoding="application/x-tex">f(0) = 0.47</annotation></semantics></math>, <math aria-label="f of (1) equals 0.27" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo form="prefix" stretchy="true">(</mo><mn>1</mn><mo form="postfix" stretchy="true">)</mo></mrow><mo>=</mo><mn>0.27</mn></mrow><annotation encoding="application/x-tex">f(1) = 0.27</annotation></semantics></math>, <math aria-label="f of (2) equals 0.26" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo form="prefix" stretchy="true">(</mo><mn>2</mn><mo form="postfix" stretchy="true">)</mo></mrow><mo>=</mo><mn>0.26</mn></mrow><annotation encoding="application/x-tex">f(2) = 0.26</annotation></semantics></math>: none negative, sum <math aria-label="equals 1.00" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>=</mo><mn>1.00</mn></mrow><annotation encoding="application/x-tex">= 1.00</annotation></semantics></math> → <strong>valid</strong>.</li>
+<li><math aria-label="f of (0) equals 0.96" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo form="prefix" stretchy="true">(</mo><mn>0</mn><mo form="postfix" stretchy="true">)</mo></mrow><mo>=</mo><mn>0.96</mn></mrow><annotation encoding="application/x-tex">f(0) = 0.96</annotation></semantics></math>, <math aria-label="f of (1) equals 0.09" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo form="prefix" stretchy="true">(</mo><mn>1</mn><mo form="postfix" stretchy="true">)</mo></mrow><mo>=</mo><mn>0.09</mn></mrow><annotation encoding="application/x-tex">f(1) = 0.09</annotation></semantics></math>: sum <math aria-label="equals 1.05" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>=</mo><mn>1.05</mn></mrow><annotation encoding="application/x-tex">= 1.05</annotation></semantics></math> → <strong>not valid</strong>.</li>
+<li><em>Missing probability.</em> <math aria-label="f of (0) equals ?" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo form="prefix" stretchy="true">(</mo><mn>0</mn><mo form="postfix" stretchy="true">)</mo></mrow><mo>=</mo><mi>?</mi></mrow><annotation encoding="application/x-tex">f(0) = ?</annotation></semantics></math>, <math aria-label="f of (1) equals 0.21" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo form="prefix" stretchy="true">(</mo><mn>1</mn><mo form="postfix" stretchy="true">)</mo></mrow><mo>=</mo><mn>0.21</mn></mrow><annotation encoding="application/x-tex">f(1) = 0.21</annotation></semantics></math>, <math aria-label="f of (2) equals 0.05" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo form="prefix" stretchy="true">(</mo><mn>2</mn><mo form="postfix" stretchy="true">)</mo></mrow><mo>=</mo><mn>0.05</mn></mrow><annotation encoding="application/x-tex">f(2) = 0.05</annotation></semantics></math>, <math aria-label="f of (3) equals 0.49" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo form="prefix" stretchy="true">(</mo><mn>3</mn><mo form="postfix" stretchy="true">)</mo></mrow><mo>=</mo><mn>0.49</mn></mrow><annotation encoding="application/x-tex">f(3) = 0.49</annotation></semantics></math>, <math aria-label="f of (4) equals 0.21" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo form="prefix" stretchy="true">(</mo><mn>4</mn><mo form="postfix" stretchy="true">)</mo></mrow><mo>=</mo><mn>0.21</mn></mrow><annotation encoding="application/x-tex">f(4) = 0.21</annotation></semantics></math>. Then <math aria-label="f of (0) equals 1 minus (0.21 plus 0.05 plus 0.49 plus 0.21) equals 1 minus 0.96 equals 0.04" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo form="prefix" stretchy="true">(</mo><mn>0</mn><mo form="postfix" stretchy="true">)</mo></mrow><mo>=</mo><mn>1</mn><mo>−</mo><mrow><mo form="prefix" stretchy="true">(</mo><mn>0.21</mn><mo>+</mo><mn>0.05</mn><mo>+</mo><mn>0.49</mn><mo>+</mo><mn>0.21</mn><mo form="postfix" stretchy="true">)</mo></mrow><mo>=</mo><mn>1</mn><mo>−</mo><mn>0.96</mn><mo>=</mo><mn>0.04</mn></mrow><annotation encoding="application/x-tex">f(0) = 1 - (0.21 + 0.05 + 0.49 + 0.21) = 1 - 0.96 = 0.04</annotation></semantics></math>.</li>
+</ul>
+</div>
+<h2 id="expected-value-the-long-run-average">Expected value: the long-run average</h2>
+<p><em>Prepares you for RS 05.05 (Expected Value).</em></p>
+<p>The <strong>expected value</strong> of <math aria-label="X" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>X</mi><annotation encoding="application/x-tex">X</annotation></semantics></math> is its mean: the average value you would get if the experiment were repeated a very large number of times. It is a weighted average of the values, with the probabilities as weights.</p>
+<p><math aria-label="E of (X) equals mu equals the sum of x f of (x)" display="block" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mrow><mo form="prefix" stretchy="true">(</mo><mi>X</mi><mo form="postfix" stretchy="true">)</mo></mrow><mo>=</mo><mi>μ</mi><mo>=</mo><mo>∑</mo><mi>x</mi><mspace width="0.167em"></mspace><mi>f</mi><mrow><mo form="prefix" stretchy="true">(</mo><mi>x</mi><mo form="postfix" stretchy="true">)</mo></mrow></mrow><annotation encoding="application/x-tex">E(X) = \mu = \sum x \, f(x)</annotation></semantics></math></p>
+<p>In words: multiply each value by its probability, then add the products.</p>
+<div class="example">
+<p><strong>Worked example.</strong> Use the absences distribution.</p>
+<div aria-label="Computing the expected value (scrollable table)" class="table-wrap" role="region" tabindex="0"><table>
+<caption>Computing the expected value</caption>
+<thead>
+<tr class="header">
+<th scope="col"><math aria-label="x" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math></th>
+<th scope="col"><math aria-label="f of (x)" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo form="prefix" stretchy="true">(</mo><mi>x</mi><mo form="postfix" stretchy="true">)</mo></mrow></mrow><annotation encoding="application/x-tex">f(x)</annotation></semantics></math></th>
+<th scope="col"><math aria-label="x times f of (x)" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>×</mo><mi>f</mi><mrow><mo form="prefix" stretchy="true">(</mo><mi>x</mi><mo form="postfix" stretchy="true">)</mo></mrow></mrow><annotation encoding="application/x-tex">x \times f(x)</annotation></semantics></math></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th scope="row">0</th>
+<td>0.30</td>
+<td>0.00</td>
+</tr>
+<tr class="even">
+<th scope="row">1</th>
+<td>0.36</td>
+<td>0.36</td>
+</tr>
+<tr class="odd">
+<th scope="row">2</th>
+<td>0.22</td>
+<td>0.44</td>
+</tr>
+<tr class="even">
+<th scope="row">3</th>
+<td>0.12</td>
+<td>0.36</td>
+</tr>
+<tr class="odd">
+<th scope="row">Total</th>
+<td>1.00</td>
+<td>1.16</td>
+</tr>
+</tbody>
+</table></div>
+<p><math aria-label="E of (X) equals 0 (0.30) plus 1 (0.36) plus 2 (0.22) plus 3 (0.12) equals 1.16" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mrow><mo form="prefix" stretchy="true">(</mo><mi>X</mi><mo form="postfix" stretchy="true">)</mo></mrow><mo>=</mo><mn>0</mn><mrow><mo form="prefix" stretchy="true">(</mo><mn>0.30</mn><mo form="postfix" stretchy="true">)</mo></mrow><mo>+</mo><mn>1</mn><mrow><mo form="prefix" stretchy="true">(</mo><mn>0.36</mn><mo form="postfix" stretchy="true">)</mo></mrow><mo>+</mo><mn>2</mn><mrow><mo form="prefix" stretchy="true">(</mo><mn>0.22</mn><mo form="postfix" stretchy="true">)</mo></mrow><mo>+</mo><mn>3</mn><mrow><mo form="prefix" stretchy="true">(</mo><mn>0.12</mn><mo form="postfix" stretchy="true">)</mo></mrow><mo>=</mo><mn>1.16</mn></mrow><annotation encoding="application/x-tex">E(X) = 0(0.30) + 1(0.36) + 2(0.22) + 3(0.12) = 1.16</annotation></semantics></math>. On average, 1.16 employees are absent per day.</p>
+<p>If a question asks only for “<math aria-label="x times f of (x)" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>×</mo><mi>f</mi><mrow><mo form="prefix" stretchy="true">(</mo><mi>x</mi><mo form="postfix" stretchy="true">)</mo></mrow></mrow><annotation encoding="application/x-tex">x \times f(x)</annotation></semantics></math> in the row for <math aria-label="x equals 3" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">x = 3</annotation></semantics></math>,” the answer is that single product: <math aria-label="3 times 0.12 equals 0.36" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mo>×</mo><mn>0.12</mn><mo>=</mo><mn>0.36</mn></mrow><annotation encoding="application/x-tex">3 \times 0.12 = 0.36</annotation></semantics></math>.</p>
+</div>
+<div class="warn">
+<p><strong>Notes.</strong></p>
+<ul>
+<li>The expected value does not have to be a value <math aria-label="X" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>X</mi><annotation encoding="application/x-tex">X</annotation></semantics></math> can take. Nobody is ever “1.16 employees”; it is an average.</li>
+<li>If the question gives past data (numbers of days) instead of probabilities, first divide by the total to get <math aria-label="f of (x)" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo form="prefix" stretchy="true">(</mo><mi>x</mi><mo form="postfix" stretchy="true">)</mo></mrow></mrow><annotation encoding="application/x-tex">f(x)</annotation></semantics></math>, then compute <math aria-label="E of (X)" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mrow><mo form="prefix" stretchy="true">(</mo><mi>X</mi><mo form="postfix" stretchy="true">)</mo></mrow></mrow><annotation encoding="application/x-tex">E(X)</annotation></semantics></math>.</li>
+<li>Do not divide by the number of rows. The probabilities already do the averaging.</li>
+</ul>
+</div>
+<h2 id="variance-and-standard-deviation-of-a-random-variab">Variance and standard deviation of a random variable</h2>
+<p><em>Prepares you for RS 05.06 (Variance) and RS 05.07 (Standard Deviation).</em></p>
+<p>The <strong>variance</strong> measures how far the values of <math aria-label="X" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>X</mi><annotation encoding="application/x-tex">X</annotation></semantics></math> tend to be from the mean <math aria-label="mu" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>μ</mi><annotation encoding="application/x-tex">\mu</annotation></semantics></math>. It is a weighted average of the squared deviations, again with the probabilities as weights.</p>
+<p><math aria-label="Var (X) equals sigma squared equals the sum of (x minus mu) squared f of (x); sigma equals the square root of sigma squared" display="block" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">Var</mtext><mrow><mo form="prefix" stretchy="true">(</mo><mi>X</mi><mo form="postfix" stretchy="true">)</mo></mrow><mo>=</mo><msup><mi>σ</mi><mn>2</mn></msup><mo>=</mo><mo>∑</mo><msup><mrow><mo form="prefix" stretchy="true">(</mo><mi>x</mi><mo>−</mo><mi>μ</mi><mo form="postfix" stretchy="true">)</mo></mrow><mn>2</mn></msup><mspace width="0.167em"></mspace><mi>f</mi><mrow><mo form="prefix" stretchy="true">(</mo><mi>x</mi><mo form="postfix" stretchy="true">)</mo></mrow><mspace width="2.0em"></mspace><mspace width="2.0em"></mspace><mi>σ</mi><mo>=</mo><msqrt><msup><mi>σ</mi><mn>2</mn></msup></msqrt></mrow><annotation encoding="application/x-tex">\text{Var}(X) = \sigma^2 = \sum (x - \mu)^2 \, f(x) \qquad\qquad \sigma = \sqrt{\sigma^2}</annotation></semantics></math></p>
+<div class="steps">
+<p><strong>Recipe.</strong></p>
+<ol type="1">
+<li>Find <math aria-label="mu equals the sum of x f of (x)" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>μ</mi><mo>=</mo><mo>∑</mo><mi>x</mi><mspace width="0.167em"></mspace><mi>f</mi><mrow><mo form="prefix" stretchy="true">(</mo><mi>x</mi><mo form="postfix" stretchy="true">)</mo></mrow></mrow><annotation encoding="application/x-tex">\mu = \sum x\,f(x)</annotation></semantics></math>.</li>
+<li>For each row: subtract <math aria-label="mu" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>μ</mi><annotation encoding="application/x-tex">\mu</annotation></semantics></math> from <math aria-label="x" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math> (the deviation), square the result, and multiply by <math aria-label="f of (x)" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo form="prefix" stretchy="true">(</mo><mi>x</mi><mo form="postfix" stretchy="true">)</mo></mrow></mrow><annotation encoding="application/x-tex">f(x)</annotation></semantics></math>.</li>
+<li>Add the rows. That sum is the variance.</li>
+<li>For the standard deviation, take the square root of the variance.</li>
+</ol>
+</div>
+<div class="example">
+<p><strong>Worked example.</strong> Absences again, with <math aria-label="mu equals 1.16" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>μ</mi><mo>=</mo><mn>1.16</mn></mrow><annotation encoding="application/x-tex">\mu = 1.16</annotation></semantics></math>.</p>
+<div aria-label="Computing the variance (scrollable table)" class="table-wrap" role="region" tabindex="0"><table>
+<caption>Computing the variance</caption>
+<thead>
+<tr class="header">
+<th scope="col"><math aria-label="x" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math></th>
+<th scope="col"><math aria-label="f of (x)" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo form="prefix" stretchy="true">(</mo><mi>x</mi><mo form="postfix" stretchy="true">)</mo></mrow></mrow><annotation encoding="application/x-tex">f(x)</annotation></semantics></math></th>
+<th scope="col"><math aria-label="x minus mu" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>−</mo><mi>μ</mi></mrow><annotation encoding="application/x-tex">x - \mu</annotation></semantics></math></th>
+<th scope="col"><math aria-label="(x minus mu) squared" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mrow><mo form="prefix" stretchy="true">(</mo><mi>x</mi><mo>−</mo><mi>μ</mi><mo form="postfix" stretchy="true">)</mo></mrow><mn>2</mn></msup><annotation encoding="application/x-tex">(x - \mu)^2</annotation></semantics></math></th>
+<th scope="col"><math aria-label="(x minus mu) squared times f of (x)" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mrow><mo form="prefix" stretchy="true">(</mo><mi>x</mi><mo>−</mo><mi>μ</mi><mo form="postfix" stretchy="true">)</mo></mrow><mn>2</mn></msup><mo>×</mo><mi>f</mi><mrow><mo form="prefix" stretchy="true">(</mo><mi>x</mi><mo form="postfix" stretchy="true">)</mo></mrow></mrow><annotation encoding="application/x-tex">(x - \mu)^2 \times f(x)</annotation></semantics></math></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th scope="row">0</th>
+<td>0.30</td>
+<td>−1.16</td>
+<td>1.3456</td>
+<td>0.4037</td>
+</tr>
+<tr class="even">
+<th scope="row">1</th>
+<td>0.36</td>
+<td>−0.16</td>
+<td>0.0256</td>
+<td>0.0092</td>
+</tr>
+<tr class="odd">
+<th scope="row">2</th>
+<td>0.22</td>
+<td>0.84</td>
+<td>0.7056</td>
+<td>0.1552</td>
+</tr>
+<tr class="even">
+<th scope="row">3</th>
+<td>0.12</td>
+<td>1.84</td>
+<td>3.3856</td>
+<td>0.4063</td>
+</tr>
+<tr class="odd">
+<th scope="row">Total</th>
+<td>1.00</td>
+<td></td>
+<td></td>
+<td>0.9744</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>The deviation in the row for <math aria-label="x equals 2" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">x = 2</annotation></semantics></math> is <math aria-label="2 minus 1.16 equals 0.84" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>−</mo><mn>1.16</mn><mo>=</mo><mn>0.84</mn></mrow><annotation encoding="application/x-tex">2 - 1.16 = 0.84</annotation></semantics></math>.</li>
+<li>The term in the row for <math aria-label="x equals 2" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">x = 2</annotation></semantics></math> is <math aria-label="(0.84) squared times 0.22 equals 0.7056 times 0.22 equals 0.1552" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mrow><mo form="prefix" stretchy="true">(</mo><mn>0.84</mn><mo form="postfix" stretchy="true">)</mo></mrow><mn>2</mn></msup><mo>×</mo><mn>0.22</mn><mo>=</mo><mn>0.7056</mn><mo>×</mo><mn>0.22</mn><mo>=</mo><mn>0.1552</mn></mrow><annotation encoding="application/x-tex">(0.84)^2 \times 0.22 = 0.7056 \times 0.22 = 0.1552</annotation></semantics></math>.</li>
+<li><math aria-label="Var (X) equals 0.9744" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">Var</mtext><mrow><mo form="prefix" stretchy="true">(</mo><mi>X</mi><mo form="postfix" stretchy="true">)</mo></mrow><mo>=</mo><mn>0.9744</mn></mrow><annotation encoding="application/x-tex">\text{Var}(X) = 0.9744</annotation></semantics></math>, which rounds to <math aria-label="0.97" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.97</mn><annotation encoding="application/x-tex">0.97</annotation></semantics></math>.</li>
+<li><math aria-label="sigma equals the square root of 0.9744 equals 0.99" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>σ</mi><mo>=</mo><msqrt><mn>0.9744</mn></msqrt><mo>=</mo><mn>0.99</mn></mrow><annotation encoding="application/x-tex">\sigma = \sqrt{0.9744} = 0.99</annotation></semantics></math>.</li>
+</ul>
+</div>
+<p>A smaller example to try yourself: <math aria-label="f of (0) equals 0.40" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo form="prefix" stretchy="true">(</mo><mn>0</mn><mo form="postfix" stretchy="true">)</mo></mrow><mo>=</mo><mn>0.40</mn></mrow><annotation encoding="application/x-tex">f(0) = 0.40</annotation></semantics></math>, <math aria-label="f of (1) equals 0.50" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo form="prefix" stretchy="true">(</mo><mn>1</mn><mo form="postfix" stretchy="true">)</mo></mrow><mo>=</mo><mn>0.50</mn></mrow><annotation encoding="application/x-tex">f(1) = 0.50</annotation></semantics></math>, <math aria-label="f of (2) equals 0.10" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo form="prefix" stretchy="true">(</mo><mn>2</mn><mo form="postfix" stretchy="true">)</mo></mrow><mo>=</mo><mn>0.10</mn></mrow><annotation encoding="application/x-tex">f(2) = 0.10</annotation></semantics></math>. Then <math aria-label="mu equals 0.7" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>μ</mi><mo>=</mo><mn>0.7</mn></mrow><annotation encoding="application/x-tex">\mu = 0.7</annotation></semantics></math>, the three terms are <math aria-label="0.196" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.196</mn><annotation encoding="application/x-tex">0.196</annotation></semantics></math>, <math aria-label="0.045" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.045</mn><annotation encoding="application/x-tex">0.045</annotation></semantics></math> and <math aria-label="0.169" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.169</mn><annotation encoding="application/x-tex">0.169</annotation></semantics></math>, and the variance is <math aria-label="0.41" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.41</mn><annotation encoding="application/x-tex">0.41</annotation></semantics></math>.</p>
+<div class="warn">
+<p><strong>Common mistakes.</strong></p>
+<ul>
+<li>Forgetting to multiply each squared deviation by <math aria-label="f of (x)" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo form="prefix" stretchy="true">(</mo><mi>x</mi><mo form="postfix" stretchy="true">)</mo></mrow></mrow><annotation encoding="application/x-tex">f(x)</annotation></semantics></math>.</li>
+<li>Dividing by <math aria-label="n minus 1" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">n - 1</annotation></semantics></math> as in Chapter 3. For a probability distribution there is no division: the probabilities are the weights.</li>
+<li>Taking half of the variance instead of its square root. If the variance is 6.52, the standard deviation is <math aria-label="the square root of 6.52 equals 2.55" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msqrt><mn>6.52</mn></msqrt><mo>=</mo><mn>2.55</mn></mrow><annotation encoding="application/x-tex">\sqrt{6.52} = 2.55</annotation></semantics></math>.</li>
+</ul>
+</div>
+<h2 id="when-the-probabilities-are-given-by-a-formula">When the probabilities are given by a formula</h2>
+<p><em>Prepares you for RS 05.08 (PMF Given by a Formula).</em></p>
+<p>Sometimes <math aria-label="f of (x)" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo form="prefix" stretchy="true">(</mo><mi>x</mi><mo form="postfix" stretchy="true">)</mo></mrow></mrow><annotation encoding="application/x-tex">f(x)</annotation></semantics></math> is given as a formula instead of a table. Build the table first, then proceed as before.</p>
+<div class="example">
+<p><strong>Worked example.</strong> <math aria-label="f of (x) equals x over 10" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo form="prefix" stretchy="true">(</mo><mi>x</mi><mo form="postfix" stretchy="true">)</mo></mrow><mo>=</mo><mfrac displaystyle="true"><mi>x</mi><mn>10</mn></mfrac></mrow><annotation encoding="application/x-tex">f(x) = \dfrac{x}{10}</annotation></semantics></math> for <math aria-label="x equals 2, 3" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mn>2</mn><mo>,</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">x = 2, 3</annotation></semantics></math> or <math aria-label="5" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>5</mn><annotation encoding="application/x-tex">5</annotation></semantics></math>.</p>
+<ol type="1">
+<li><strong>Build the table.</strong> Put each allowed value into the formula: <math aria-label="f of (2) equals 2 divided by 10 equals 0.2" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo form="prefix" stretchy="true">(</mo><mn>2</mn><mo form="postfix" stretchy="true">)</mo></mrow><mo>=</mo><mn>2</mn><mi>/</mi><mn>10</mn><mo>=</mo><mn>0.2</mn></mrow><annotation encoding="application/x-tex">f(2) = 2/10 = 0.2</annotation></semantics></math>, <math aria-label="f of (3) equals 3 divided by 10 equals 0.3" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo form="prefix" stretchy="true">(</mo><mn>3</mn><mo form="postfix" stretchy="true">)</mo></mrow><mo>=</mo><mn>3</mn><mi>/</mi><mn>10</mn><mo>=</mo><mn>0.3</mn></mrow><annotation encoding="application/x-tex">f(3) = 3/10 = 0.3</annotation></semantics></math>, <math aria-label="f of (5) equals 5 divided by 10 equals 0.5" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo form="prefix" stretchy="true">(</mo><mn>5</mn><mo form="postfix" stretchy="true">)</mo></mrow><mo>=</mo><mn>5</mn><mi>/</mi><mn>10</mn><mo>=</mo><mn>0.5</mn></mrow><annotation encoding="application/x-tex">f(5) = 5/10 = 0.5</annotation></semantics></math>. Check: <math aria-label="0.2 plus 0.3 plus 0.5 equals 1" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.2</mn><mo>+</mo><mn>0.3</mn><mo>+</mo><mn>0.5</mn><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">0.2 + 0.3 + 0.5 = 1</annotation></semantics></math>.</li>
+<li><strong>Expected value.</strong> <math aria-label="E of (X) equals 2 (0.2) plus 3 (0.3) plus 5 (0.5) equals 0.4 plus 0.9 plus 2.5 equals 3.8" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mrow><mo form="prefix" stretchy="true">(</mo><mi>X</mi><mo form="postfix" stretchy="true">)</mo></mrow><mo>=</mo><mn>2</mn><mrow><mo form="prefix" stretchy="true">(</mo><mn>0.2</mn><mo form="postfix" stretchy="true">)</mo></mrow><mo>+</mo><mn>3</mn><mrow><mo form="prefix" stretchy="true">(</mo><mn>0.3</mn><mo form="postfix" stretchy="true">)</mo></mrow><mo>+</mo><mn>5</mn><mrow><mo form="prefix" stretchy="true">(</mo><mn>0.5</mn><mo form="postfix" stretchy="true">)</mo></mrow><mo>=</mo><mn>0.4</mn><mo>+</mo><mn>0.9</mn><mo>+</mo><mn>2.5</mn><mo>=</mo><mn>3.8</mn></mrow><annotation encoding="application/x-tex">E(X) = 2(0.2) + 3(0.3) + 5(0.5) = 0.4 + 0.9 + 2.5 = 3.8</annotation></semantics></math>.</li>
+<li><strong>Variance.</strong> <math aria-label="(2 minus 3.8) squared (0.2) plus (3 minus 3.8) squared (0.3) plus (5 minus 3.8) squared (0.5) equals 0.648 plus 0.192 plus 0.72 equals 1.56" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mrow><mo form="prefix" stretchy="true">(</mo><mn>2</mn><mo>−</mo><mn>3.8</mn><mo form="postfix" stretchy="true">)</mo></mrow><mn>2</mn></msup><mrow><mo form="prefix" stretchy="true">(</mo><mn>0.2</mn><mo form="postfix" stretchy="true">)</mo></mrow><mo>+</mo><msup><mrow><mo form="prefix" stretchy="true">(</mo><mn>3</mn><mo>−</mo><mn>3.8</mn><mo form="postfix" stretchy="true">)</mo></mrow><mn>2</mn></msup><mrow><mo form="prefix" stretchy="true">(</mo><mn>0.3</mn><mo form="postfix" stretchy="true">)</mo></mrow><mo>+</mo><msup><mrow><mo form="prefix" stretchy="true">(</mo><mn>5</mn><mo>−</mo><mn>3.8</mn><mo form="postfix" stretchy="true">)</mo></mrow><mn>2</mn></msup><mrow><mo form="prefix" stretchy="true">(</mo><mn>0.5</mn><mo form="postfix" stretchy="true">)</mo></mrow><mo>=</mo><mn>0.648</mn><mo>+</mo><mn>0.192</mn><mo>+</mo><mn>0.72</mn><mo>=</mo><mn>1.56</mn></mrow><annotation encoding="application/x-tex">(2 - 3.8)^2(0.2) + (3 - 3.8)^2(0.3) + (5 - 3.8)^2(0.5) = 0.648 + 0.192 + 0.72 = 1.56</annotation></semantics></math>.</li>
+<li><strong>Standard deviation.</strong> <math aria-label="the square root of 1.56 equals 1.25" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msqrt><mn>1.56</mn></msqrt><mo>=</mo><mn>1.25</mn></mrow><annotation encoding="application/x-tex">\sqrt{1.56} = 1.25</annotation></semantics></math>.</li>
+</ol>
+</div>
+<h2 id="the-discrete-uniform-distribution-every-value-equa">The discrete uniform distribution: every value equally likely</h2>
+<p><em>Prepares you for RS 05.09 (Uniform Distribution).</em></p>
+<p>When a random variable can take <math aria-label="n" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math> different values and each is equally likely, it has a <strong>discrete uniform distribution</strong>:</p>
+<p><math aria-label="f of (x) equals 1 over n" display="block" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo form="prefix" stretchy="true">(</mo><mi>x</mi><mo form="postfix" stretchy="true">)</mo></mrow><mo>=</mo><mfrac><mn>1</mn><mi>n</mi></mfrac></mrow><annotation encoding="application/x-tex">f(x) = \frac{1}{n}</annotation></semantics></math></p>
+<p>Here <math aria-label="n" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math> is the number of values the random variable may assume. Count the possible values first.</p>
+<div class="example">
+<p><strong>Worked examples.</strong></p>
+<ul>
+<li>A fair die with 20 faces, numbered 1 to 20: <math aria-label="n equals 20" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mn>20</mn></mrow><annotation encoding="application/x-tex">n = 20</annotation></semantics></math>, so <math aria-label="P of (X equals 7) equals 1 divided by 20 equals 0.05" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mrow><mo form="prefix" stretchy="true">(</mo><mi>X</mi><mo>=</mo><mn>7</mn><mo form="postfix" stretchy="true">)</mo></mrow><mo>=</mo><mn>1</mn><mi>/</mi><mn>20</mn><mo>=</mo><mn>0.05</mn></mrow><annotation encoding="application/x-tex">P(X = 7) = 1/20 = 0.05</annotation></semantics></math>. The same is true for any other face.</li>
+<li>A fair spinner has 12 equal sections numbered 1 to 12. In <math aria-label="f of (x) equals 1 divided by n" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo form="prefix" stretchy="true">(</mo><mi>x</mi><mo form="postfix" stretchy="true">)</mo></mrow><mo>=</mo><mn>1</mn><mi>/</mi><mi>n</mi></mrow><annotation encoding="application/x-tex">f(x) = 1/n</annotation></semantics></math>, <math aria-label="n equals 12" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mn>12</mn></mrow><annotation encoding="application/x-tex">n = 12</annotation></semantics></math>.</li>
+</ul>
+</div>
+<h2 id="the-bernoulli-distribution-one-trial-success-or-fa">The Bernoulli distribution: one trial, success or failure</h2>
+<p><em>Prepares you for RS 05.10 (Bernoulli Distribution).</em></p>
+<p>A <strong>Bernoulli</strong> random variable describes a single trial with only two possible results. We code them as <math aria-label="X equals 1" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">X = 1</annotation></semantics></math> (“success”) and <math aria-label="X equals 0" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">X = 0</annotation></semantics></math> (“failure”). The probability of success is called <math aria-label="p" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>.</p>
+<p><math aria-label="f of (1) equals p; f of (0) equals 1 minus p; E of (X) equals p; Var (X) equals p of (1 minus p)" display="block" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo form="prefix" stretchy="true">(</mo><mn>1</mn><mo form="postfix" stretchy="true">)</mo></mrow><mo>=</mo><mi>p</mi><mspace width="2.0em"></mspace><mi>f</mi><mrow><mo form="prefix" stretchy="true">(</mo><mn>0</mn><mo form="postfix" stretchy="true">)</mo></mrow><mo>=</mo><mn>1</mn><mo>−</mo><mi>p</mi><mspace width="2.0em"></mspace><mi>E</mi><mrow><mo form="prefix" stretchy="true">(</mo><mi>X</mi><mo form="postfix" stretchy="true">)</mo></mrow><mo>=</mo><mi>p</mi><mspace width="2.0em"></mspace><mtext mathvariant="normal">Var</mtext><mrow><mo form="prefix" stretchy="true">(</mo><mi>X</mi><mo form="postfix" stretchy="true">)</mo></mrow><mo>=</mo><mi>p</mi><mrow><mo form="prefix" stretchy="true">(</mo><mn>1</mn><mo>−</mo><mi>p</mi><mo form="postfix" stretchy="true">)</mo></mrow></mrow><annotation encoding="application/x-tex">f(1) = p \qquad f(0) = 1 - p \qquad E(X) = p \qquad \text{Var}(X) = p(1 - p)</annotation></semantics></math></p>
+<p>“Success” is just the name of the result we are counting. It may be something bad, such as a defective part.</p>
+<div class="example">
+<p><strong>Worked examples.</strong></p>
+<ul>
+<li>A voter supports a measure with probability 0.38; <math aria-label="X equals 1" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">X = 1</annotation></semantics></math> if the voter supports it. Then <math aria-label="P of (X equals 1) equals 0.38" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mrow><mo form="prefix" stretchy="true">(</mo><mi>X</mi><mo>=</mo><mn>1</mn><mo form="postfix" stretchy="true">)</mo></mrow><mo>=</mo><mn>0.38</mn></mrow><annotation encoding="application/x-tex">P(X = 1) = 0.38</annotation></semantics></math> and <math aria-label="P of (X equals 0) equals 1 minus 0.38 equals 0.62" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mrow><mo form="prefix" stretchy="true">(</mo><mi>X</mi><mo>=</mo><mn>0</mn><mo form="postfix" stretchy="true">)</mo></mrow><mo>=</mo><mn>1</mn><mo>−</mo><mn>0.38</mn><mo>=</mo><mn>0.62</mn></mrow><annotation encoding="application/x-tex">P(X = 0) = 1 - 0.38 = 0.62</annotation></semantics></math>.</li>
+<li>A free throw is made with probability 0.19. <math aria-label="E of (X) equals 0 times 0.81 plus 1 times 0.19 equals 0.19" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mrow><mo form="prefix" stretchy="true">(</mo><mi>X</mi><mo form="postfix" stretchy="true">)</mo></mrow><mo>=</mo><mn>0</mn><mo>×</mo><mn>0.81</mn><mo>+</mo><mn>1</mn><mo>×</mo><mn>0.19</mn><mo>=</mo><mn>0.19</mn></mrow><annotation encoding="application/x-tex">E(X) = 0 \times 0.81 + 1 \times 0.19 = 0.19</annotation></semantics></math>, which is just <math aria-label="p" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>.</li>
+<li>A part is defective with probability 0.73. <math aria-label="Var (X) equals 0.73 times 0.27 equals 0.1971" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">Var</mtext><mrow><mo form="prefix" stretchy="true">(</mo><mi>X</mi><mo form="postfix" stretchy="true">)</mo></mrow><mo>=</mo><mn>0.73</mn><mo>×</mo><mn>0.27</mn><mo>=</mo><mn>0.1971</mn></mrow><annotation encoding="application/x-tex">\text{Var}(X) = 0.73 \times 0.27 = 0.1971</annotation></semantics></math>.</li>
+</ul>
+</div>
+<h2 id="the-binomial-distribution-counting-successes-in-n-">The binomial distribution: counting successes in n trials</h2>
+<p><em>Prepares you for RS 05.11 (Binomial Exactly k).</em></p>
+<p>Repeat a Bernoulli trial several times and count the successes. That count has a <strong>binomial distribution</strong> when:</p>
+<ol type="1">
+<li>there is a fixed number of trials, <math aria-label="n" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>;</li>
+<li>each trial has two possible results, success or failure;</li>
+<li>the probability of success, <math aria-label="p" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>, is the same on every trial;</li>
+<li>the trials are independent.</li>
+</ol>
+<p>Let <math aria-label="X" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>X</mi><annotation encoding="application/x-tex">X</annotation></semantics></math> be the number of successes in the <math aria-label="n" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math> trials. The probability of exactly <math aria-label="k" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math> successes is</p>
+<p><math aria-label="f of (k) equals P of (X equals k) equals n choose k p to the power k (1 minus p) to the power n minus k; where; n choose k equals the fraction (n factorial) over (k factorial (n minus k) factorial)" display="block" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo form="prefix" stretchy="true">(</mo><mi>k</mi><mo form="postfix" stretchy="true">)</mo></mrow><mo>=</mo><mi>P</mi><mrow><mo form="prefix" stretchy="true">(</mo><mi>X</mi><mo>=</mo><mi>k</mi><mo form="postfix" stretchy="true">)</mo></mrow><mo>=</mo><mrow><mo form="prefix" stretchy="true">(</mo><mfrac linethickness="0"><mi>n</mi><mi>k</mi></mfrac><mo form="postfix" stretchy="true">)</mo></mrow><mspace width="0.167em"></mspace><msup><mi>p</mi><mi>k</mi></msup><mspace width="0.167em"></mspace><msup><mrow><mo form="prefix" stretchy="true">(</mo><mn>1</mn><mo>−</mo><mi>p</mi><mo form="postfix" stretchy="true">)</mo></mrow><mrow><mi>n</mi><mo>−</mo><mi>k</mi></mrow></msup><mspace width="2.0em"></mspace><mtext mathvariant="normal">where</mtext><mspace width="2.0em"></mspace><mrow><mo form="prefix" stretchy="true">(</mo><mfrac linethickness="0"><mi>n</mi><mi>k</mi></mfrac><mo form="postfix" stretchy="true">)</mo></mrow><mo>=</mo><mfrac><mrow><mi>n</mi><mi>!</mi></mrow><mrow><mi>k</mi><mi>!</mi><mspace width="0.167em"></mspace><mrow><mo form="prefix" stretchy="true">(</mo><mi>n</mi><mo>−</mo><mi>k</mi><mo form="postfix" stretchy="true">)</mo></mrow><mi>!</mi></mrow></mfrac></mrow><annotation encoding="application/x-tex">f(k) = P(X = k) = \binom{n}{k}\, p^k\, (1 - p)^{n - k} \qquad \text{where} \qquad \binom{n}{k} = \frac{n!}{k!\,(n-k)!}</annotation></semantics></math></p>
+<p>The formula has two parts, and each one answers its own question.</p>
+<h3 id="part-1-the-probability-of-one-particular-sequence">Part 1: the probability of one particular sequence</h3>
+<p>The trials are independent, so multiply along the sequence: <math aria-label="p" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math> for each success and <math aria-label="1 minus p" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>−</mo><mi>p</mi></mrow><annotation encoding="application/x-tex">1 - p</annotation></semantics></math> for each failure.</p>
+<div class="example">
+<p>A player makes 90% of her free throws and takes 5. The probability of this exact sequence, in this order: success, failure, success, failure, failure, is</p>
+<p><math aria-label="0.90 times 0.10 times 0.90 times 0.10 times 0.10 equals 0.90 squared times 0.10 cubed equals 0.00081" display="block" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.90</mn><mo>×</mo><mn>0.10</mn><mo>×</mo><mn>0.90</mn><mo>×</mo><mn>0.10</mn><mo>×</mo><mn>0.10</mn><mo>=</mo><msup><mn>0.90</mn><mn>2</mn></msup><mo>×</mo><msup><mn>0.10</mn><mn>3</mn></msup><mo>=</mo><mn>0.00081</mn></mrow><annotation encoding="application/x-tex">0.90 \times 0.10 \times 0.90 \times 0.10 \times 0.10 = 0.90^2 \times 0.10^3 = 0.00081</annotation></semantics></math></p>
+<p>Typed to four decimal places, that is 0.0008. Every sequence with 2 successes and 3 failures has this same probability, <math aria-label="p to the power k (1 minus p) to the power n minus k" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>p</mi><mi>k</mi></msup><msup><mrow><mo form="prefix" stretchy="true">(</mo><mn>1</mn><mo>−</mo><mi>p</mi><mo form="postfix" stretchy="true">)</mo></mrow><mrow><mi>n</mi><mo>−</mo><mi>k</mi></mrow></msup></mrow><annotation encoding="application/x-tex">p^k (1-p)^{n-k}</annotation></semantics></math>.</p>
+</div>
+<h3 id="part-2-how-many-sequences-have-exactly-k-successes">Part 2: how many sequences have exactly k successes</h3>
+<p>This is the number of ways to choose <em>which</em> <math aria-label="k" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math> of the <math aria-label="n" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math> trials are the successes: the combination count from Chapter 4.</p>
+<div class="example">
+<p>With 6 free throws, the number of sequences with exactly 2 successes is <math aria-label="6 choose 2 equals the fraction (6 factorial) over (2 factorial times 4 factorial) equals the fraction (6 times 5) over (2 times 1) equals 15" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo form="prefix" stretchy="true">(</mo><mfrac linethickness="0"><mn>6</mn><mn>2</mn></mfrac><mo form="postfix" stretchy="true">)</mo></mrow><mo>=</mo><mfrac displaystyle="true"><mrow><mn>6</mn><mi>!</mi></mrow><mrow><mn>2</mn><mi>!</mi><mo>×</mo><mn>4</mn><mi>!</mi></mrow></mfrac><mo>=</mo><mfrac displaystyle="true"><mrow><mn>6</mn><mo>×</mo><mn>5</mn></mrow><mrow><mn>2</mn><mo>×</mo><mn>1</mn></mrow></mfrac><mo>=</mo><mn>15</mn></mrow><annotation encoding="application/x-tex">\binom{6}{2} = \dfrac{6!}{2! \times 4!} = \dfrac{6 \times 5}{2 \times 1} = 15</annotation></semantics></math>.</p>
+</div>
+<h3 id="putting-the-two-parts-together">Putting the two parts together</h3>
+<div class="steps">
+<p><strong>Recipe for “exactly k.”</strong></p>
+<ol type="1">
+<li>Translate the words: what is a trial, what is a success, what are <math aria-label="n" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>, <math aria-label="p" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math> and <math aria-label="k" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>?</li>
+<li>Compute <math aria-label="n choose k" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo form="prefix" stretchy="true">(</mo><mfrac linethickness="0"><mi>n</mi><mi>k</mi></mfrac><mo form="postfix" stretchy="true">)</mo></mrow><annotation encoding="application/x-tex">\binom{n}{k}</annotation></semantics></math>.</li>
+<li>Compute <math aria-label="p to the power k" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>p</mi><mi>k</mi></msup><annotation encoding="application/x-tex">p^k</annotation></semantics></math> and <math aria-label="(1 minus p) to the power n minus k" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mrow><mo form="prefix" stretchy="true">(</mo><mn>1</mn><mo>−</mo><mi>p</mi><mo form="postfix" stretchy="true">)</mo></mrow><mrow><mi>n</mi><mo>−</mo><mi>k</mi></mrow></msup><annotation encoding="application/x-tex">(1-p)^{n-k}</annotation></semantics></math>.</li>
+<li>Multiply the three numbers.</li>
+</ol>
+</div>
+<div class="example">
+<p><strong>Worked example.</strong> 30% of a store’s customers use a coupon. For a random sample of 5 customers, what is the probability that exactly 2 use a coupon?</p>
+<p><math aria-label="n equals 5" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">n = 5</annotation></semantics></math>, <math aria-label="p equals 0.30" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>0.30</mn></mrow><annotation encoding="application/x-tex">p = 0.30</annotation></semantics></math>, <math aria-label="k equals 2" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">k = 2</annotation></semantics></math>.</p>
+<p><math aria-label="P of (X equals 2) equals 5 choose 2 (0.30) squared (0.70) cubed equals 10 times 0.09 times 0.343 equals 0.3087" display="block" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mrow><mo form="prefix" stretchy="true">(</mo><mi>X</mi><mo>=</mo><mn>2</mn><mo form="postfix" stretchy="true">)</mo></mrow><mo>=</mo><mrow><mo form="prefix" stretchy="true">(</mo><mfrac linethickness="0"><mn>5</mn><mn>2</mn></mfrac><mo form="postfix" stretchy="true">)</mo></mrow><msup><mrow><mo form="prefix" stretchy="true">(</mo><mn>0.30</mn><mo form="postfix" stretchy="true">)</mo></mrow><mn>2</mn></msup><msup><mrow><mo form="prefix" stretchy="true">(</mo><mn>0.70</mn><mo form="postfix" stretchy="true">)</mo></mrow><mn>3</mn></msup><mo>=</mo><mn>10</mn><mo>×</mo><mn>0.09</mn><mo>×</mo><mn>0.343</mn><mo>=</mo><mn>0.3087</mn></mrow><annotation encoding="application/x-tex">P(X = 2) = \binom{5}{2} (0.30)^2 (0.70)^3 = 10 \times 0.09 \times 0.343 = 0.3087</annotation></semantics></math></p>
+</div>
+<div class="example">
+<p><strong>All successes.</strong> A prize machine gives a toy with probability 0.20. In 3 tries, the probability of exactly 3 toys is <math aria-label="3 choose 3 (0.20) cubed (0.80) to the power 0 equals 1 times 0.008 times 1 equals 0.008" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo form="prefix" stretchy="true">(</mo><mfrac linethickness="0"><mn>3</mn><mn>3</mn></mfrac><mo form="postfix" stretchy="true">)</mo></mrow><msup><mrow><mo form="prefix" stretchy="true">(</mo><mn>0.20</mn><mo form="postfix" stretchy="true">)</mo></mrow><mn>3</mn></msup><msup><mrow><mo form="prefix" stretchy="true">(</mo><mn>0.80</mn><mo form="postfix" stretchy="true">)</mo></mrow><mn>0</mn></msup><mo>=</mo><mn>1</mn><mo>×</mo><mn>0.008</mn><mo>×</mo><mn>1</mn><mo>=</mo><mn>0.008</mn></mrow><annotation encoding="application/x-tex">\binom{3}{3}(0.20)^3(0.80)^0 = 1 \times 0.008 \times 1 = 0.008</annotation></semantics></math>.</p>
+</div>
+<div class="warn">
+<p><strong>Watch which result is being counted.</strong> 5% of parts are defective, and 5 parts are inspected. “Exactly 3 of the 5 parts will <strong>not</strong> be defective” means exactly 2 <strong>are</strong> defective. With success = defective and <math aria-label="p equals 0.05" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>0.05</mn></mrow><annotation encoding="application/x-tex">p = 0.05</annotation></semantics></math>: <math aria-label="P of (X equals 2) equals 5 choose 2 (0.05) squared (0.95) cubed equals 10 times 0.0025 times 0.857375 equals 0.0214" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mrow><mo form="prefix" stretchy="true">(</mo><mi>X</mi><mo>=</mo><mn>2</mn><mo form="postfix" stretchy="true">)</mo></mrow><mo>=</mo><mrow><mo form="prefix" stretchy="true">(</mo><mfrac linethickness="0"><mn>5</mn><mn>2</mn></mfrac><mo form="postfix" stretchy="true">)</mo></mrow><msup><mrow><mo form="prefix" stretchy="true">(</mo><mn>0.05</mn><mo form="postfix" stretchy="true">)</mo></mrow><mn>2</mn></msup><msup><mrow><mo form="prefix" stretchy="true">(</mo><mn>0.95</mn><mo form="postfix" stretchy="true">)</mo></mrow><mn>3</mn></msup><mo>=</mo><mn>10</mn><mo>×</mo><mn>0.0025</mn><mo>×</mo><mn>0.857375</mn><mo>=</mo><mn>0.0214</mn></mrow><annotation encoding="application/x-tex">P(X = 2) = \binom{5}{2}(0.05)^2(0.95)^3 = 10 \times 0.0025 \times 0.857375 = 0.0214</annotation></semantics></math>.</p>
+</div>
+<h2 id="binomial-probabilities-for-a-range-of-values">Binomial probabilities for a range of values</h2>
+<p><em>Prepares you for RS 05.12 (Binomial At Most and Less Than) and RS 05.13 (Binomial At Least and More Than).</em></p>
+<p>The values of <math aria-label="X" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>X</mi><annotation encoding="application/x-tex">X</annotation></semantics></math> are mutually exclusive (<math aria-label="X" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>X</mi><annotation encoding="application/x-tex">X</annotation></semantics></math> cannot be both 1 and 2), so the probability of a range is the sum of the probabilities of the values in it. The whole skill is translating the words.</p>
+<div aria-label="Translating words into inequalities (scrollable table)" class="table-wrap" role="region" tabindex="0"><table>
+<caption>Translating words into inequalities</caption>
+
+<thead>
+<tr class="header">
+<th scope="col">Words</th>
+<th scope="col">Symbols</th>
+<th scope="col">Which values are included (example with 5)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th scope="row">at most 5</th>
+<td><math aria-label="X is less than or equal to 5" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mo>≤</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">X \le 5</annotation></semantics></math></td>
+<td>0, 1, 2, 3, 4, 5</td>
+</tr>
+<tr class="even">
+<th scope="row">fewer than 5, less than 5</th>
+<td><math aria-label="X is less than 5" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mo>&lt;</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">X &lt; 5</annotation></semantics></math>, the same as <math aria-label="X is less than or equal to 4" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mo>≤</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">X \le 4</annotation></semantics></math></td>
+<td>0, 1, 2, 3, 4</td>
+</tr>
+<tr class="odd">
+<th scope="row">at least 5</th>
+<td><math aria-label="X is greater than or equal to 5" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mo>≥</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">X \ge 5</annotation></semantics></math></td>
+<td>5, 6, 7, … up to <math aria-label="n" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math></td>
+</tr>
+<tr class="even">
+<th scope="row">more than 5</th>
+<td><math aria-label="X is greater than 5" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mo>&gt;</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">X &gt; 5</annotation></semantics></math>, the same as <math aria-label="X is greater than or equal to 6" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mo>≥</mo><mn>6</mn></mrow><annotation encoding="application/x-tex">X \ge 6</annotation></semantics></math></td>
+<td>6, 7, … up to <math aria-label="n" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math></td>
+</tr>
+</tbody>
+</table></div>
+<p>For the coupon example (<math aria-label="n equals 5" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">n = 5</annotation></semantics></math>, <math aria-label="p equals 0.30" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>0.30</mn></mrow><annotation encoding="application/x-tex">p = 0.30</annotation></semantics></math>), here is the whole distribution:</p>
+<div aria-label="Binomial distribution with n = 5 and p = 0.30 (scrollable table)" class="table-wrap" role="region" tabindex="0"><table>
+<caption>Binomial distribution with n = 5 and p = 0.30</caption>
+<thead>
+<tr class="header">
+<th scope="col"><math aria-label="k" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math></th>
+<th scope="col">0</th>
+<th scope="col">1</th>
+<th scope="col">2</th>
+<th scope="col">3</th>
+<th scope="col">4</th>
+<th scope="col">5</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th scope="row"><math aria-label="f of (k)" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo form="prefix" stretchy="true">(</mo><mi>k</mi><mo form="postfix" stretchy="true">)</mo></mrow></mrow><annotation encoding="application/x-tex">f(k)</annotation></semantics></math></th>
+<td>0.1681</td>
+<td>0.3601</td>
+<td>0.3087</td>
+<td>0.1323</td>
+<td>0.0283</td>
+<td>0.0024</td>
+</tr>
+</tbody>
+</table></div>
+<div class="example">
+<p><strong>Worked examples</strong> with this table.</p>
+<ul>
+<li><em>At most 1:</em> <math aria-label="P of (X is less than or equal to 1) equals f of (0) plus f of (1) equals 0.1681 plus 0.3601 equals 0.5282" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mrow><mo form="prefix" stretchy="true">(</mo><mi>X</mi><mo>≤</mo><mn>1</mn><mo form="postfix" stretchy="true">)</mo></mrow><mo>=</mo><mi>f</mi><mrow><mo form="prefix" stretchy="true">(</mo><mn>0</mn><mo form="postfix" stretchy="true">)</mo></mrow><mo>+</mo><mi>f</mi><mrow><mo form="prefix" stretchy="true">(</mo><mn>1</mn><mo form="postfix" stretchy="true">)</mo></mrow><mo>=</mo><mn>0.1681</mn><mo>+</mo><mn>0.3601</mn><mo>=</mo><mn>0.5282</mn></mrow><annotation encoding="application/x-tex">P(X \le 1) = f(0) + f(1) = 0.1681 + 0.3601 = 0.5282</annotation></semantics></math>.</li>
+<li><em>Fewer than 3:</em> <math aria-label="P of (X is less than 3) equals P of (X is less than or equal to 2) equals 0.1681 plus 0.3601 plus 0.3087 equals 0.8369" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mrow><mo form="prefix" stretchy="true">(</mo><mi>X</mi><mo>&lt;</mo><mn>3</mn><mo form="postfix" stretchy="true">)</mo></mrow><mo>=</mo><mi>P</mi><mrow><mo form="prefix" stretchy="true">(</mo><mi>X</mi><mo>≤</mo><mn>2</mn><mo form="postfix" stretchy="true">)</mo></mrow><mo>=</mo><mn>0.1681</mn><mo>+</mo><mn>0.3601</mn><mo>+</mo><mn>0.3087</mn><mo>=</mo><mn>0.8369</mn></mrow><annotation encoding="application/x-tex">P(X &lt; 3) = P(X \le 2) = 0.1681 + 0.3601 + 0.3087 = 0.8369</annotation></semantics></math>.</li>
+<li><em>At least 2:</em> use the complement. Everything except 0 and 1: <math aria-label="P of (X is greater than or equal to 2) equals 1 minus P of (X is less than or equal to 1) equals 1 minus 0.5282 equals 0.4718" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mrow><mo form="prefix" stretchy="true">(</mo><mi>X</mi><mo>≥</mo><mn>2</mn><mo form="postfix" stretchy="true">)</mo></mrow><mo>=</mo><mn>1</mn><mo>−</mo><mi>P</mi><mrow><mo form="prefix" stretchy="true">(</mo><mi>X</mi><mo>≤</mo><mn>1</mn><mo form="postfix" stretchy="true">)</mo></mrow><mo>=</mo><mn>1</mn><mo>−</mo><mn>0.5282</mn><mo>=</mo><mn>0.4718</mn></mrow><annotation encoding="application/x-tex">P(X \ge 2) = 1 - P(X \le 1) = 1 - 0.5282 = 0.4718</annotation></semantics></math>.</li>
+<li><em>More than 3:</em> <math aria-label="P of (X is greater than 3) equals f of (4) plus f of (5) equals 0.0283 plus 0.0024 equals 0.0307" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mrow><mo form="prefix" stretchy="true">(</mo><mi>X</mi><mo>&gt;</mo><mn>3</mn><mo form="postfix" stretchy="true">)</mo></mrow><mo>=</mo><mi>f</mi><mrow><mo form="prefix" stretchy="true">(</mo><mn>4</mn><mo form="postfix" stretchy="true">)</mo></mrow><mo>+</mo><mi>f</mi><mrow><mo form="prefix" stretchy="true">(</mo><mn>5</mn><mo form="postfix" stretchy="true">)</mo></mrow><mo>=</mo><mn>0.0283</mn><mo>+</mo><mn>0.0024</mn><mo>=</mo><mn>0.0307</mn></mrow><annotation encoding="application/x-tex">P(X &gt; 3) = f(4) + f(5) = 0.0283 + 0.0024 = 0.0307</annotation></semantics></math>. (The exact answer is 0.0308; adding rounded numbers can be off in the last digit, so keep extra decimals while you work.)</li>
+</ul>
+</div>
+<div class="key">
+<p><strong>The complement saves work.</strong></p>
+<p><math aria-label="P of (X is greater than or equal to k) equals 1 minus P of (X is less than or equal to k minus 1); P of (X is greater than k) equals 1 minus P of (X is less than or equal to k)" display="block" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mrow><mo form="prefix" stretchy="true">(</mo><mi>X</mi><mo>≥</mo><mi>k</mi><mo form="postfix" stretchy="true">)</mo></mrow><mo>=</mo><mn>1</mn><mo>−</mo><mi>P</mi><mrow><mo form="prefix" stretchy="true">(</mo><mi>X</mi><mo>≤</mo><mi>k</mi><mo>−</mo><mn>1</mn><mo form="postfix" stretchy="true">)</mo></mrow><mspace width="2.0em"></mspace><mspace width="2.0em"></mspace><mi>P</mi><mrow><mo form="prefix" stretchy="true">(</mo><mi>X</mi><mo>&gt;</mo><mi>k</mi><mo form="postfix" stretchy="true">)</mo></mrow><mo>=</mo><mn>1</mn><mo>−</mo><mi>P</mi><mrow><mo form="prefix" stretchy="true">(</mo><mi>X</mi><mo>≤</mo><mi>k</mi><mo form="postfix" stretchy="true">)</mo></mrow></mrow><annotation encoding="application/x-tex">P(X \ge k) = 1 - P(X \le k - 1) \qquad\qquad P(X &gt; k) = 1 - P(X \le k)</annotation></semantics></math></p>
+<p>Choose whichever side has fewer terms to add. For “more than 8 of 11” add three terms, <math aria-label="f of (9) plus f of (10) plus f of (11)" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo form="prefix" stretchy="true">(</mo><mn>9</mn><mo form="postfix" stretchy="true">)</mo></mrow><mo>+</mo><mi>f</mi><mrow><mo form="prefix" stretchy="true">(</mo><mn>10</mn><mo form="postfix" stretchy="true">)</mo></mrow><mo>+</mo><mi>f</mi><mrow><mo form="prefix" stretchy="true">(</mo><mn>11</mn><mo form="postfix" stretchy="true">)</mo></mrow></mrow><annotation encoding="application/x-tex">f(9) + f(10) + f(11)</annotation></semantics></math>. For “at least 1” compute <math aria-label="1 minus f of (0)" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>−</mo><mi>f</mi><mrow><mo form="prefix" stretchy="true">(</mo><mn>0</mn><mo form="postfix" stretchy="true">)</mo></mrow></mrow><annotation encoding="application/x-tex">1 - f(0)</annotation></semantics></math>.</p>
+</div>
+<div class="example">
+<p><strong>Larger examples.</strong></p>
+<ul>
+<li>A player makes 90% of her free throws and takes 13. <em>Fewer than 11</em> means <math aria-label="X is less than or equal to 10" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mo>≤</mo><mn>10</mn></mrow><annotation encoding="application/x-tex">X \le 10</annotation></semantics></math>: eleven terms. The complement has only three: <math aria-label="P of (X is less than or equal to 10) equals 1 minus [ f of (11) plus f of (12) plus f of (13) ] equals 1 minus (0.24477 plus 0.36716 plus 0.25419) equals 1 minus 0.86612 equals 0.1339" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mrow><mo form="prefix" stretchy="true">(</mo><mi>X</mi><mo>≤</mo><mn>10</mn><mo form="postfix" stretchy="true">)</mo></mrow><mo>=</mo><mn>1</mn><mo>−</mo><mrow><mo form="prefix" stretchy="true">[</mo><mi>f</mi><mrow><mo form="prefix" stretchy="true">(</mo><mn>11</mn><mo form="postfix" stretchy="true">)</mo></mrow><mo>+</mo><mi>f</mi><mrow><mo form="prefix" stretchy="true">(</mo><mn>12</mn><mo form="postfix" stretchy="true">)</mo></mrow><mo>+</mo><mi>f</mi><mrow><mo form="prefix" stretchy="true">(</mo><mn>13</mn><mo form="postfix" stretchy="true">)</mo></mrow><mo form="postfix" stretchy="true">]</mo></mrow><mo>=</mo><mn>1</mn><mo>−</mo><mrow><mo form="prefix" stretchy="true">(</mo><mn>0.24477</mn><mo>+</mo><mn>0.36716</mn><mo>+</mo><mn>0.25419</mn><mo form="postfix" stretchy="true">)</mo></mrow><mo>=</mo><mn>1</mn><mo>−</mo><mn>0.86612</mn><mo>=</mo><mn>0.1339</mn></mrow><annotation encoding="application/x-tex">P(X \le 10) = 1 - [f(11) + f(12) + f(13)] = 1 - (0.24477 + 0.36716 + 0.25419) = 1 - 0.86612 = 0.1339</annotation></semantics></math>.</li>
+<li>50% of loan applications are approved, and 11 arrive. <em>More than 8:</em> <math aria-label="f of (9) plus f of (10) plus f of (11) equals 0.02686 plus 0.00537 plus 0.00049 equals 0.0327" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo form="prefix" stretchy="true">(</mo><mn>9</mn><mo form="postfix" stretchy="true">)</mo></mrow><mo>+</mo><mi>f</mi><mrow><mo form="prefix" stretchy="true">(</mo><mn>10</mn><mo form="postfix" stretchy="true">)</mo></mrow><mo>+</mo><mi>f</mi><mrow><mo form="prefix" stretchy="true">(</mo><mn>11</mn><mo form="postfix" stretchy="true">)</mo></mrow><mo>=</mo><mn>0.02686</mn><mo>+</mo><mn>0.00537</mn><mo>+</mo><mn>0.00049</mn><mo>=</mo><mn>0.0327</mn></mrow><annotation encoding="application/x-tex">f(9) + f(10) + f(11) = 0.02686 + 0.00537 + 0.00049 = 0.0327</annotation></semantics></math>.</li>
+</ul>
+</div>
+<p>When many terms are needed (for example “at most 8 of 16”), the adding is long by hand. A spreadsheet does it in one step: in Excel or Google Sheets, <code>=BINOM.DIST(8, 16, 0.30, TRUE)</code> returns <math aria-label="P of (X is less than or equal to 8) equals 0.9743" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mrow><mo form="prefix" stretchy="true">(</mo><mi>X</mi><mo>≤</mo><mn>8</mn><mo form="postfix" stretchy="true">)</mo></mrow><mo>=</mo><mn>0.9743</mn></mrow><annotation encoding="application/x-tex">P(X \le 8) = 0.9743</annotation></semantics></math>, and replacing TRUE with FALSE returns the single probability <math aria-label="P of (X equals 8)" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mrow><mo form="prefix" stretchy="true">(</mo><mi>X</mi><mo>=</mo><mn>8</mn><mo form="postfix" stretchy="true">)</mo></mrow></mrow><annotation encoding="application/x-tex">P(X = 8)</annotation></semantics></math>.</p>
+<h2 id="mean-and-variance-of-a-binomial-random-variable">Mean and variance of a binomial random variable</h2>
+<p><em>Prepares you for RS 05.14 (Binomial Mean and Variance).</em></p>
+<p>For a binomial random variable there are shortcuts; no table is needed.</p>
+<p><math aria-label="E of (X) equals n p; Var (X) equals n p of (1 minus p); sigma equals the square root of (n p of (1 minus p))" display="block" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mrow><mo form="prefix" stretchy="true">(</mo><mi>X</mi><mo form="postfix" stretchy="true">)</mo></mrow><mo>=</mo><mi>n</mi><mi>p</mi><mspace width="2.0em"></mspace><mspace width="2.0em"></mspace><mtext mathvariant="normal">Var</mtext><mrow><mo form="prefix" stretchy="true">(</mo><mi>X</mi><mo form="postfix" stretchy="true">)</mo></mrow><mo>=</mo><mi>n</mi><mi>p</mi><mrow><mo form="prefix" stretchy="true">(</mo><mn>1</mn><mo>−</mo><mi>p</mi><mo form="postfix" stretchy="true">)</mo></mrow><mspace width="2.0em"></mspace><mspace width="2.0em"></mspace><mi>σ</mi><mo>=</mo><msqrt><mrow><mi>n</mi><mi>p</mi><mrow><mo form="prefix" stretchy="true">(</mo><mn>1</mn><mo>−</mo><mi>p</mi><mo form="postfix" stretchy="true">)</mo></mrow></mrow></msqrt></mrow><annotation encoding="application/x-tex">E(X) = np \qquad\qquad \text{Var}(X) = np(1 - p) \qquad\qquad \sigma = \sqrt{np(1-p)}</annotation></semantics></math></p>
+<div class="example">
+<p><strong>Worked examples.</strong></p>
+<ul>
+<li>10% of customers use a coupon; 17 customers are sampled. Expected number who use a coupon: <math aria-label="17 times 0.10 equals 1.7" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>17</mn><mo>×</mo><mn>0.10</mn><mo>=</mo><mn>1.7</mn></mrow><annotation encoding="application/x-tex">17 \times 0.10 = 1.7</annotation></semantics></math>.</li>
+<li>5% of parts are defective; 28 parts are inspected. Variance of the number of defective parts: <math aria-label="28 times 0.05 times 0.95 equals 1.33" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>28</mn><mo>×</mo><mn>0.05</mn><mo>×</mo><mn>0.95</mn><mo>=</mo><mn>1.33</mn></mrow><annotation encoding="application/x-tex">28 \times 0.05 \times 0.95 = 1.33</annotation></semantics></math>.</li>
+</ul>
+</div>
+<h2 id="the-poisson-distribution-counting-occurrences-in-a">The Poisson distribution: counting occurrences in an interval</h2>
+<p><em>Prepares you for RS 05.15 (Poisson Exactly x).</em></p>
+<p>The <strong>Poisson distribution</strong> describes the number of times something occurs in a fixed interval of time or space, when occurrences happen at a steady average rate: cars arriving per hour, potholes per mile, orders per hour, accidents per week. There is no fixed number of trials, so <math aria-label="X" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>X</mi><annotation encoding="application/x-tex">X</annotation></semantics></math> can be 0, 1, 2, 3, … with no upper limit.</p>
+<p><math aria-label="f of (x) equals P of (X equals x) equals the fraction (e to the power minus lambda lambda to the power x) over (x factorial)" display="block" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo form="prefix" stretchy="true">(</mo><mi>x</mi><mo form="postfix" stretchy="true">)</mo></mrow><mo>=</mo><mi>P</mi><mrow><mo form="prefix" stretchy="true">(</mo><mi>X</mi><mo>=</mo><mi>x</mi><mo form="postfix" stretchy="true">)</mo></mrow><mo>=</mo><mfrac><mrow><msup><mi>e</mi><mrow><mo>−</mo><mi>λ</mi></mrow></msup><mspace width="0.167em"></mspace><msup><mi>λ</mi><mi>x</mi></msup></mrow><mrow><mi>x</mi><mi>!</mi></mrow></mfrac></mrow><annotation encoding="application/x-tex">f(x) = P(X = x) = \frac{e^{-\lambda}\, \lambda^x}{x!}</annotation></semantics></math></p>
+<p>Here <math aria-label="lambda" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>λ</mi><annotation encoding="application/x-tex">\lambda</annotation></semantics></math> (lambda) is the mean number of occurrences <strong>in the interval the question asks about</strong>, and <math aria-label="e is approximately 2.71828" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>e</mi><mo>≈</mo><mn>2.71828</mn></mrow><annotation encoding="application/x-tex">e \approx 2.71828</annotation></semantics></math>.</p>
+<div class="steps">
+<p><strong>Recipe.</strong></p>
+<ol type="1">
+<li>Find <math aria-label="lambda" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>λ</mi><annotation encoding="application/x-tex">\lambda</annotation></semantics></math> for the interval in the question (see the next box if the interval differs from the given rate).</li>
+<li>Compute <math aria-label="e to the power minus lambda" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>e</mi><mrow><mo>−</mo><mi>λ</mi></mrow></msup><annotation encoding="application/x-tex">e^{-\lambda}</annotation></semantics></math> with the <math aria-label="e to the power x" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>e</mi><mi>x</mi></msup><annotation encoding="application/x-tex">e^x</annotation></semantics></math> key (enter the exponent as a negative number).</li>
+<li>Compute <math aria-label="lambda to the power x" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>λ</mi><mi>x</mi></msup><annotation encoding="application/x-tex">\lambda^x</annotation></semantics></math> and <math aria-label="x factorial" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mi>!</mi></mrow><annotation encoding="application/x-tex">x!</annotation></semantics></math>.</li>
+<li>Multiply the first two and divide by the third.</li>
+</ol>
+</div>
+<div class="example">
+<p><strong>Worked example.</strong> A road has potholes at an average rate of 3 per mile. What is the probability of exactly 5 potholes in one mile?</p>
+<p><math aria-label="lambda equals 3" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><mo>=</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">\lambda = 3</annotation></semantics></math>, <math aria-label="x equals 5" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">x = 5</annotation></semantics></math>.</p>
+<p><math aria-label="P of (X equals 5) equals the fraction (e to the power minus 3 times 3 to the power 5) over (5 factorial) equals the fraction (0.049787 times 243) over (120) equals 0.1008" display="block" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mrow><mo form="prefix" stretchy="true">(</mo><mi>X</mi><mo>=</mo><mn>5</mn><mo form="postfix" stretchy="true">)</mo></mrow><mo>=</mo><mfrac><mrow><msup><mi>e</mi><mrow><mo>−</mo><mn>3</mn></mrow></msup><mo>×</mo><msup><mn>3</mn><mn>5</mn></msup></mrow><mrow><mn>5</mn><mi>!</mi></mrow></mfrac><mo>=</mo><mfrac><mrow><mn>0.049787</mn><mo>×</mo><mn>243</mn></mrow><mn>120</mn></mfrac><mo>=</mo><mn>0.1008</mn></mrow><annotation encoding="application/x-tex">P(X = 5) = \frac{e^{-3} \times 3^5}{5!} = \frac{0.049787 \times 243}{120} = 0.1008</annotation></semantics></math></p>
+</div>
+<div class="key">
+<p><strong>Match the mean to the interval.</strong> Scale the given rate in proportion to the length of the interval: twice the interval gives twice the mean, half the interval gives half the mean.</p>
+<ul>
+<li>2 rare birds per square mile, and the question is about 2 square miles: <math aria-label="lambda equals 2 times 2 equals 4" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><mo>=</mo><mn>2</mn><mo>×</mo><mn>2</mn><mo>=</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">\lambda = 2 \times 2 = 4</annotation></semantics></math>.</li>
+<li>6 potholes per mile, and the question is about 2 miles: <math aria-label="lambda equals 12" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><mo>=</mo><mn>12</mn></mrow><annotation encoding="application/x-tex">\lambda = 12</annotation></semantics></math>. Then <math aria-label="P of (X equals 12) equals the fraction (e to the power minus 12 times 12 to the power 12) over (12 factorial) equals 0.1144" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mrow><mo form="prefix" stretchy="true">(</mo><mi>X</mi><mo>=</mo><mn>12</mn><mo form="postfix" stretchy="true">)</mo></mrow><mo>=</mo><mfrac displaystyle="true"><mrow><msup><mi>e</mi><mrow><mo>−</mo><mn>12</mn></mrow></msup><mo>×</mo><msup><mn>12</mn><mn>12</mn></msup></mrow><mrow><mn>12</mn><mi>!</mi></mrow></mfrac><mo>=</mo><mn>0.1144</mn></mrow><annotation encoding="application/x-tex">P(X = 12) = \dfrac{e^{-12} \times 12^{12}}{12!} = 0.1144</annotation></semantics></math>.</li>
+</ul>
+</div>
+<h2 id="poisson-probabilities-for-a-range-of-values">Poisson probabilities for a range of values</h2>
+<p><em>Prepares you for RS 05.16 (Poisson At Most and At Least).</em></p>
+<p>The word translations are the same as for the binomial. For <math aria-label="lambda equals 3" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><mo>=</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">\lambda = 3</annotation></semantics></math>, the first few probabilities are:</p>
+<div aria-label="Poisson distribution with mean 3 (first five values) (scrollable table)" class="table-wrap" role="region" tabindex="0"><table>
+<caption>Poisson distribution with mean 3 (first five values)</caption>
+<thead>
+<tr class="header">
+<th scope="col"><math aria-label="x" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math></th>
+<th scope="col">0</th>
+<th scope="col">1</th>
+<th scope="col">2</th>
+<th scope="col">3</th>
+<th scope="col">4</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th scope="row"><math aria-label="f of (x)" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo form="prefix" stretchy="true">(</mo><mi>x</mi><mo form="postfix" stretchy="true">)</mo></mrow></mrow><annotation encoding="application/x-tex">f(x)</annotation></semantics></math></th>
+<td>0.0498</td>
+<td>0.1494</td>
+<td>0.2240</td>
+<td>0.2240</td>
+<td>0.1680</td>
+</tr>
+</tbody>
+</table></div>
+<div class="example">
+<p><strong>Worked examples</strong> with <math aria-label="lambda equals 3" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><mo>=</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">\lambda = 3</annotation></semantics></math> orders per hour.</p>
+<ul>
+<li><em>At most 2:</em> <math aria-label="P of (X is less than or equal to 2) equals 0.0498 plus 0.1494 plus 0.2240 equals 0.4232" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mrow><mo form="prefix" stretchy="true">(</mo><mi>X</mi><mo>≤</mo><mn>2</mn><mo form="postfix" stretchy="true">)</mo></mrow><mo>=</mo><mn>0.0498</mn><mo>+</mo><mn>0.1494</mn><mo>+</mo><mn>0.2240</mn><mo>=</mo><mn>0.4232</mn></mrow><annotation encoding="application/x-tex">P(X \le 2) = 0.0498 + 0.1494 + 0.2240 = 0.4232</annotation></semantics></math>.</li>
+<li><em>At least 2:</em> a Poisson variable has no largest value, so “at least” <strong>must</strong> use the complement: <math aria-label="P of (X is greater than or equal to 2) equals 1 minus P of (X is less than or equal to 1) equals 1 minus (0.0498 plus 0.1494) equals 0.8008" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mrow><mo form="prefix" stretchy="true">(</mo><mi>X</mi><mo>≥</mo><mn>2</mn><mo form="postfix" stretchy="true">)</mo></mrow><mo>=</mo><mn>1</mn><mo>−</mo><mi>P</mi><mrow><mo form="prefix" stretchy="true">(</mo><mi>X</mi><mo>≤</mo><mn>1</mn><mo form="postfix" stretchy="true">)</mo></mrow><mo>=</mo><mn>1</mn><mo>−</mo><mrow><mo form="prefix" stretchy="true">(</mo><mn>0.0498</mn><mo>+</mo><mn>0.1494</mn><mo form="postfix" stretchy="true">)</mo></mrow><mo>=</mo><mn>0.8008</mn></mrow><annotation encoding="application/x-tex">P(X \ge 2) = 1 - P(X \le 1) = 1 - (0.0498 + 0.1494) = 0.8008</annotation></semantics></math>. (With unrounded terms the answer is 0.8009.)</li>
+<li><em>More than 1 but fewer than 4:</em> the values strictly between 1 and 4 are 2 and 3: <math aria-label="0.2240 plus 0.2240 equals 0.4480" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.2240</mn><mo>+</mo><mn>0.2240</mn><mo>=</mo><mn>0.4480</mn></mrow><annotation encoding="application/x-tex">0.2240 + 0.2240 = 0.4480</annotation></semantics></math>.</li>
+</ul>
+</div>
+<p>In a spreadsheet, <code>=POISSON.DIST(4, 6, TRUE)</code> returns <math aria-label="P of (X is less than or equal to 4)" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mrow><mo form="prefix" stretchy="true">(</mo><mi>X</mi><mo>≤</mo><mn>4</mn><mo form="postfix" stretchy="true">)</mo></mrow></mrow><annotation encoding="application/x-tex">P(X \le 4)</annotation></semantics></math> for <math aria-label="lambda equals 6" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><mo>=</mo><mn>6</mn></mrow><annotation encoding="application/x-tex">\lambda = 6</annotation></semantics></math>, which is 0.2851.</p>
+<div class="warn">
+<p><strong>Common mistake.</strong> In “more than 2 but fewer than 7,” neither end is included: add <math aria-label="f of (3) plus f of (4) plus f of (5) plus f of (6)" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo form="prefix" stretchy="true">(</mo><mn>3</mn><mo form="postfix" stretchy="true">)</mo></mrow><mo>+</mo><mi>f</mi><mrow><mo form="prefix" stretchy="true">(</mo><mn>4</mn><mo form="postfix" stretchy="true">)</mo></mrow><mo>+</mo><mi>f</mi><mrow><mo form="prefix" stretchy="true">(</mo><mn>5</mn><mo form="postfix" stretchy="true">)</mo></mrow><mo>+</mo><mi>f</mi><mrow><mo form="prefix" stretchy="true">(</mo><mn>6</mn><mo form="postfix" stretchy="true">)</mo></mrow></mrow><annotation encoding="application/x-tex">f(3) + f(4) + f(5) + f(6)</annotation></semantics></math> only.</p>
+</div>
+<h2 id="mean-variance-and-standard-deviation-of-a-poisson-">Mean, variance and standard deviation of a Poisson random variable</h2>
+<p><em>Prepares you for RS 05.17 (Poisson Mean and Variance).</em></p>
+<div class="key">
+<p><strong>Special property.</strong> For a Poisson distribution, the mean and the variance are equal:</p>
+<p><math aria-label="E of (X) equals lambda; Var (X) equals lambda; sigma equals the square root of lambda" display="block" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mrow><mo form="prefix" stretchy="true">(</mo><mi>X</mi><mo form="postfix" stretchy="true">)</mo></mrow><mo>=</mo><mi>λ</mi><mspace width="2.0em"></mspace><mtext mathvariant="normal">Var</mtext><mrow><mo form="prefix" stretchy="true">(</mo><mi>X</mi><mo form="postfix" stretchy="true">)</mo></mrow><mo>=</mo><mi>λ</mi><mspace width="2.0em"></mspace><mi>σ</mi><mo>=</mo><msqrt><mi>λ</mi></msqrt></mrow><annotation encoding="application/x-tex">E(X) = \lambda \qquad \text{Var}(X) = \lambda \qquad \sigma = \sqrt{\lambda}</annotation></semantics></math></p>
+</div>
+<div class="example">
+<p><strong>Worked examples.</strong></p>
+<ul>
+<li>Orders arrive at an average rate of 19 per hour. Variance <math aria-label="equals 19" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>=</mo><mn>19</mn></mrow><annotation encoding="application/x-tex">= 19</annotation></semantics></math>.</li>
+<li>Customers arrive at an average rate of 3 per hour. Standard deviation <math aria-label="equals the square root of 3 equals 1.73" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>=</mo><msqrt><mn>3</mn></msqrt><mo>=</mo><mn>1.73</mn></mrow><annotation encoding="application/x-tex">= \sqrt{3} = 1.73</annotation></semantics></math>.</li>
+<li><em>Backward.</em> The standard deviation is 2 accidents per week. The variance is <math aria-label="2 squared equals 4" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>2</mn><mn>2</mn></msup><mo>=</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">2^2 = 4</annotation></semantics></math>, and the mean equals the variance, so <math aria-label="lambda equals 4" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><mo>=</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">\lambda = 4</annotation></semantics></math>.</li>
+<li><em>Probability when the standard deviation is given.</em> The standard deviation is 3 orders per hour. First <math aria-label="lambda equals 3 squared equals 9" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><mo>=</mo><msup><mn>3</mn><mn>2</mn></msup><mo>=</mo><mn>9</mn></mrow><annotation encoding="application/x-tex">\lambda = 3^2 = 9</annotation></semantics></math>. Then <math aria-label="P of (X equals 12) equals the fraction (e to the power minus 9 times 9 to the power 12) over (12 factorial) equals 0.0728" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mrow><mo form="prefix" stretchy="true">(</mo><mi>X</mi><mo>=</mo><mn>12</mn><mo form="postfix" stretchy="true">)</mo></mrow><mo>=</mo><mfrac displaystyle="true"><mrow><msup><mi>e</mi><mrow><mo>−</mo><mn>9</mn></mrow></msup><mo>×</mo><msup><mn>9</mn><mn>12</mn></msup></mrow><mrow><mn>12</mn><mi>!</mi></mrow></mfrac><mo>=</mo><mn>0.0728</mn></mrow><annotation encoding="application/x-tex">P(X = 12) = \dfrac{e^{-9} \times 9^{12}}{12!} = 0.0728</annotation></semantics></math>.</li>
+</ul>
+</div>
+<h2 id="choosing-between-the-binomial-and-the-poisson">Choosing between the binomial and the Poisson</h2>
+<div aria-label="Recognizing the distribution (scrollable table)" class="table-wrap" role="region" tabindex="0"><table>
+<caption>Recognizing the distribution</caption>
+
+<thead>
+<tr class="header">
+<th scope="col">Clue in the question</th>
+<th scope="col">Distribution</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th scope="row">A fixed number of trials <math aria-label="n" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>, each a success with probability <math aria-label="p" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math> (a percent is given); “of the 10 customers”</th>
+<td>Binomial</td>
+</tr>
+<tr class="even">
+<th scope="row">An average rate per interval (“3 per hour,” “6 per mile”); no fixed number of trials</th>
+<td>Poisson</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="one-page-summary-of-chapter-5">One-page summary of Chapter 5</h2>
+<div aria-label="Chapter 5 at a glance (scrollable table)" class="table-wrap" role="region" tabindex="0"><table>
+<caption>Chapter 5 at a glance</caption>
+
+<thead>
+<tr class="header">
+<th scope="col">Idea</th>
+<th scope="col">Formula</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th scope="row">Valid distribution</th>
+<td>Every <math aria-label="f of (x) is greater than or equal to 0" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo form="prefix" stretchy="true">(</mo><mi>x</mi><mo form="postfix" stretchy="true">)</mo></mrow><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">f(x) \ge 0</annotation></semantics></math> and the <math aria-label="f of (x)" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo form="prefix" stretchy="true">(</mo><mi>x</mi><mo form="postfix" stretchy="true">)</mo></mrow></mrow><annotation encoding="application/x-tex">f(x)</annotation></semantics></math> add to 1</td>
+</tr>
+<tr class="even">
+<th scope="row">Expected value</th>
+<td><math aria-label="E of (X) equals mu equals the sum of x f of (x)" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mrow><mo form="prefix" stretchy="true">(</mo><mi>X</mi><mo form="postfix" stretchy="true">)</mo></mrow><mo>=</mo><mi>μ</mi><mo>=</mo><mo>∑</mo><mi>x</mi><mspace width="0.167em"></mspace><mi>f</mi><mrow><mo form="prefix" stretchy="true">(</mo><mi>x</mi><mo form="postfix" stretchy="true">)</mo></mrow></mrow><annotation encoding="application/x-tex">E(X) = \mu = \sum x\,f(x)</annotation></semantics></math></td>
+</tr>
+<tr class="odd">
+<th scope="row">Variance</th>
+<td><math aria-label="sigma squared equals the sum of (x minus mu) squared f of (x)" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>σ</mi><mn>2</mn></msup><mo>=</mo><mo>∑</mo><msup><mrow><mo form="prefix" stretchy="true">(</mo><mi>x</mi><mo>−</mo><mi>μ</mi><mo form="postfix" stretchy="true">)</mo></mrow><mn>2</mn></msup><mi>f</mi><mrow><mo form="prefix" stretchy="true">(</mo><mi>x</mi><mo form="postfix" stretchy="true">)</mo></mrow></mrow><annotation encoding="application/x-tex">\sigma^2 = \sum (x - \mu)^2 f(x)</annotation></semantics></math></td>
+</tr>
+<tr class="even">
+<th scope="row">Standard deviation</th>
+<td><math aria-label="sigma equals the square root of sigma squared" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>σ</mi><mo>=</mo><msqrt><msup><mi>σ</mi><mn>2</mn></msup></msqrt></mrow><annotation encoding="application/x-tex">\sigma = \sqrt{\sigma^2}</annotation></semantics></math></td>
+</tr>
+<tr class="odd">
+<th scope="row">Discrete uniform</th>
+<td><math aria-label="f of (x) equals 1 divided by n" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo form="prefix" stretchy="true">(</mo><mi>x</mi><mo form="postfix" stretchy="true">)</mo></mrow><mo>=</mo><mn>1</mn><mi>/</mi><mi>n</mi></mrow><annotation encoding="application/x-tex">f(x) = 1/n</annotation></semantics></math></td>
+</tr>
+<tr class="even">
+<th scope="row">Bernoulli</th>
+<td><math aria-label="f of (1) equals p" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo form="prefix" stretchy="true">(</mo><mn>1</mn><mo form="postfix" stretchy="true">)</mo></mrow><mo>=</mo><mi>p</mi></mrow><annotation encoding="application/x-tex">f(1) = p</annotation></semantics></math>, <math aria-label="f of (0) equals 1 minus p" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo form="prefix" stretchy="true">(</mo><mn>0</mn><mo form="postfix" stretchy="true">)</mo></mrow><mo>=</mo><mn>1</mn><mo>−</mo><mi>p</mi></mrow><annotation encoding="application/x-tex">f(0) = 1 - p</annotation></semantics></math>, <math aria-label="E of (X) equals p" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mrow><mo form="prefix" stretchy="true">(</mo><mi>X</mi><mo form="postfix" stretchy="true">)</mo></mrow><mo>=</mo><mi>p</mi></mrow><annotation encoding="application/x-tex">E(X) = p</annotation></semantics></math>, <math aria-label="Var (X) equals p of (1 minus p)" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">Var</mtext><mrow><mo form="prefix" stretchy="true">(</mo><mi>X</mi><mo form="postfix" stretchy="true">)</mo></mrow><mo>=</mo><mi>p</mi><mrow><mo form="prefix" stretchy="true">(</mo><mn>1</mn><mo>−</mo><mi>p</mi><mo form="postfix" stretchy="true">)</mo></mrow></mrow><annotation encoding="application/x-tex">\text{Var}(X) = p(1-p)</annotation></semantics></math></td>
+</tr>
+<tr class="odd">
+<th scope="row">Binomial</th>
+<td><math aria-label="f of (k) equals n choose k p to the power k (1 minus p) to the power n minus k" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo form="prefix" stretchy="true">(</mo><mi>k</mi><mo form="postfix" stretchy="true">)</mo></mrow><mo>=</mo><mrow><mo form="prefix" stretchy="true">(</mo><mfrac linethickness="0"><mi>n</mi><mi>k</mi></mfrac><mo form="postfix" stretchy="true">)</mo></mrow><msup><mi>p</mi><mi>k</mi></msup><msup><mrow><mo form="prefix" stretchy="true">(</mo><mn>1</mn><mo>−</mo><mi>p</mi><mo form="postfix" stretchy="true">)</mo></mrow><mrow><mi>n</mi><mo>−</mo><mi>k</mi></mrow></msup></mrow><annotation encoding="application/x-tex">f(k) = \binom{n}{k} p^k (1-p)^{n-k}</annotation></semantics></math>, <math aria-label="E of (X) equals n p" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mrow><mo form="prefix" stretchy="true">(</mo><mi>X</mi><mo form="postfix" stretchy="true">)</mo></mrow><mo>=</mo><mi>n</mi><mi>p</mi></mrow><annotation encoding="application/x-tex">E(X) = np</annotation></semantics></math>, <math aria-label="Var (X) equals n p of (1 minus p)" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">Var</mtext><mrow><mo form="prefix" stretchy="true">(</mo><mi>X</mi><mo form="postfix" stretchy="true">)</mo></mrow><mo>=</mo><mi>n</mi><mi>p</mi><mrow><mo form="prefix" stretchy="true">(</mo><mn>1</mn><mo>−</mo><mi>p</mi><mo form="postfix" stretchy="true">)</mo></mrow></mrow><annotation encoding="application/x-tex">\text{Var}(X) = np(1-p)</annotation></semantics></math></td>
+</tr>
+<tr class="even">
+<th scope="row">Poisson</th>
+<td><math aria-label="f of (x) equals e to the power minus lambda lambda to the power x divided by x factorial" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo form="prefix" stretchy="true">(</mo><mi>x</mi><mo form="postfix" stretchy="true">)</mo></mrow><mo>=</mo><msup><mi>e</mi><mrow><mo>−</mo><mi>λ</mi></mrow></msup><msup><mi>λ</mi><mi>x</mi></msup><mi>/</mi><mi>x</mi><mi>!</mi></mrow><annotation encoding="application/x-tex">f(x) = e^{-\lambda} \lambda^x / x!</annotation></semantics></math>, mean <math aria-label="equals lambda" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>=</mo><mi>λ</mi></mrow><annotation encoding="application/x-tex">= \lambda</annotation></semantics></math>, variance <math aria-label="equals lambda" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>=</mo><mi>λ</mi></mrow><annotation encoding="application/x-tex">= \lambda</annotation></semantics></math></td>
+</tr>
+<tr class="odd">
+<th scope="row">At least</th>
+<td><math aria-label="P of (X is greater than or equal to k) equals 1 minus P of (X is less than or equal to k minus 1)" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mrow><mo form="prefix" stretchy="true">(</mo><mi>X</mi><mo>≥</mo><mi>k</mi><mo form="postfix" stretchy="true">)</mo></mrow><mo>=</mo><mn>1</mn><mo>−</mo><mi>P</mi><mrow><mo form="prefix" stretchy="true">(</mo><mi>X</mi><mo>≤</mo><mi>k</mi><mo>−</mo><mn>1</mn><mo form="postfix" stretchy="true">)</mo></mrow></mrow><annotation encoding="application/x-tex">P(X \ge k) = 1 - P(X \le k - 1)</annotation></semantics></math></td>
+</tr>
+<tr class="even">
+<th scope="row">More than</th>
+<td><math aria-label="P of (X is greater than k) equals 1 minus P of (X is less than or equal to k)" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mrow><mo form="prefix" stretchy="true">(</mo><mi>X</mi><mo>&gt;</mo><mi>k</mi><mo form="postfix" stretchy="true">)</mo></mrow><mo>=</mo><mn>1</mn><mo>−</mo><mi>P</mi><mrow><mo form="prefix" stretchy="true">(</mo><mi>X</mi><mo>≤</mo><mi>k</mi><mo form="postfix" stretchy="true">)</mo></mrow></mrow><annotation encoding="application/x-tex">P(X &gt; k) = 1 - P(X \le k)</annotation></semantics></math></td>
+</tr>
+<tr class="odd">
+<th scope="row">Fewer than</th>
+<td><math aria-label="P of (X is less than k) equals P of (X is less than or equal to k minus 1)" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mrow><mo form="prefix" stretchy="true">(</mo><mi>X</mi><mo>&lt;</mo><mi>k</mi><mo form="postfix" stretchy="true">)</mo></mrow><mo>=</mo><mi>P</mi><mrow><mo form="prefix" stretchy="true">(</mo><mi>X</mi><mo>≤</mo><mi>k</mi><mo>−</mo><mn>1</mn><mo form="postfix" stretchy="true">)</mo></mrow></mrow><annotation encoding="application/x-tex">P(X &lt; k) = P(X \le k - 1)</annotation></semantics></math></td>
+</tr>
+</tbody>
+</table></div>
+
+</main>
+</body>
+</html>

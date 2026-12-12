@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ECN 221 Mini-Book, Chapter 7: Sampling and Sampling Distributions</title>
+<style>
+/* Contrast ratios (WCAG 2.1 AA), light mode on #fff:
+   text #2a2a2a 14.4:1 | navy #183478 11.7:1 | link #0046a0 8.8:1 | teal #006262 7.2:1 | red #a3261a 7.6:1
+   Dark mode on #161616: text #ececec 15.3:1 | heading #a9c4ff 10.4:1 | link #8ab4ff 8.6:1 | teal #6fd6d6 10.6:1 | red #ff9d91 8.9:1 */
+:root { --bg:#fff; --text:#2a2a2a; --head:#183478; --link:#0046a0; --teal:#006262; --red:#a3261a;
+  --box:#f3f6fb; --boxline:#183478; --ex:#f4f9f4; --exline:#1c7642; --warn:#fff6ee; --warnline:#a65600;
+  --rule:#767676; --th:#e8eef8; --mark:#ffe9a8; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg:#161616; --text:#ececec; --head:#a9c4ff; --link:#8ab4ff; --teal:#6fd6d6; --red:#ff9d91;
+    --box:#1d2533; --boxline:#a9c4ff; --ex:#1b2a20; --exline:#6cd49a; --warn:#2e241a; --warnline:#ffb866;
+    --rule:#9a9a9a; --th:#26303f; --mark:#5a4a00; }
+}
+* { box-sizing: border-box; }
+html { font-size: 100%; }
+body { margin: 0; padding: 1rem 1.25rem 4rem; background: var(--bg); color: var(--text);
+  font-family: Arial, Helvetica, sans-serif; font-size: 1.0625rem; line-height: 1.6; }
+header, nav, main { max-width: 70ch; margin: 0 auto; }
+.skip { position: absolute; left: -999rem; }
+.skip:focus { position: static; display: inline-block; padding: .5rem; }
+a { color: var(--link); text-decoration: underline; }
+:focus-visible { outline: 3px solid var(--link); outline-offset: 2px; }
+main:focus { outline: none; }
+.cover { padding: 2rem 0 1rem; border-bottom: 3px solid var(--head); }
+.course { font-weight: bold; color: var(--teal); margin: 0; }
+h1 { font-size: 2rem; line-height: 1.25; color: var(--head); margin: .4rem 0 .6rem; }
+.instructor { font-weight: bold; }
+h2 { font-size: 1.5rem; line-height: 1.3; color: var(--head); margin: 3rem 0 .8rem; padding-top: .6rem;
+  border-top: 2px solid var(--rule); }
+nav h2 { border-top: 0; margin-top: 1.5rem; }
+h3 { font-size: 1.2rem; color: var(--teal); margin: 2rem 0 .5rem; }
+h4 { font-size: 1.05rem; margin: 1.4rem 0 .4rem; }
+p { margin: 0 0 1.1em; }
+li { margin-bottom: .45em; }
+nav ol { padding-left: 1.6rem; }
+strong { font-weight: bold; }
+mark { background: var(--mark); color: inherit; font-weight: bold; padding: 0 .15em; }
+.key, .example, .warn, .steps, .try { border-left: 6px solid var(--boxline); background: var(--box);
+  padding: .9rem 1.1rem .2rem; margin: 1.4rem 0; border-radius: 0 6px 6px 0; }
+.example { border-color: var(--exline); background: var(--ex); }
+.warn { border-color: var(--warnline); background: var(--warn); }
+.try { border-style: dashed; border-width: 2px 2px 2px 6px; }
+details.answer { margin: 0 0 1rem; }
+summary { cursor: pointer; font-weight: bold; color: var(--link); text-decoration: underline; padding: .3rem 0; }
+.table-wrap { overflow-x: auto; margin: 1.2rem 0 1.6rem; }
+table { border-collapse: collapse; font-size: 1rem; }
+caption { text-align: left; font-weight: bold; padding: .3rem 0 .5rem; }
+th, td { border: 1px solid var(--rule); padding: .4rem .7rem; text-align: left; vertical-align: top; }
+thead th { background: var(--th); }
+tbody th { font-weight: bold; }
+.table-wrap.wide { width: min(94vw, 58rem); position: relative; left: 50%; transform: translateX(-50%); }
+.ztable { font-size: .875rem; margin: 0 auto; } .ztable td, .ztable th { padding: .25rem .45rem; text-align: right; white-space: nowrap; }
+figure { margin: 1.5rem 0; background: #fff; border: 1px solid var(--rule); border-radius: 6px; padding: .8rem; }
+figure img { display: block; max-width: 100%; height: auto; margin: 0 auto; }
+figcaption { color: #2a2a2a; font-size: .95rem; margin-top: .5rem; }
+math { font-size: 1.1em; }
+math[display="block"] { margin: 1rem 0; overflow-x: auto; max-width: 100%; }
+@media print { body { font-size: 11pt; } .skip, nav { display: none; } h2 { break-after: avoid; }
+  .key, .example, .warn, .steps, table, figure { break-inside: avoid; } details.answer > * { display: block; } }
+
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<header class="cover">
+<p class="course">ECN 221: Business Statistics</p>
+<h1>Chapter 7 Mini-Book: Sampling and Sampling Distributions</h1>
+<p class="blurb">Why a sample mean changes from sample to sample, how much it changes, what its distribution looks like, and how to compute probabilities about a sample mean.</p>
+<p class="instructor">Instructor: Ehsan Asghari-Ghara</p>
+</header>
+<nav aria-labelledby="contents-h">
+<h2 id="contents-h">Contents</h2>
+<ol><li><a href="#what-you-need-before-you-start">What you need before you start</a></li><li><a href="#the-sample-mean-is-a-point-estimate-and-it-varies-">The sample mean is a point estimate, and it varies from sample to sample</a></li><li><a href="#the-sampling-distribution-of-the-sample-mean">The sampling distribution of the sample mean</a></li><li><a href="#on-average-the-sample-mean-hits-the-target-unbiase">On average, the sample mean hits the target: unbiasedness</a></li><li><a href="#how-much-the-sample-mean-varies-the-standard-error">How much the sample mean varies: the standard error</a></li><li><a href="#the-shape-of-the-sampling-distribution-and-the-cen">The shape of the sampling distribution and the central limit theorem</a></li><li><a href="#probabilities-about-a-sample-mean">Probabilities about a sample mean</a></li><li><a href="#working-backward-a-cutoff-value-for-the-sample-mea">Working backward: a cutoff value for the sample mean</a></li><li><a href="#one-value-or-a-sample-mean-choosing-the-right-stan">One value or a sample mean? Choosing the right standard deviation</a></li><li><a href="#the-sample-proportion">The sample proportion</a></li><li><a href="#one-page-summary-of-chapter-7">One-page summary of Chapter 7</a></li></ol>
+</nav>
+<main id="main" tabindex="-1">
+<h2 id="what-you-need-before-you-start">What you need before you start</h2>
+<p>This chapter joins three earlier ideas.</p>
+<ul>
+<li>From Chapter 1: population and sample, parameter and statistic.</li>
+<li>From Chapter 5: a random variable, its expected value and variance, and the combination formula.</li>
+<li>From Chapter 6: the normal distribution, converting to z, and the standard normal table. (The table is printed in the Chapter 6 mini-book.)</li>
+</ul>
+<h3 id="new-symbols">New symbols</h3>
+<div aria-label="Symbols used in this chapter (scrollable table)" class="table-wrap" role="region" tabindex="0"><table>
+<caption>Symbols used in this chapter</caption>
+
+<thead>
+<tr class="header">
+<th scope="col">Symbol</th>
+<th scope="col">How to say it</th>
+<th scope="col">What it means</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th scope="row"><math aria-label="N" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math></th>
+<td>“capital N”</td>
+<td>The number of elements in the population</td>
+</tr>
+<tr class="even">
+<th scope="row"><math aria-label="n" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math></th>
+<td>“n”</td>
+<td>The number of elements in the sample</td>
+</tr>
+<tr class="odd">
+<th scope="row"><math aria-label="mu" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>μ</mi><annotation encoding="application/x-tex">\mu</annotation></semantics></math>, <math aria-label="sigma" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>σ</mi><annotation encoding="application/x-tex">\sigma</annotation></semantics></math></th>
+<td>“mu,” “sigma”</td>
+<td>The population mean and population standard deviation</td>
+</tr>
+<tr class="even">
+<th scope="row"><math aria-label="x bar" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mi>x</mi><mo accent="true">‾</mo></mover><annotation encoding="application/x-tex">\bar{x}</annotation></semantics></math></th>
+<td>“x bar”</td>
+<td>The sample mean</td>
+</tr>
+<tr class="odd">
+<th scope="row"><math aria-label="E of (x bar)" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mrow><mo form="prefix" stretchy="true">(</mo><mover><mi>x</mi><mo accent="true">‾</mo></mover><mo form="postfix" stretchy="true">)</mo></mrow></mrow><annotation encoding="application/x-tex">E(\bar{x})</annotation></semantics></math></th>
+<td>“the expected value of x bar”</td>
+<td>The mean of all possible sample means</td>
+</tr>
+<tr class="even">
+<th scope="row"><math aria-label="sigma sub x bar" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>σ</mi><mover><mi>x</mi><mo accent="true">‾</mo></mover></msub><annotation encoding="application/x-tex">\sigma_{\bar{x}}</annotation></semantics></math></th>
+<td>“sigma sub x bar”</td>
+<td>The standard deviation of the sample mean, called the <strong>standard error of the mean</strong></td>
+</tr>
+<tr class="odd">
+<th scope="row"><math aria-label="the square root of n" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msqrt><mi>n</mi></msqrt><annotation encoding="application/x-tex">\sqrt{n}</annotation></semantics></math></th>
+<td>“the square root of n”</td>
+<td>For example <math aria-label="the square root of 144 equals 12" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msqrt><mn>144</mn></msqrt><mo>=</mo><mn>12</mn></mrow><annotation encoding="application/x-tex">\sqrt{144} = 12</annotation></semantics></math></td>
+</tr>
+<tr class="even">
+<th scope="row"><math aria-label="p bar" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mi>p</mi><mo accent="true">‾</mo></mover><annotation encoding="application/x-tex">\bar{p}</annotation></semantics></math></th>
+<td>“p bar”</td>
+<td>The sample proportion</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="the-sample-mean-is-a-point-estimate-and-it-varies-">The sample mean is a point estimate, and it varies from sample to sample</h2>
+<p><em>Prepares you for RS 07.01 (Sample Mean of a Chosen Sample).</em></p>
+<p>We usually cannot observe a whole population, so we take a sample and use the sample mean <math aria-label="x bar" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mi>x</mi><mo accent="true">‾</mo></mover><annotation encoding="application/x-tex">\bar{x}</annotation></semantics></math> as our best guess of the population mean <math aria-label="mu" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>μ</mi><annotation encoding="application/x-tex">\mu</annotation></semantics></math>. A single number used this way is called a <strong>point estimate</strong>.</p>
+<p>To see how this behaves, imagine a population so small that we can see all of it.</p>
+<div aria-label="A population of four employees (scrollable table)" class="table-wrap" role="region" tabindex="0"><table>
+<caption>A population of four employees</caption>
+<thead>
+<tr class="header">
+<th scope="col">Employee</th>
+<th scope="col">Weekly hours worked</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th scope="row">A</th>
+<td>50</td>
+</tr>
+<tr class="even">
+<th scope="row">B</th>
+<td>35</td>
+</tr>
+<tr class="odd">
+<th scope="row">C</th>
+<td>45</td>
+</tr>
+<tr class="even">
+<th scope="row">D</th>
+<td>30</td>
+</tr>
+</tbody>
+</table></div>
+<p>Suppose a sample of two employees is drawn at random.</p>
+<ul>
+<li>If the sample is (A, C): <math aria-label="x bar equals (50 plus 45) divided by 2 equals 47.5" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>x</mi><mo accent="true">‾</mo></mover><mo>=</mo><mrow><mo form="prefix" stretchy="true">(</mo><mn>50</mn><mo>+</mo><mn>45</mn><mo form="postfix" stretchy="true">)</mo></mrow><mi>/</mi><mn>2</mn><mo>=</mo><mn>47.5</mn></mrow><annotation encoding="application/x-tex">\bar{x} = (50 + 45)/2 = 47.5</annotation></semantics></math>.</li>
+<li>If a second team draws (B, D): <math aria-label="x bar equals (35 plus 30) divided by 2 equals 32.5" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>x</mi><mo accent="true">‾</mo></mover><mo>=</mo><mrow><mo form="prefix" stretchy="true">(</mo><mn>35</mn><mo>+</mo><mn>30</mn><mo form="postfix" stretchy="true">)</mo></mrow><mi>/</mi><mn>2</mn><mo>=</mo><mn>32.5</mn></mrow><annotation encoding="application/x-tex">\bar{x} = (35 + 30)/2 = 32.5</annotation></semantics></math>.</li>
+</ul>
+<div class="key">
+<p><strong>Key ideas.</strong></p>
+<ul>
+<li>To compute a sample mean, use only the elements that are in the sample, not the whole population.</li>
+<li>Different samples give different values of <math aria-label="x bar" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mi>x</mi><mo accent="true">‾</mo></mover><annotation encoding="application/x-tex">\bar{x}</annotation></semantics></math>. Before the sample is drawn we do not know which value we will get, so <strong><math aria-label="x bar" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mi>x</mi><mo accent="true">‾</mo></mover><annotation encoding="application/x-tex">\bar{x}</annotation></semantics></math> is a random variable.</strong></li>
+</ul>
+</div>
+<h2 id="the-sampling-distribution-of-the-sample-mean">The sampling distribution of the sample mean</h2>
+<p><em>Prepares you for RS 07.02 (Sampling Distribution of the Sample Mean).</em></p>
+<p>Since <math aria-label="x bar" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mi>x</mi><mo accent="true">‾</mo></mover><annotation encoding="application/x-tex">\bar{x}</annotation></semantics></math> is a random variable, it has a probability distribution. That distribution is called the <strong>sampling distribution of <math aria-label="x bar" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mi>x</mi><mo accent="true">‾</mo></mover><annotation encoding="application/x-tex">\bar{x}</annotation></semantics></math></strong>: the list of all the values <math aria-label="x bar" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mi>x</mi><mo accent="true">‾</mo></mover><annotation encoding="application/x-tex">\bar{x}</annotation></semantics></math> can take, with the probability of each.</p>
+<p>For a tiny population we can build it by hand.</p>
+<div class="steps">
+<p><strong>Recipe.</strong></p>
+<ol type="1">
+<li><strong>Count the possible samples.</strong> The number of ways to choose <math aria-label="n" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math> elements out of <math aria-label="N" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math> (order does not matter) is the combination count <math aria-label="the fraction (N factorial) over (n factorial (N minus n) factorial)" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mfrac displaystyle="true"><mrow><mi>N</mi><mi>!</mi></mrow><mrow><mi>n</mi><mi>!</mi><mspace width="0.167em"></mspace><mrow><mo form="prefix" stretchy="true">(</mo><mi>N</mi><mo>−</mo><mi>n</mi><mo form="postfix" stretchy="true">)</mo></mrow><mi>!</mi></mrow></mfrac><annotation encoding="application/x-tex">\dfrac{N!}{n!\,(N-n)!}</annotation></semantics></math>.</li>
+<li><strong>List every possible sample</strong> and compute its sample mean.</li>
+<li>In a simple random sample every possible sample is equally likely, so</li>
+</ol>
+<p><math aria-label="f of (x bar) equals the fraction (number of samples with that sample mean) over (number of possible samples)" display="block" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo form="prefix" stretchy="true">(</mo><mover><mi>x</mi><mo accent="true">‾</mo></mover><mo form="postfix" stretchy="true">)</mo></mrow><mo>=</mo><mfrac><mtext mathvariant="normal">number of samples with that sample mean</mtext><mtext mathvariant="normal">number of possible samples</mtext></mfrac></mrow><annotation encoding="application/x-tex">f(\bar{x}) = \frac{\text{number of samples with that sample mean}}{\text{number of possible samples}}</annotation></semantics></math></p>
+</div>
+<div class="example">
+<p><strong>Worked example.</strong> Samples of two from the four employees.</p>
+<p>Number of possible samples: <math aria-label="the fraction (4 factorial) over (2 factorial times 2 factorial) equals 6" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac displaystyle="true"><mrow><mn>4</mn><mi>!</mi></mrow><mrow><mn>2</mn><mi>!</mi><mo>×</mo><mn>2</mn><mi>!</mi></mrow></mfrac><mo>=</mo><mn>6</mn></mrow><annotation encoding="application/x-tex">\dfrac{4!}{2! \times 2!} = 6</annotation></semantics></math>.</p>
+<div aria-label="All six possible samples of two and their sample means (scrollable table)" class="table-wrap" role="region" tabindex="0"><table>
+<caption>All six possible samples of two and their sample means</caption>
+<thead>
+<tr class="header">
+<th scope="col">Sample</th>
+<th scope="col">Values</th>
+<th scope="col">Sample mean <math aria-label="x bar" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mi>x</mi><mo accent="true">‾</mo></mover><annotation encoding="application/x-tex">\bar{x}</annotation></semantics></math></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th scope="row">(A, B)</th>
+<td>50, 35</td>
+<td>42.5</td>
+</tr>
+<tr class="even">
+<th scope="row">(A, C)</th>
+<td>50, 45</td>
+<td>47.5</td>
+</tr>
+<tr class="odd">
+<th scope="row">(A, D)</th>
+<td>50, 30</td>
+<td>40.0</td>
+</tr>
+<tr class="even">
+<th scope="row">(B, C)</th>
+<td>35, 45</td>
+<td>40.0</td>
+</tr>
+<tr class="odd">
+<th scope="row">(B, D)</th>
+<td>35, 30</td>
+<td>32.5</td>
+</tr>
+<tr class="even">
+<th scope="row">(C, D)</th>
+<td>45, 30</td>
+<td>37.5</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>How many samples have <math aria-label="x bar equals 40" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>x</mi><mo accent="true">‾</mo></mover><mo>=</mo><mn>40</mn></mrow><annotation encoding="application/x-tex">\bar{x} = 40</annotation></semantics></math>? Two: (A, D) and (B, C).</li>
+<li><math aria-label="f of (40) equals 2 divided by 6 equals 0.3333" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo form="prefix" stretchy="true">(</mo><mn>40</mn><mo form="postfix" stretchy="true">)</mo></mrow><mo>=</mo><mn>2</mn><mi>/</mi><mn>6</mn><mo>=</mo><mn>0.3333</mn></mrow><annotation encoding="application/x-tex">f(40) = 2/6 = 0.3333</annotation></semantics></math>.</li>
+<li><math aria-label="f of (47.5) equals 1 divided by 6 equals 0.1667" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo form="prefix" stretchy="true">(</mo><mn>47.5</mn><mo form="postfix" stretchy="true">)</mo></mrow><mo>=</mo><mn>1</mn><mi>/</mi><mn>6</mn><mo>=</mo><mn>0.1667</mn></mrow><annotation encoding="application/x-tex">f(47.5) = 1/6 = 0.1667</annotation></semantics></math>.</li>
+</ul>
+<p>The sampling distribution:</p>
+<div aria-label="Sampling distribution of the sample mean for samples of two (scrollable table)" class="table-wrap" role="region" tabindex="0"><table>
+<caption>Sampling distribution of the sample mean for samples of two</caption>
+<thead>
+<tr class="header">
+<th scope="col"><math aria-label="x bar" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mi>x</mi><mo accent="true">‾</mo></mover><annotation encoding="application/x-tex">\bar{x}</annotation></semantics></math></th>
+<th scope="col">32.5</th>
+<th scope="col">37.5</th>
+<th scope="col">40.0</th>
+<th scope="col">42.5</th>
+<th scope="col">47.5</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th scope="row"><math aria-label="f of (x bar)" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo form="prefix" stretchy="true">(</mo><mover><mi>x</mi><mo accent="true">‾</mo></mover><mo form="postfix" stretchy="true">)</mo></mrow></mrow><annotation encoding="application/x-tex">f(\bar{x})</annotation></semantics></math></th>
+<td>1/6</td>
+<td>1/6</td>
+<td>2/6</td>
+<td>1/6</td>
+<td>1/6</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<p>With a population of 5 and samples of two there are <math aria-label="the fraction (5 factorial) over (2 factorial times 3 factorial) equals 10" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac displaystyle="true"><mrow><mn>5</mn><mi>!</mi></mrow><mrow><mn>2</mn><mi>!</mi><mo>×</mo><mn>3</mn><mi>!</mi></mrow></mfrac><mo>=</mo><mn>10</mn></mrow><annotation encoding="application/x-tex">\dfrac{5!}{2! \times 3!} = 10</annotation></semantics></math> possible samples: (A, B), (A, C), (A, D), (A, E), (B, C), (B, D), (B, E), (C, D), (C, E), (D, E).</p>
+<h2 id="on-average-the-sample-mean-hits-the-target-unbiase">On average, the sample mean hits the target: unbiasedness</h2>
+<p><em>Prepares you for RS 07.03 (Unbiasedness of the Sample Mean).</em></p>
+<p>Treat the sampling distribution like any discrete distribution from Chapter 5 and compute its expected value:</p>
+<p><math aria-label="E of (x bar) equals 32.5 (1 over 6) plus 37.5 (1 over 6) plus 40 (2 over 6) plus 42.5 (1 over 6) plus 47.5 (1 over 6) equals 240 over 6 equals 40" display="block" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mrow><mo form="prefix" stretchy="true">(</mo><mover><mi>x</mi><mo accent="true">‾</mo></mover><mo form="postfix" stretchy="true">)</mo></mrow><mo>=</mo><mn>32.5</mn><mrow><mo form="prefix" stretchy="true">(</mo><mfrac displaystyle="false"><mn>1</mn><mn>6</mn></mfrac><mo form="postfix" stretchy="true">)</mo></mrow><mo>+</mo><mn>37.5</mn><mrow><mo form="prefix" stretchy="true">(</mo><mfrac displaystyle="false"><mn>1</mn><mn>6</mn></mfrac><mo form="postfix" stretchy="true">)</mo></mrow><mo>+</mo><mn>40</mn><mrow><mo form="prefix" stretchy="true">(</mo><mfrac displaystyle="false"><mn>2</mn><mn>6</mn></mfrac><mo form="postfix" stretchy="true">)</mo></mrow><mo>+</mo><mn>42.5</mn><mrow><mo form="prefix" stretchy="true">(</mo><mfrac displaystyle="false"><mn>1</mn><mn>6</mn></mfrac><mo form="postfix" stretchy="true">)</mo></mrow><mo>+</mo><mn>47.5</mn><mrow><mo form="prefix" stretchy="true">(</mo><mfrac displaystyle="false"><mn>1</mn><mn>6</mn></mfrac><mo form="postfix" stretchy="true">)</mo></mrow><mo>=</mo><mfrac><mn>240</mn><mn>6</mn></mfrac><mo>=</mo><mn>40</mn></mrow><annotation encoding="application/x-tex">E(\bar{x}) = 32.5\left(\tfrac{1}{6}\right) + 37.5\left(\tfrac{1}{6}\right) + 40\left(\tfrac{2}{6}\right) + 42.5\left(\tfrac{1}{6}\right) + 47.5\left(\tfrac{1}{6}\right) = \frac{240}{6} = 40</annotation></semantics></math></p>
+<p>Now compute the population mean: <math aria-label="mu equals (50 plus 35 plus 45 plus 30) divided by 4 equals 40" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>μ</mi><mo>=</mo><mrow><mo form="prefix" stretchy="true">(</mo><mn>50</mn><mo>+</mo><mn>35</mn><mo>+</mo><mn>45</mn><mo>+</mo><mn>30</mn><mo form="postfix" stretchy="true">)</mo></mrow><mi>/</mi><mn>4</mn><mo>=</mo><mn>40</mn></mrow><annotation encoding="application/x-tex">\mu = (50 + 35 + 45 + 30)/4 = 40</annotation></semantics></math>. They are equal. This is not a coincidence.</p>
+<div class="key">
+<p><strong>The sample mean is an unbiased estimator of the population mean:</strong></p>
+<p><math aria-label="E of (x bar) equals mu" display="block" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mrow><mo form="prefix" stretchy="true">(</mo><mover><mi>x</mi><mo accent="true">‾</mo></mover><mo form="postfix" stretchy="true">)</mo></mrow><mo>=</mo><mi>μ</mi></mrow><annotation encoding="application/x-tex">E(\bar{x}) = \mu</annotation></semantics></math></p>
+<p>This is true for any population and any sample size. An estimator is <strong>unbiased</strong> when its expected value equals the parameter it estimates, and <strong>biased</strong> when it does not.</p>
+</div>
+<div class="example">
+<p><strong>Three ways the question is asked.</strong></p>
+<ul>
+<li><em>A sampling distribution table is given.</em> Multiply each value of <math aria-label="x bar" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mi>x</mi><mo accent="true">‾</mo></mover><annotation encoding="application/x-tex">\bar{x}</annotation></semantics></math> by its probability and add.</li>
+<li><em>The population table is given.</em> You do not need to list the samples: <math aria-label="E of (x bar) equals mu" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mrow><mo form="prefix" stretchy="true">(</mo><mover><mi>x</mi><mo accent="true">‾</mo></mover><mo form="postfix" stretchy="true">)</mo></mrow><mo>=</mo><mi>μ</mi></mrow><annotation encoding="application/x-tex">E(\bar{x}) = \mu</annotation></semantics></math>, so just average the population values. For incomes 40, 60, 90, 50, 80: <math aria-label="mu equals 320 divided by 5 equals 64" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>μ</mi><mo>=</mo><mn>320</mn><mi>/</mi><mn>5</mn><mo>=</mo><mn>64</mn></mrow><annotation encoding="application/x-tex">\mu = 320/5 = 64</annotation></semantics></math>, so <math aria-label="E of (x bar) equals 64" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mrow><mo form="prefix" stretchy="true">(</mo><mover><mi>x</mi><mo accent="true">‾</mo></mover><mo form="postfix" stretchy="true">)</mo></mrow><mo>=</mo><mn>64</mn></mrow><annotation encoding="application/x-tex">E(\bar{x}) = 64</annotation></semantics></math>.</li>
+<li><em>The population mean is given.</em> “A population has <math aria-label="mu equals 90" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>μ</mi><mo>=</mo><mn>90</mn></mrow><annotation encoding="application/x-tex">\mu = 90</annotation></semantics></math>; a sample of 4 is selected.” <math aria-label="E of (x bar) equals 90" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mrow><mo form="prefix" stretchy="true">(</mo><mover><mi>x</mi><mo accent="true">‾</mo></mover><mo form="postfix" stretchy="true">)</mo></mrow><mo>=</mo><mn>90</mn></mrow><annotation encoding="application/x-tex">E(\bar{x}) = 90</annotation></semantics></math>, whatever the sample size.</li>
+</ul>
+</div>
+<div class="example">
+<p><strong>Unbiased or biased?</strong> Compare the expected value of the estimator with the true value.</p>
+<ul>
+<li>Expected value 0.2, true value 0.2 → unbiased.</li>
+<li>Expected value 81, true value 85 → biased.</li>
+</ul>
+</div>
+<h2 id="how-much-the-sample-mean-varies-the-standard-error">How much the sample mean varies: the standard error</h2>
+<p><em>Prepares you for RS 07.04 (Is the Correction Factor Needed), RS 07.05 (Standard Error Infinite Population), RS 07.06 (Standard Error Large Finite Population) and RS 07.07 (Standard Error with the Correction Factor).</em></p>
+<p>Individual values are spread around <math aria-label="mu" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>μ</mi><annotation encoding="application/x-tex">\mu</annotation></semantics></math> with standard deviation <math aria-label="sigma" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>σ</mi><annotation encoding="application/x-tex">\sigma</annotation></semantics></math>. Sample means are spread around <math aria-label="mu" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>μ</mi><annotation encoding="application/x-tex">\mu</annotation></semantics></math> too, but <strong>less</strong>, because averaging cancels out highs and lows. The standard deviation of <math aria-label="x bar" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mi>x</mi><mo accent="true">‾</mo></mover><annotation encoding="application/x-tex">\bar{x}</annotation></semantics></math> is called the <strong>standard error of the mean</strong>, written <math aria-label="sigma sub x bar" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>σ</mi><mover><mi>x</mi><mo accent="true">‾</mo></mover></msub><annotation encoding="application/x-tex">\sigma_{\bar{x}}</annotation></semantics></math>.</p>
+<p><math aria-label="sigma sub x bar equals the fraction (sigma) over (the square root of n); Var (x bar) equals sigma squared over n" display="block" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>σ</mi><mover><mi>x</mi><mo accent="true">‾</mo></mover></msub><mo>=</mo><mfrac><mi>σ</mi><msqrt><mi>n</mi></msqrt></mfrac><mspace width="2.0em"></mspace><mspace width="2.0em"></mspace><mtext mathvariant="normal">Var</mtext><mrow><mo form="prefix" stretchy="true">(</mo><mover><mi>x</mi><mo accent="true">‾</mo></mover><mo form="postfix" stretchy="true">)</mo></mrow><mo>=</mo><mfrac><msup><mi>σ</mi><mn>2</mn></msup><mi>n</mi></mfrac></mrow><annotation encoding="application/x-tex">\sigma_{\bar{x}} = \frac{\sigma}{\sqrt{n}} \qquad\qquad \text{Var}(\bar{x}) = \frac{\sigma^2}{n}</annotation></semantics></math></p>
+<p>The larger the sample, the smaller the standard error: a bigger sample gives a more precise estimate.</p>
+<div class="example">
+<p><strong>Worked examples (ongoing processes, so the population is infinite).</strong></p>
+<ul>
+<li>Part weights have <math aria-label="mu equals 400" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>μ</mi><mo>=</mo><mn>400</mn></mrow><annotation encoding="application/x-tex">\mu = 400</annotation></semantics></math> grams and <math aria-label="sigma equals 12" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>σ</mi><mo>=</mo><mn>12</mn></mrow><annotation encoding="application/x-tex">\sigma = 12</annotation></semantics></math> grams; a sample of 144 parts. Mean of the sample mean: <math aria-label="400" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>400</mn><annotation encoding="application/x-tex">400</annotation></semantics></math>. Standard error: <math aria-label="12 divided by the square root of 144 equals 12 divided by 12 equals 1.00" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>12</mn><mi>/</mi><msqrt><mn>144</mn></msqrt><mo>=</mo><mn>12</mn><mi>/</mi><mn>12</mn><mo>=</mo><mn>1.00</mn></mrow><annotation encoding="application/x-tex">12/\sqrt{144} = 12/12 = 1.00</annotation></semantics></math>.</li>
+<li>Daily revenue has <math aria-label="sigma equals 450" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>σ</mi><mo>=</mo><mn>450</mn></mrow><annotation encoding="application/x-tex">\sigma = 450</annotation></semantics></math> dollars; a sample of 64 days. Variance of the sample mean: <math aria-label="450 squared divided by 64 equals 202,500 divided by 64 equals 3164.06" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>450</mn><mn>2</mn></msup><mi>/</mi><mn>64</mn><mo>=</mo><mn>202</mn><mo>,</mo><mn>500</mn><mi>/</mi><mn>64</mn><mo>=</mo><mn>3164.06</mn></mrow><annotation encoding="application/x-tex">450^2/64 = 202{,}500/64 = 3164.06</annotation></semantics></math>. (Square <math aria-label="sigma" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>σ</mi><annotation encoding="application/x-tex">\sigma</annotation></semantics></math> first, then divide by <math aria-label="n" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>. Or compute the standard error <math aria-label="450 divided by 8 equals 56.25" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>450</mn><mi>/</mi><mn>8</mn><mo>=</mo><mn>56.25</mn></mrow><annotation encoding="application/x-tex">450/8 = 56.25</annotation></semantics></math> and square it.)</li>
+</ul>
+</div>
+<h3 id="finite-populations-and-the-correction-factor">Finite populations and the correction factor</h3>
+<p>The formula <math aria-label="sigma divided by the square root of n" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>σ</mi><mi>/</mi><msqrt><mi>n</mi></msqrt></mrow><annotation encoding="application/x-tex">\sigma/\sqrt{n}</annotation></semantics></math> assumes the population is infinite, or at least very large compared with the sample. When the sample is a sizeable part of a finite population, the standard error is a little smaller, and we multiply by the <strong>finite population correction factor</strong>:</p>
+<p><math aria-label="sigma sub x bar equals the square root of (the fraction (N minus n) over (N minus 1)) times the fraction (sigma) over (the square root of n)" display="block" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>σ</mi><mover><mi>x</mi><mo accent="true">‾</mo></mover></msub><mo>=</mo><msqrt><mfrac><mrow><mi>N</mi><mo>−</mo><mi>n</mi></mrow><mrow><mi>N</mi><mo>−</mo><mn>1</mn></mrow></mfrac></msqrt><mo>×</mo><mfrac><mi>σ</mi><msqrt><mi>n</mi></msqrt></mfrac></mrow><annotation encoding="application/x-tex">\sigma_{\bar{x}} = \sqrt{\frac{N - n}{N - 1}} \times \frac{\sigma}{\sqrt{n}}</annotation></semantics></math></p>
+<div class="steps">
+<p><strong>Deciding which formula to use.</strong> Compute the <strong>sampling fraction</strong> <math aria-label="n divided by N" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mi>/</mi><mi>N</mi></mrow><annotation encoding="application/x-tex">n/N</annotation></semantics></math> (sample size ÷ population size).</p>
+<ul>
+<li>Population is infinite (an ongoing process, or no population size is given) → use <math aria-label="sigma divided by the square root of n" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>σ</mi><mi>/</mi><msqrt><mi>n</mi></msqrt></mrow><annotation encoding="application/x-tex">\sigma/\sqrt{n}</annotation></semantics></math>.</li>
+<li>Population is finite and <math aria-label="n divided by N is less than or equal to 0.05" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mi>/</mi><mi>N</mi><mo>≤</mo><mn>0.05</mn></mrow><annotation encoding="application/x-tex">n/N \le 0.05</annotation></semantics></math> → treat it as infinite: use <math aria-label="sigma divided by the square root of n" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>σ</mi><mi>/</mi><msqrt><mi>n</mi></msqrt></mrow><annotation encoding="application/x-tex">\sigma/\sqrt{n}</annotation></semantics></math>.</li>
+<li>Population is finite and <math aria-label="n divided by N is greater than 0.05" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mi>/</mi><mi>N</mi><mo>&gt;</mo><mn>0.05</mn></mrow><annotation encoding="application/x-tex">n/N &gt; 0.05</annotation></semantics></math> → use the correction factor.</li>
+</ul>
+</div>
+<div class="example">
+<p><strong>Is the correction factor needed?</strong></p>
+<ul>
+<li>4,000 customers, sample of 300: <math aria-label="n divided by N equals 300 divided by 4000 equals 0.075" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mi>/</mi><mi>N</mi><mo>=</mo><mn>300</mn><mi>/</mi><mn>4000</mn><mo>=</mo><mn>0.075</mn></mrow><annotation encoding="application/x-tex">n/N = 300/4000 = 0.075</annotation></semantics></math>. Above 0.05 → correction factor needed.</li>
+<li>7,000 employees, sample of 49: <math aria-label="n divided by N equals 49 divided by 7000 equals 0.007" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mi>/</mi><mi>N</mi><mo>=</mo><mn>49</mn><mi>/</mi><mn>7000</mn><mo>=</mo><mn>0.007</mn></mrow><annotation encoding="application/x-tex">n/N = 49/7000 = 0.007</annotation></semantics></math>. At most 0.05 → no correction factor.</li>
+<li>4,000 members, sample of 20: <math aria-label="n divided by N equals 0.005" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mi>/</mi><mi>N</mi><mo>=</mo><mn>0.005</mn></mrow><annotation encoding="application/x-tex">n/N = 0.005</annotation></semantics></math> → no correction factor.</li>
+</ul>
+</div>
+<div class="example">
+<p><strong>Large finite population (no correction).</strong> 3,000 employees, <math aria-label="sigma equals 600" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>σ</mi><mo>=</mo><mn>600</mn></mrow><annotation encoding="application/x-tex">\sigma = 600</annotation></semantics></math> dollars, sample of 100. <math aria-label="n divided by N equals 100 divided by 3000 equals 0.0333 is less than or equal to 0.05" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mi>/</mi><mi>N</mi><mo>=</mo><mn>100</mn><mi>/</mi><mn>3000</mn><mo>=</mo><mn>0.0333</mn><mo>≤</mo><mn>0.05</mn></mrow><annotation encoding="application/x-tex">n/N = 100/3000 = 0.0333 \le 0.05</annotation></semantics></math>, so <math aria-label="sigma sub x bar equals 600 divided by the square root of 100 equals 60.00" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>σ</mi><mover><mi>x</mi><mo accent="true">‾</mo></mover></msub><mo>=</mo><mn>600</mn><mi>/</mi><msqrt><mn>100</mn></msqrt><mo>=</mo><mn>60.00</mn></mrow><annotation encoding="application/x-tex">\sigma_{\bar{x}} = 600/\sqrt{100} = 60.00</annotation></semantics></math>.</p>
+</div>
+<div class="example">
+<p><strong>With the correction factor.</strong> An apartment complex has 1,400 apartments; monthly electric bills have <math aria-label="mu equals 90" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>μ</mi><mo>=</mo><mn>90</mn></mrow><annotation encoding="application/x-tex">\mu = 90</annotation></semantics></math> dollars and <math aria-label="sigma equals 25" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>σ</mi><mo>=</mo><mn>25</mn></mrow><annotation encoding="application/x-tex">\sigma = 25</annotation></semantics></math> dollars; a sample of 200.</p>
+<ol type="1">
+<li><math aria-label="n divided by N equals 200 divided by 1400 equals 0.1429 is greater than 0.05" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mi>/</mi><mi>N</mi><mo>=</mo><mn>200</mn><mi>/</mi><mn>1400</mn><mo>=</mo><mn>0.1429</mn><mo>&gt;</mo><mn>0.05</mn></mrow><annotation encoding="application/x-tex">n/N = 200/1400 = 0.1429 &gt; 0.05</annotation></semantics></math> → correction factor needed.</li>
+<li>Correction factor: <math aria-label="the square root of (the fraction (1400 minus 200) over (1400 minus 1)) equals the square root of 1200 over 1399 equals the square root of 0.8578 equals 0.9262" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msqrt><mfrac displaystyle="true"><mrow><mn>1400</mn><mo>−</mo><mn>200</mn></mrow><mrow><mn>1400</mn><mo>−</mo><mn>1</mn></mrow></mfrac></msqrt><mo>=</mo><msqrt><mfrac displaystyle="true"><mn>1200</mn><mn>1399</mn></mfrac></msqrt><mo>=</mo><msqrt><mn>0.8578</mn></msqrt><mo>=</mo><mn>0.9262</mn></mrow><annotation encoding="application/x-tex">\sqrt{\dfrac{1400 - 200}{1400 - 1}} = \sqrt{\dfrac{1200}{1399}} = \sqrt{0.8578} = 0.9262</annotation></semantics></math>.</li>
+<li>Uncorrected standard error: <math aria-label="25 divided by the square root of 200 equals 25 divided by 14.1421 equals 1.7678" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>25</mn><mi>/</mi><msqrt><mn>200</mn></msqrt><mo>=</mo><mn>25</mn><mi>/</mi><mn>14.1421</mn><mo>=</mo><mn>1.7678</mn></mrow><annotation encoding="application/x-tex">25/\sqrt{200} = 25/14.1421 = 1.7678</annotation></semantics></math>.</li>
+<li><math aria-label="sigma sub x bar equals 0.9262 times 1.7678 equals 1.64" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>σ</mi><mover><mi>x</mi><mo accent="true">‾</mo></mover></msub><mo>=</mo><mn>0.9262</mn><mo>×</mo><mn>1.7678</mn><mo>=</mo><mn>1.64</mn></mrow><annotation encoding="application/x-tex">\sigma_{\bar{x}} = 0.9262 \times 1.7678 = 1.64</annotation></semantics></math>.</li>
+</ol>
+<p>The mean of the sample mean is still <math aria-label="E of (x bar) equals mu equals 90" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mrow><mo form="prefix" stretchy="true">(</mo><mover><mi>x</mi><mo accent="true">‾</mo></mover><mo form="postfix" stretchy="true">)</mo></mrow><mo>=</mo><mi>μ</mi><mo>=</mo><mn>90</mn></mrow><annotation encoding="application/x-tex">E(\bar{x}) = \mu = 90</annotation></semantics></math>. The correction factor affects only the standard error, never the mean.</p>
+</div>
+<p>If a question asks only for the correction factor: for <math aria-label="N equals 2400" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo>=</mo><mn>2400</mn></mrow><annotation encoding="application/x-tex">N = 2400</annotation></semantics></math> and <math aria-label="n equals 200" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mn>200</mn></mrow><annotation encoding="application/x-tex">n = 200</annotation></semantics></math> it is <math aria-label="the square root of 2200 divided by 2399 equals 0.9576" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msqrt><mrow><mn>2200</mn><mi>/</mi><mn>2399</mn></mrow></msqrt><mo>=</mo><mn>0.9576</mn></mrow><annotation encoding="application/x-tex">\sqrt{2200/2399} = 0.9576</annotation></semantics></math>. A correction factor is always a little less than 1.</p>
+<h2 id="the-shape-of-the-sampling-distribution-and-the-cen">The shape of the sampling distribution and the central limit theorem</h2>
+<p><em>Prepares you for RS 07.08 (Shape of the Sampling Distribution).</em></p>
+<p>We know the center (<math aria-label="mu" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>μ</mi><annotation encoding="application/x-tex">\mu</annotation></semantics></math>) and the spread (<math aria-label="sigma sub x bar" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>σ</mi><mover><mi>x</mi><mo accent="true">‾</mo></mover></msub><annotation encoding="application/x-tex">\sigma_{\bar{x}}</annotation></semantics></math>) of the sampling distribution. To compute probabilities we also need its shape.</p>
+<div aria-label="Shape of the sampling distribution of the sample mean (scrollable table)" class="table-wrap" role="region" tabindex="0"><table>
+<caption>Shape of the sampling distribution of the sample mean</caption>
+
+<thead>
+<tr class="header">
+<th scope="col">Population</th>
+<th scope="col">Sample size</th>
+<th scope="col">Shape of the sampling distribution of <math aria-label="x bar" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mi>x</mi><mo accent="true">‾</mo></mover><annotation encoding="application/x-tex">\bar{x}</annotation></semantics></math></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th scope="row">Normally distributed</th>
+<td>Any <math aria-label="n" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math></td>
+<td>Normal</td>
+</tr>
+<tr class="even">
+<th scope="row">Not normal, or shape not known</th>
+<td><math aria-label="n is greater than or equal to 30" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>≥</mo><mn>30</mn></mrow><annotation encoding="application/x-tex">n \ge 30</annotation></semantics></math></td>
+<td>Approximately normal, by the central limit theorem</td>
+</tr>
+<tr class="odd">
+<th scope="row">Highly skewed</th>
+<td><math aria-label="n is greater than or equal to 50" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>≥</mo><mn>50</mn></mrow><annotation encoding="application/x-tex">n \ge 50</annotation></semantics></math></td>
+<td>Approximately normal, by the central limit theorem</td>
+</tr>
+<tr class="even">
+<th scope="row">Not normal, or shape not known</th>
+<td>Small <math aria-label="n" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math> (below 30)</td>
+<td>Cannot be determined</td>
+</tr>
+</tbody>
+</table></div>
+<div class="key">
+<p><strong>Central limit theorem.</strong> When the sample is large, the sampling distribution of <math aria-label="x bar" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mi>x</mi><mo accent="true">‾</mo></mover><annotation encoding="application/x-tex">\bar{x}</annotation></semantics></math> is approximately normal, <strong>whatever the shape of the population</strong>. In most applications “large” means <math aria-label="n is greater than or equal to 30" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>≥</mo><mn>30</mn></mrow><annotation encoding="application/x-tex">n \ge 30</annotation></semantics></math>.</p>
+</div>
+<div class="example">
+<p><strong>Worked examples.</strong></p>
+<ul>
+<li>Commute times are normally distributed; a sample of 9 → normal (the population is normal, so any <math aria-label="n" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math> works).</li>
+<li>The distribution of commute times is not known; a sample of 40 → approximately normal, by the central limit theorem.</li>
+<li>The distribution of exam scores is not known; a sample of 20 → cannot be determined.</li>
+</ul>
+</div>
+<h2 id="probabilities-about-a-sample-mean">Probabilities about a sample mean</h2>
+<p><em>Prepares you for RS 07.09 (Sample Mean Probability Less Than), RS 07.10 (Sample Mean Probability Greater Than), RS 07.11 (Sample Mean Probability Finite Population) and RS 07.12 (Sample Mean Within a Distance of the Mean).</em></p>
+<p>Once <math aria-label="x bar" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mi>x</mi><mo accent="true">‾</mo></mover><annotation encoding="application/x-tex">\bar{x}</annotation></semantics></math> is normal (or approximately normal), a probability about <math aria-label="x bar" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mi>x</mi><mo accent="true">‾</mo></mover><annotation encoding="application/x-tex">\bar{x}</annotation></semantics></math> is a Chapter 6 normal problem. The only change: the standard deviation in the z formula is the <strong>standard error</strong>.</p>
+<p><math aria-label="z equals the fraction (x bar minus mu) over (sigma sub x bar)" display="block" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi><mo>=</mo><mfrac><mrow><mover><mi>x</mi><mo accent="true">‾</mo></mover><mo>−</mo><mi>μ</mi></mrow><msub><mi>σ</mi><mover><mi>x</mi><mo accent="true">‾</mo></mover></msub></mfrac></mrow><annotation encoding="application/x-tex">z = \frac{\bar{x} - \mu}{\sigma_{\bar{x}}}</annotation></semantics></math></p>
+<div class="steps">
+<p><strong>Three-step recipe.</strong></p>
+<ol type="1">
+<li><strong>Standard error.</strong> <math aria-label="sigma sub x bar equals sigma divided by the square root of n" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>σ</mi><mover><mi>x</mi><mo accent="true">‾</mo></mover></msub><mo>=</mo><mi>σ</mi><mi>/</mi><msqrt><mi>n</mi></msqrt></mrow><annotation encoding="application/x-tex">\sigma_{\bar{x}} = \sigma/\sqrt{n}</annotation></semantics></math>, times the correction factor if the population is finite and <math aria-label="n divided by N is greater than 0.05" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mi>/</mi><mi>N</mi><mo>&gt;</mo><mn>0.05</mn></mrow><annotation encoding="application/x-tex">n/N &gt; 0.05</annotation></semantics></math>.</li>
+<li><strong>Convert to z.</strong> <math aria-label="z equals (x bar minus mu) divided by sigma sub x bar" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi><mo>=</mo><mrow><mo form="prefix" stretchy="true">(</mo><mover><mi>x</mi><mo accent="true">‾</mo></mover><mo>−</mo><mi>μ</mi><mo form="postfix" stretchy="true">)</mo></mrow><mi>/</mi><msub><mi>σ</mi><mover><mi>x</mi><mo accent="true">‾</mo></mover></msub></mrow><annotation encoding="application/x-tex">z = (\bar{x} - \mu)/\sigma_{\bar{x}}</annotation></semantics></math>.</li>
+<li><strong>Table.</strong> Left area for “less than.” One minus the left area for “greater than.” Larger left area minus smaller left area for “between.”</li>
+</ol>
+</div>
+<div class="example">
+<p><strong>Less than.</strong> Rents have <math aria-label="mu equals 1150" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>μ</mi><mo>=</mo><mn>1150</mn></mrow><annotation encoding="application/x-tex">\mu = 1150</annotation></semantics></math> dollars and <math aria-label="sigma equals 280" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>σ</mi><mo>=</mo><mn>280</mn></mrow><annotation encoding="application/x-tex">\sigma = 280</annotation></semantics></math>; a sample of 49 apartments. What is <math aria-label="P of (x bar is less than 1100)" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mrow><mo form="prefix" stretchy="true">(</mo><mover><mi>x</mi><mo accent="true">‾</mo></mover><mo>&lt;</mo><mn>1100</mn><mo form="postfix" stretchy="true">)</mo></mrow></mrow><annotation encoding="application/x-tex">P(\bar{x} &lt; 1100)</annotation></semantics></math>?</p>
+<p><math aria-label="n equals 49 is greater than or equal to 30" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mn>49</mn><mo>≥</mo><mn>30</mn></mrow><annotation encoding="application/x-tex">n = 49 \ge 30</annotation></semantics></math>, so <math aria-label="x bar" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mi>x</mi><mo accent="true">‾</mo></mover><annotation encoding="application/x-tex">\bar{x}</annotation></semantics></math> is approximately normal.</p>
+<ol type="1">
+<li><math aria-label="sigma sub x bar equals 280 divided by the square root of 49 equals 280 divided by 7 equals 40" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>σ</mi><mover><mi>x</mi><mo accent="true">‾</mo></mover></msub><mo>=</mo><mn>280</mn><mi>/</mi><msqrt><mn>49</mn></msqrt><mo>=</mo><mn>280</mn><mi>/</mi><mn>7</mn><mo>=</mo><mn>40</mn></mrow><annotation encoding="application/x-tex">\sigma_{\bar{x}} = 280/\sqrt{49} = 280/7 = 40</annotation></semantics></math>.</li>
+<li><math aria-label="z equals (1100 minus 1150) divided by 40 equals minus 1.25" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi><mo>=</mo><mrow><mo form="prefix" stretchy="true">(</mo><mn>1100</mn><mo>−</mo><mn>1150</mn><mo form="postfix" stretchy="true">)</mo></mrow><mi>/</mi><mn>40</mn><mo>=</mo><mo>−</mo><mn>1.25</mn></mrow><annotation encoding="application/x-tex">z = (1100 - 1150)/40 = -1.25</annotation></semantics></math>.</li>
+<li><math aria-label="P of (Z is less than minus 1.25) equals 0.1056" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mrow><mo form="prefix" stretchy="true">(</mo><mi>Z</mi><mo>&lt;</mo><mo>−</mo><mn>1.25</mn><mo form="postfix" stretchy="true">)</mo></mrow><mo>=</mo><mn>0.1056</mn></mrow><annotation encoding="application/x-tex">P(Z &lt; -1.25) = 0.1056</annotation></semantics></math>.</li>
+</ol>
+</div>
+<div class="example">
+<p><strong>Greater than.</strong> Spending per visit has <math aria-label="mu equals 85" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>μ</mi><mo>=</mo><mn>85</mn></mrow><annotation encoding="application/x-tex">\mu = 85</annotation></semantics></math> dollars and <math aria-label="sigma equals 25" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>σ</mi><mo>=</mo><mn>25</mn></mrow><annotation encoding="application/x-tex">\sigma = 25</annotation></semantics></math>; a sample of 100 visits. What is <math aria-label="P of (x bar is greater than 87)" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mrow><mo form="prefix" stretchy="true">(</mo><mover><mi>x</mi><mo accent="true">‾</mo></mover><mo>&gt;</mo><mn>87</mn><mo form="postfix" stretchy="true">)</mo></mrow></mrow><annotation encoding="application/x-tex">P(\bar{x} &gt; 87)</annotation></semantics></math>?</p>
+<ol type="1">
+<li><math aria-label="sigma sub x bar equals 25 divided by the square root of 100 equals 2.5" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>σ</mi><mover><mi>x</mi><mo accent="true">‾</mo></mover></msub><mo>=</mo><mn>25</mn><mi>/</mi><msqrt><mn>100</mn></msqrt><mo>=</mo><mn>2.5</mn></mrow><annotation encoding="application/x-tex">\sigma_{\bar{x}} = 25/\sqrt{100} = 2.5</annotation></semantics></math>.</li>
+<li><math aria-label="z equals (87 minus 85) divided by 2.5 equals 0.80" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi><mo>=</mo><mrow><mo form="prefix" stretchy="true">(</mo><mn>87</mn><mo>−</mo><mn>85</mn><mo form="postfix" stretchy="true">)</mo></mrow><mi>/</mi><mn>2.5</mn><mo>=</mo><mn>0.80</mn></mrow><annotation encoding="application/x-tex">z = (87 - 85)/2.5 = 0.80</annotation></semantics></math>.</li>
+<li><math aria-label="P of (Z is greater than 0.80) equals 1 minus 0.7881 equals 0.2119" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mrow><mo form="prefix" stretchy="true">(</mo><mi>Z</mi><mo>&gt;</mo><mn>0.80</mn><mo form="postfix" stretchy="true">)</mo></mrow><mo>=</mo><mn>1</mn><mo>−</mo><mn>0.7881</mn><mo>=</mo><mn>0.2119</mn></mrow><annotation encoding="application/x-tex">P(Z &gt; 0.80) = 1 - 0.7881 = 0.2119</annotation></semantics></math>.</li>
+</ol>
+<p>Another: commute times are normal with <math aria-label="mu equals 30" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>μ</mi><mo>=</mo><mn>30</mn></mrow><annotation encoding="application/x-tex">\mu = 30</annotation></semantics></math> and <math aria-label="sigma equals 4" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>σ</mi><mo>=</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">\sigma = 4</annotation></semantics></math>; <math aria-label="n equals 16" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mn>16</mn></mrow><annotation encoding="application/x-tex">n = 16</annotation></semantics></math>. <math aria-label="P of (x bar is greater than 28.5)" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mrow><mo form="prefix" stretchy="true">(</mo><mover><mi>x</mi><mo accent="true">‾</mo></mover><mo>&gt;</mo><mn>28.5</mn><mo form="postfix" stretchy="true">)</mo></mrow></mrow><annotation encoding="application/x-tex">P(\bar{x} &gt; 28.5)</annotation></semantics></math>: <math aria-label="sigma sub x bar equals 4 divided by 4 equals 1" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>σ</mi><mover><mi>x</mi><mo accent="true">‾</mo></mover></msub><mo>=</mo><mn>4</mn><mi>/</mi><mn>4</mn><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\sigma_{\bar{x}} = 4/4 = 1</annotation></semantics></math>, <math aria-label="z equals minus 1.50" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi><mo>=</mo><mo>−</mo><mn>1.50</mn></mrow><annotation encoding="application/x-tex">z = -1.50</annotation></semantics></math>, and <math aria-label="1 minus 0.0668 equals 0.9332" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>−</mo><mn>0.0668</mn><mo>=</mo><mn>0.9332</mn></mrow><annotation encoding="application/x-tex">1 - 0.0668 = 0.9332</annotation></semantics></math>.</p>
+</div>
+<div class="example">
+<p><strong>Finite population.</strong> A gym has 1,600 members; visits have <math aria-label="mu equals 9" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>μ</mi><mo>=</mo><mn>9</mn></mrow><annotation encoding="application/x-tex">\mu = 9</annotation></semantics></math> and <math aria-label="sigma equals 4" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>σ</mi><mo>=</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">\sigma = 4</annotation></semantics></math>; a sample of 150. What is <math aria-label="P of (x bar is less than 8.3)" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mrow><mo form="prefix" stretchy="true">(</mo><mover><mi>x</mi><mo accent="true">‾</mo></mover><mo>&lt;</mo><mn>8.3</mn><mo form="postfix" stretchy="true">)</mo></mrow></mrow><annotation encoding="application/x-tex">P(\bar{x} &lt; 8.3)</annotation></semantics></math>?</p>
+<ol type="1">
+<li><math aria-label="n divided by N equals 150 divided by 1600 equals 0.0938 is greater than 0.05" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mi>/</mi><mi>N</mi><mo>=</mo><mn>150</mn><mi>/</mi><mn>1600</mn><mo>=</mo><mn>0.0938</mn><mo>&gt;</mo><mn>0.05</mn></mrow><annotation encoding="application/x-tex">n/N = 150/1600 = 0.0938 &gt; 0.05</annotation></semantics></math>, so use the correction factor: <math aria-label="the square root of 1450 divided by 1599 equals 0.9523" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msqrt><mrow><mn>1450</mn><mi>/</mi><mn>1599</mn></mrow></msqrt><mo>=</mo><mn>0.9523</mn></mrow><annotation encoding="application/x-tex">\sqrt{1450/1599} = 0.9523</annotation></semantics></math>. Then <math aria-label="sigma sub x bar equals 0.9523 times 4 divided by the square root of 150 equals 0.9523 times 0.3266 equals 0.3110" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>σ</mi><mover><mi>x</mi><mo accent="true">‾</mo></mover></msub><mo>=</mo><mn>0.9523</mn><mo>×</mo><mn>4</mn><mi>/</mi><msqrt><mn>150</mn></msqrt><mo>=</mo><mn>0.9523</mn><mo>×</mo><mn>0.3266</mn><mo>=</mo><mn>0.3110</mn></mrow><annotation encoding="application/x-tex">\sigma_{\bar{x}} = 0.9523 \times 4/\sqrt{150} = 0.9523 \times 0.3266 = 0.3110</annotation></semantics></math>.</li>
+<li><math aria-label="z equals (8.3 minus 9) divided by 0.3110 equals minus 2.25" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi><mo>=</mo><mrow><mo form="prefix" stretchy="true">(</mo><mn>8.3</mn><mo>−</mo><mn>9</mn><mo form="postfix" stretchy="true">)</mo></mrow><mi>/</mi><mn>0.3110</mn><mo>=</mo><mo>−</mo><mn>2.25</mn></mrow><annotation encoding="application/x-tex">z = (8.3 - 9)/0.3110 = -2.25</annotation></semantics></math>.</li>
+<li><math aria-label="P of (Z is less than minus 2.25) equals 0.0122" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mrow><mo form="prefix" stretchy="true">(</mo><mi>Z</mi><mo>&lt;</mo><mo>−</mo><mn>2.25</mn><mo form="postfix" stretchy="true">)</mo></mrow><mo>=</mo><mn>0.0122</mn></mrow><annotation encoding="application/x-tex">P(Z &lt; -2.25) = 0.0122</annotation></semantics></math>.</li>
+</ol>
+</div>
+<h3 id="within-a-given-distance-of-the-population-mean">Within a given distance of the population mean</h3>
+<p>“The sample mean is within 27 dollars of the population mean” means <math aria-label="x bar" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mi>x</mi><mo accent="true">‾</mo></mover><annotation encoding="application/x-tex">\bar{x}</annotation></semantics></math> is between <math aria-label="mu minus 27" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>μ</mi><mo>−</mo><mn>27</mn></mrow><annotation encoding="application/x-tex">\mu - 27</annotation></semantics></math> and <math aria-label="mu plus 27" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>μ</mi><mo>+</mo><mn>27</mn></mrow><annotation encoding="application/x-tex">\mu + 27</annotation></semantics></math>. The two z values are equal in size and opposite in sign:</p>
+<p><math aria-label="z equals plus or minus distance over sigma sub x bar" display="block" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi><mo>=</mo><mo>±</mo><mfrac><mtext mathvariant="normal">distance</mtext><msub><mi>σ</mi><mover><mi>x</mi><mo accent="true">‾</mo></mover></msub></mfrac></mrow><annotation encoding="application/x-tex">z = \pm \frac{\text{distance}}{\sigma_{\bar{x}}}</annotation></semantics></math></p>
+<div class="example">
+<p><strong>Worked example.</strong> Rents have <math aria-label="mu equals 1150" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>μ</mi><mo>=</mo><mn>1150</mn></mrow><annotation encoding="application/x-tex">\mu = 1150</annotation></semantics></math> and <math aria-label="sigma equals 200" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>σ</mi><mo>=</mo><mn>200</mn></mrow><annotation encoding="application/x-tex">\sigma = 200</annotation></semantics></math>; <math aria-label="n equals 100" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mn>100</mn></mrow><annotation encoding="application/x-tex">n = 100</annotation></semantics></math>. What is the probability that <math aria-label="x bar" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mi>x</mi><mo accent="true">‾</mo></mover><annotation encoding="application/x-tex">\bar{x}</annotation></semantics></math> is within 27 dollars of <math aria-label="mu" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>μ</mi><annotation encoding="application/x-tex">\mu</annotation></semantics></math>?</p>
+<ol type="1">
+<li><math aria-label="sigma sub x bar equals 200 divided by the square root of 100 equals 20" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>σ</mi><mover><mi>x</mi><mo accent="true">‾</mo></mover></msub><mo>=</mo><mn>200</mn><mi>/</mi><msqrt><mn>100</mn></msqrt><mo>=</mo><mn>20</mn></mrow><annotation encoding="application/x-tex">\sigma_{\bar{x}} = 200/\sqrt{100} = 20</annotation></semantics></math>.</li>
+<li>Within 27 means from 1123 to 1177: <math aria-label="z equals plus or minus 27 divided by 20 equals plus or minus 1.35" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi><mo>=</mo><mo>±</mo><mn>27</mn><mi>/</mi><mn>20</mn><mo>=</mo><mo>±</mo><mn>1.35</mn></mrow><annotation encoding="application/x-tex">z = \pm 27/20 = \pm 1.35</annotation></semantics></math>.</li>
+<li><math aria-label="P of (minus 1.35 is less than Z is less than 1.35) equals 0.9115 minus 0.0885 equals 0.8230" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mrow><mo form="prefix" stretchy="true">(</mo><mo>−</mo><mn>1.35</mn><mo>&lt;</mo><mi>Z</mi><mo>&lt;</mo><mn>1.35</mn><mo form="postfix" stretchy="true">)</mo></mrow><mo>=</mo><mn>0.9115</mn><mo>−</mo><mn>0.0885</mn><mo>=</mo><mn>0.8230</mn></mrow><annotation encoding="application/x-tex">P(-1.35 &lt; Z &lt; 1.35) = 0.9115 - 0.0885 = 0.8230</annotation></semantics></math>.</li>
+</ol>
+<p>With a finite population, do step 1 with the correction factor. For 1,000 customers, <math aria-label="sigma equals 20" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>σ</mi><mo>=</mo><mn>20</mn></mrow><annotation encoding="application/x-tex">\sigma = 20</annotation></semantics></math>, <math aria-label="n equals 200" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mn>200</mn></mrow><annotation encoding="application/x-tex">n = 200</annotation></semantics></math>, “within 2 points”: <math aria-label="n divided by N equals 0.2" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mi>/</mi><mi>N</mi><mo>=</mo><mn>0.2</mn></mrow><annotation encoding="application/x-tex">n/N = 0.2</annotation></semantics></math>, correction factor <math aria-label="the square root of 800 divided by 999 equals 0.8949" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msqrt><mrow><mn>800</mn><mi>/</mi><mn>999</mn></mrow></msqrt><mo>=</mo><mn>0.8949</mn></mrow><annotation encoding="application/x-tex">\sqrt{800/999} = 0.8949</annotation></semantics></math>, <math aria-label="sigma sub x bar equals 0.8949 times 1.4142 equals 1.2655" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>σ</mi><mover><mi>x</mi><mo accent="true">‾</mo></mover></msub><mo>=</mo><mn>0.8949</mn><mo>×</mo><mn>1.4142</mn><mo>=</mo><mn>1.2655</mn></mrow><annotation encoding="application/x-tex">\sigma_{\bar{x}} = 0.8949 \times 1.4142 = 1.2655</annotation></semantics></math>, <math aria-label="z equals plus or minus 2 divided by 1.2655 equals plus or minus 1.58" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi><mo>=</mo><mo>±</mo><mn>2</mn><mi>/</mi><mn>1.2655</mn><mo>=</mo><mo>±</mo><mn>1.58</mn></mrow><annotation encoding="application/x-tex">z = \pm 2/1.2655 = \pm 1.58</annotation></semantics></math>, and the probability is <math aria-label="0.9429 minus 0.0571 equals 0.8858" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.9429</mn><mo>−</mo><mn>0.0571</mn><mo>=</mo><mn>0.8858</mn></mrow><annotation encoding="application/x-tex">0.9429 - 0.0571 = 0.8858</annotation></semantics></math>.</p>
+</div>
+<p>Notice that you never need the value of <math aria-label="mu" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>μ</mi><annotation encoding="application/x-tex">\mu</annotation></semantics></math> for a “within” question: only the distance and the standard error matter.</p>
+<h2 id="working-backward-a-cutoff-value-for-the-sample-mea">Working backward: a cutoff value for the sample mean</h2>
+<p><em>Prepares you for RS 07.13 (Cutoff Value for a Sample Mean).</em></p>
+<p>This is the Chapter 6 cutoff recipe with the standard error in place of <math aria-label="sigma" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>σ</mi><annotation encoding="application/x-tex">\sigma</annotation></semantics></math>.</p>
+<p><math aria-label="cutoff equals mu plus z to the power times times sigma sub x bar" display="block" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">cutoff</mtext><mo>=</mo><mi>μ</mi><mo>+</mo><msup><mi>z</mi><mo>*</mo></msup><mo>×</mo><msub><mi>σ</mi><mover><mi>x</mi><mo accent="true">‾</mo></mover></msub></mrow><annotation encoding="application/x-tex">\text{cutoff} = \mu + z^* \times \sigma_{\bar{x}}</annotation></semantics></math></p>
+<div class="steps">
+<p><strong>Recipe.</strong></p>
+<ol type="1">
+<li>Standard error <math aria-label="sigma sub x bar" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>σ</mi><mover><mi>x</mi><mo accent="true">‾</mo></mover></msub><annotation encoding="application/x-tex">\sigma_{\bar{x}}</annotation></semantics></math>.</li>
+<li>Area to the left of the cutoff. “Below the value with probability <math aria-label="p" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>” → left area <math aria-label="equals p" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>=</mo><mi>p</mi></mrow><annotation encoding="application/x-tex">= p</annotation></semantics></math>. “Above the value with probability <math aria-label="p" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>” → left area <math aria-label="equals 1 minus p" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>=</mo><mn>1</mn><mo>−</mo><mi>p</mi></mrow><annotation encoding="application/x-tex">= 1 - p</annotation></semantics></math>. Find <math aria-label="z to the power times" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>z</mi><mo>*</mo></msup><annotation encoding="application/x-tex">z^*</annotation></semantics></math> with that left area.</li>
+<li>Cutoff <math aria-label="equals mu plus z to the power times times sigma sub x bar" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>=</mo><mi>μ</mi><mo>+</mo><msup><mi>z</mi><mo>*</mo></msup><mo>×</mo><msub><mi>σ</mi><mover><mi>x</mi><mo accent="true">‾</mo></mover></msub></mrow><annotation encoding="application/x-tex">= \mu + z^* \times \sigma_{\bar{x}}</annotation></semantics></math>.</li>
+</ol>
+</div>
+<div class="example">
+<p><strong>Worked examples.</strong></p>
+<ul>
+<li>Delivery times are normal with <math aria-label="mu equals 120" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>μ</mi><mo>=</mo><mn>120</mn></mrow><annotation encoding="application/x-tex">\mu = 120</annotation></semantics></math> minutes and <math aria-label="sigma equals 16" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>σ</mi><mo>=</mo><mn>16</mn></mrow><annotation encoding="application/x-tex">\sigma = 16</annotation></semantics></math>; <math aria-label="n equals 16" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mn>16</mn></mrow><annotation encoding="application/x-tex">n = 16</annotation></semantics></math>. There is a 5% chance that <math aria-label="x bar" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mi>x</mi><mo accent="true">‾</mo></mover><annotation encoding="application/x-tex">\bar{x}</annotation></semantics></math> is <strong>below</strong> what value?
+<ol type="1">
+<li><math aria-label="sigma sub x bar equals 16 divided by the square root of 16 equals 4" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>σ</mi><mover><mi>x</mi><mo accent="true">‾</mo></mover></msub><mo>=</mo><mn>16</mn><mi>/</mi><msqrt><mn>16</mn></msqrt><mo>=</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">\sigma_{\bar{x}} = 16/\sqrt{16} = 4</annotation></semantics></math>.</li>
+<li>Left area 0.05 → <math aria-label="z to the power times equals minus 1.645" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>z</mi><mo>*</mo></msup><mo>=</mo><mo>−</mo><mn>1.645</mn></mrow><annotation encoding="application/x-tex">z^* = -1.645</annotation></semantics></math>.</li>
+<li>Cutoff <math aria-label="equals 120 plus (minus 1.645) (4) equals 113.42" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>=</mo><mn>120</mn><mo>+</mo><mrow><mo form="prefix" stretchy="true">(</mo><mo>−</mo><mn>1.645</mn><mo form="postfix" stretchy="true">)</mo></mrow><mrow><mo form="prefix" stretchy="true">(</mo><mn>4</mn><mo form="postfix" stretchy="true">)</mo></mrow><mo>=</mo><mn>113.42</mn></mrow><annotation encoding="application/x-tex">= 120 + (-1.645)(4) = 113.42</annotation></semantics></math>.</li>
+</ol></li>
+<li>Bulb lifetimes are normal with <math aria-label="mu equals 750" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>μ</mi><mo>=</mo><mn>750</mn></mrow><annotation encoding="application/x-tex">\mu = 750</annotation></semantics></math> hours and <math aria-label="sigma equals 100" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>σ</mi><mo>=</mo><mn>100</mn></mrow><annotation encoding="application/x-tex">\sigma = 100</annotation></semantics></math>; <math aria-label="n equals 16" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mn>16</mn></mrow><annotation encoding="application/x-tex">n = 16</annotation></semantics></math>. There is a 1% chance that <math aria-label="x bar" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mi>x</mi><mo accent="true">‾</mo></mover><annotation encoding="application/x-tex">\bar{x}</annotation></semantics></math> is <strong>above</strong> what value?
+<ol type="1">
+<li><math aria-label="sigma sub x bar equals 100 divided by 4 equals 25" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>σ</mi><mover><mi>x</mi><mo accent="true">‾</mo></mover></msub><mo>=</mo><mn>100</mn><mi>/</mi><mn>4</mn><mo>=</mo><mn>25</mn></mrow><annotation encoding="application/x-tex">\sigma_{\bar{x}} = 100/4 = 25</annotation></semantics></math>.</li>
+<li>Left area <math aria-label="equals 1 minus 0.01 equals 0.99" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>=</mo><mn>1</mn><mo>−</mo><mn>0.01</mn><mo>=</mo><mn>0.99</mn></mrow><annotation encoding="application/x-tex">= 1 - 0.01 = 0.99</annotation></semantics></math> → <math aria-label="z to the power times equals 2.326" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>z</mi><mo>*</mo></msup><mo>=</mo><mn>2.326</mn></mrow><annotation encoding="application/x-tex">z^* = 2.326</annotation></semantics></math> (2.33 from the table).</li>
+<li>Cutoff <math aria-label="equals 750 plus 2.326 times 25 equals 808.15" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>=</mo><mn>750</mn><mo>+</mo><mn>2.326</mn><mo>×</mo><mn>25</mn><mo>=</mo><mn>808.15</mn></mrow><annotation encoding="application/x-tex">= 750 + 2.326 \times 25 = 808.15</annotation></semantics></math>.</li>
+</ol></li>
+</ul>
+</div>
+<h2 id="one-value-or-a-sample-mean-choosing-the-right-stan">One value or a sample mean? Choosing the right standard deviation</h2>
+<p><em>Prepares you for RS 07.14 (One Value or a Sample Mean).</em></p>
+<p>This is the most common mistake in the chapter, so it gets its own section.</p>
+<div aria-label="Which standard deviation goes in the z formula (scrollable table)" class="table-wrap" role="region" tabindex="0"><table>
+<caption>Which standard deviation goes in the z formula</caption>
+
+<thead>
+<tr class="header">
+<th scope="col">The question is about …</th>
+<th scope="col">Use in the bottom of z</th>
+<th scope="col">Formula</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th scope="row"><strong>One</strong> randomly selected value, <math aria-label="x" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math></th>
+<td>The population standard deviation <math aria-label="sigma" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>σ</mi><annotation encoding="application/x-tex">\sigma</annotation></semantics></math></td>
+<td><math aria-label="z equals the fraction (x minus mu) over (sigma)" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi><mo>=</mo><mfrac displaystyle="true"><mrow><mi>x</mi><mo>−</mo><mi>μ</mi></mrow><mi>σ</mi></mfrac></mrow><annotation encoding="application/x-tex">z = \dfrac{x - \mu}{\sigma}</annotation></semantics></math></td>
+</tr>
+<tr class="even">
+<th scope="row">The <strong>mean of a sample</strong> of <math aria-label="n" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math> values, <math aria-label="x bar" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mi>x</mi><mo accent="true">‾</mo></mover><annotation encoding="application/x-tex">\bar{x}</annotation></semantics></math></th>
+<td>The standard error <math aria-label="sigma divided by the square root of n" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>σ</mi><mi>/</mi><msqrt><mi>n</mi></msqrt></mrow><annotation encoding="application/x-tex">\sigma/\sqrt{n}</annotation></semantics></math></td>
+<td><math aria-label="z equals the fraction (x bar minus mu) over (sigma divided by the square root of n)" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi><mo>=</mo><mfrac displaystyle="true"><mrow><mover><mi>x</mi><mo accent="true">‾</mo></mover><mo>−</mo><mi>μ</mi></mrow><mrow><mi>σ</mi><mi>/</mi><msqrt><mi>n</mi></msqrt></mrow></mfrac></mrow><annotation encoding="application/x-tex">z = \dfrac{\bar{x} - \mu}{\sigma/\sqrt{n}}</annotation></semantics></math></td>
+</tr>
+</tbody>
+</table></div>
+<div class="example">
+<p><strong>Worked examples.</strong></p>
+<ul>
+<li>Daily revenue is normal with <math aria-label="mu equals 1600" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>μ</mi><mo>=</mo><mn>1600</mn></mrow><annotation encoding="application/x-tex">\mu = 1600</annotation></semantics></math> and <math aria-label="sigma equals 180" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>σ</mi><mo>=</mo><mn>180</mn></mrow><annotation encoding="application/x-tex">\sigma = 180</annotation></semantics></math>. For a question about the revenue on <strong>one</strong> randomly selected day, the denominator of z is 180.</li>
+<li>Exam scores are normal with <math aria-label="mu equals 60" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>μ</mi><mo>=</mo><mn>60</mn></mrow><annotation encoding="application/x-tex">\mu = 60</annotation></semantics></math> and <math aria-label="sigma equals 7.5" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>σ</mi><mo>=</mo><mn>7.5</mn></mrow><annotation encoding="application/x-tex">\sigma = 7.5</annotation></semantics></math>. Probability that <strong>one</strong> randomly selected exam is below 51: <math aria-label="z equals (51 minus 60) divided by 7.5 equals minus 1.20" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi><mo>=</mo><mrow><mo form="prefix" stretchy="true">(</mo><mn>51</mn><mo>−</mo><mn>60</mn><mo form="postfix" stretchy="true">)</mo></mrow><mi>/</mi><mn>7.5</mn><mo>=</mo><mo>−</mo><mn>1.20</mn></mrow><annotation encoding="application/x-tex">z = (51 - 60)/7.5 = -1.20</annotation></semantics></math>, so 0.1151.</li>
+<li>Exam scores are normal with <math aria-label="mu equals 70" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>μ</mi><mo>=</mo><mn>70</mn></mrow><annotation encoding="application/x-tex">\mu = 70</annotation></semantics></math> and <math aria-label="sigma equals 15" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>σ</mi><mo>=</mo><mn>15</mn></mrow><annotation encoding="application/x-tex">\sigma = 15</annotation></semantics></math>; a <strong>sample of 25</strong> exams. Probability that the sample mean is below 76: <math aria-label="sigma sub x bar equals 15 divided by the square root of 25 equals 3" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>σ</mi><mover><mi>x</mi><mo accent="true">‾</mo></mover></msub><mo>=</mo><mn>15</mn><mi>/</mi><msqrt><mn>25</mn></msqrt><mo>=</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">\sigma_{\bar{x}} = 15/\sqrt{25} = 3</annotation></semantics></math>, <math aria-label="z equals (76 minus 70) divided by 3 equals 2.00" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi><mo>=</mo><mrow><mo form="prefix" stretchy="true">(</mo><mn>76</mn><mo>−</mo><mn>70</mn><mo form="postfix" stretchy="true">)</mo></mrow><mi>/</mi><mn>3</mn><mo>=</mo><mn>2.00</mn></mrow><annotation encoding="application/x-tex">z = (76 - 70)/3 = 2.00</annotation></semantics></math>, so 0.9772.</li>
+</ul>
+</div>
+<p>Look for the words “sample mean,” “average of the sample,” or “a random sample of <math aria-label="n" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math> … is selected.” If they are there, divide <math aria-label="sigma" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>σ</mi><annotation encoding="application/x-tex">\sigma</annotation></semantics></math> by <math aria-label="the square root of n" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msqrt><mi>n</mi></msqrt><annotation encoding="application/x-tex">\sqrt{n}</annotation></semantics></math>.</p>
+<h2 id="the-sample-proportion">The sample proportion</h2>
+<p><em>Prepares you for RS 07.15 (Sample Proportion).</em></p>
+<p>For a categorical characteristic (paid by card: yes or no), the parameter of interest is the population <strong>proportion</strong>: the share of the population with the characteristic. Its point estimate is the <strong>sample proportion</strong>:</p>
+<p><math aria-label="p bar equals the fraction (number of elements in the sample with the characteristic) over (n)" display="block" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>p</mi><mo accent="true">‾</mo></mover><mo>=</mo><mfrac><mtext mathvariant="normal">number of elements in the sample with the characteristic</mtext><mi>n</mi></mfrac></mrow><annotation encoding="application/x-tex">\bar{p} = \frac{\text{number of elements in the sample with the characteristic}}{n}</annotation></semantics></math></p>
+<div class="example">
+<p><strong>Worked examples.</strong></p>
+<ul>
+<li>In a random sample of 40 employees, 31 work remotely at least one day a week. <math aria-label="p bar equals 31 divided by 40 equals 0.775" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>p</mi><mo accent="true">‾</mo></mover><mo>=</mo><mn>31</mn><mi>/</mi><mn>40</mn><mo>=</mo><mn>0.775</mn></mrow><annotation encoding="application/x-tex">\bar{p} = 31/40 = 0.775</annotation></semantics></math>.</li>
+<li>From a small population, the sample (B, C, E) is drawn, and none of B, C, E paid by card. <math aria-label="p bar equals 0 divided by 3 equals 0" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>p</mi><mo accent="true">‾</mo></mover><mo>=</mo><mn>0</mn><mi>/</mi><mn>3</mn><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\bar{p} = 0/3 = 0</annotation></semantics></math>. Count only the elements in the sample.</li>
+</ul>
+</div>
+<h2 id="one-page-summary-of-chapter-7">One-page summary of Chapter 7</h2>
+<div aria-label="Chapter 7 at a glance (scrollable table)" class="table-wrap" role="region" tabindex="0"><table>
+<caption>Chapter 7 at a glance</caption>
+
+<thead>
+<tr class="header">
+<th scope="col">Idea</th>
+<th scope="col">Rule</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th scope="row">Number of possible samples</th>
+<td><math aria-label="the fraction (N factorial) over (n factorial (N minus n) factorial)" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mfrac displaystyle="true"><mrow><mi>N</mi><mi>!</mi></mrow><mrow><mi>n</mi><mi>!</mi><mspace width="0.167em"></mspace><mrow><mo form="prefix" stretchy="true">(</mo><mi>N</mi><mo>−</mo><mi>n</mi><mo form="postfix" stretchy="true">)</mo></mrow><mi>!</mi></mrow></mfrac><annotation encoding="application/x-tex">\dfrac{N!}{n!\,(N-n)!}</annotation></semantics></math></td>
+</tr>
+<tr class="even">
+<th scope="row">Probability of a sample mean</th>
+<td>Samples with that mean ÷ number of possible samples</td>
+</tr>
+<tr class="odd">
+<th scope="row">Unbiasedness</th>
+<td><math aria-label="E of (x bar) equals mu" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mrow><mo form="prefix" stretchy="true">(</mo><mover><mi>x</mi><mo accent="true">‾</mo></mover><mo form="postfix" stretchy="true">)</mo></mrow><mo>=</mo><mi>μ</mi></mrow><annotation encoding="application/x-tex">E(\bar{x}) = \mu</annotation></semantics></math>, always</td>
+</tr>
+<tr class="even">
+<th scope="row">Standard error</th>
+<td><math aria-label="sigma sub x bar equals sigma divided by the square root of n" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>σ</mi><mover><mi>x</mi><mo accent="true">‾</mo></mover></msub><mo>=</mo><mi>σ</mi><mi>/</mi><msqrt><mi>n</mi></msqrt></mrow><annotation encoding="application/x-tex">\sigma_{\bar{x}} = \sigma/\sqrt{n}</annotation></semantics></math></td>
+</tr>
+<tr class="odd">
+<th scope="row">Variance of the sample mean</th>
+<td><math aria-label="sigma squared divided by n" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>σ</mi><mn>2</mn></msup><mi>/</mi><mi>n</mi></mrow><annotation encoding="application/x-tex">\sigma^2/n</annotation></semantics></math></td>
+</tr>
+<tr class="even">
+<th scope="row">Sampling fraction</th>
+<td><math aria-label="n divided by N" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mi>/</mi><mi>N</mi></mrow><annotation encoding="application/x-tex">n/N</annotation></semantics></math>; if above 0.05, use the correction factor</td>
+</tr>
+<tr class="odd">
+<th scope="row">Correction factor</th>
+<td><math aria-label="the square root of ((N minus n) divided by (N minus 1))" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msqrt><mrow><mrow><mo form="prefix" stretchy="true">(</mo><mi>N</mi><mo>−</mo><mi>n</mi><mo form="postfix" stretchy="true">)</mo></mrow><mi>/</mi><mrow><mo form="prefix" stretchy="true">(</mo><mi>N</mi><mo>−</mo><mn>1</mn><mo form="postfix" stretchy="true">)</mo></mrow></mrow></msqrt><annotation encoding="application/x-tex">\sqrt{(N-n)/(N-1)}</annotation></semantics></math>, multiplied by <math aria-label="sigma divided by the square root of n" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>σ</mi><mi>/</mi><msqrt><mi>n</mi></msqrt></mrow><annotation encoding="application/x-tex">\sigma/\sqrt{n}</annotation></semantics></math></td>
+</tr>
+<tr class="even">
+<th scope="row">Shape</th>
+<td>Normal population: normal. Otherwise <math aria-label="n is greater than or equal to 30" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>≥</mo><mn>30</mn></mrow><annotation encoding="application/x-tex">n \ge 30</annotation></semantics></math>: approximately normal</td>
+</tr>
+<tr class="odd">
+<th scope="row">z for a sample mean</th>
+<td><math aria-label="z equals (x bar minus mu) divided by sigma sub x bar" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi><mo>=</mo><mrow><mo form="prefix" stretchy="true">(</mo><mover><mi>x</mi><mo accent="true">‾</mo></mover><mo>−</mo><mi>μ</mi><mo form="postfix" stretchy="true">)</mo></mrow><mi>/</mi><msub><mi>σ</mi><mover><mi>x</mi><mo accent="true">‾</mo></mover></msub></mrow><annotation encoding="application/x-tex">z = (\bar{x} - \mu)/\sigma_{\bar{x}}</annotation></semantics></math></td>
+</tr>
+<tr class="even">
+<th scope="row">Within a distance</th>
+<td><math aria-label="z equals plus or minus distance divided by sigma sub x bar" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi><mo>=</mo><mo>±</mo><mspace width="0.167em"></mspace><mtext mathvariant="normal">distance</mtext><mi>/</mi><msub><mi>σ</mi><mover><mi>x</mi><mo accent="true">‾</mo></mover></msub></mrow><annotation encoding="application/x-tex">z = \pm\,\text{distance}/\sigma_{\bar{x}}</annotation></semantics></math></td>
+</tr>
+<tr class="odd">
+<th scope="row">Cutoff</th>
+<td><math aria-label="mu plus z to the power times times sigma sub x bar" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>μ</mi><mo>+</mo><msup><mi>z</mi><mo>*</mo></msup><mo>×</mo><msub><mi>σ</mi><mover><mi>x</mi><mo accent="true">‾</mo></mover></msub></mrow><annotation encoding="application/x-tex">\mu + z^* \times \sigma_{\bar{x}}</annotation></semantics></math></td>
+</tr>
+<tr class="even">
+<th scope="row">One value</th>
+<td>Use <math aria-label="sigma" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>σ</mi><annotation encoding="application/x-tex">\sigma</annotation></semantics></math>, not the standard error</td>
+</tr>
+<tr class="odd">
+<th scope="row">Sample proportion</th>
+<td><math aria-label="p bar" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mi>p</mi><mo accent="true">‾</mo></mover><annotation encoding="application/x-tex">\bar{p}</annotation></semantics></math> = count with the characteristic ÷ <math aria-label="n" display="inline" role="math" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math></td>
+</tr>
+</tbody>
+</table></div>
+
+</main>
+</body>
+</html>
