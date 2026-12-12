@@ -60,6 +60,7 @@ figure img { display: block; max-width: 100%; height: auto; margin: 0 auto; }
 figcaption { color: #2a2a2a; font-size: .95rem; margin-top: .5rem; }
 math { font-size: 1.1em; }
 math[display="block"] { margin: 1rem 0; overflow-x: auto; max-width: 100%; }
+@media (max-width: 760px) { main p, main ul, main ol, main td, main th { overflow-x: auto; overflow-y: hidden; } }
 @media print { body { font-size: 11pt; } .skip, nav { display: none; } h2 { break-after: avoid; }
   .key, .example, .warn, .steps, table, figure { break-inside: avoid; } details.answer > * { display: block; } }
 
