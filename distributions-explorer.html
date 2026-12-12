@@ -1,0 +1,859 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Distribution Tables: Binomial, Poisson, Normal and t – ECN 221</title>
+<style>
+  :root {
+    --maroon: #8C1D40; --gold: #FFC627; --asu-gray: #5C6670; --asu-black: #191919;
+    --text: #191919; --muted: #5C6670; --line: #d9dee5; --panel: #f7f7f7;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; color: var(--text); background: #fff; line-height: 1.55; font-size: 16px; }
+  header { padding: 18px 24px 14px; background: var(--maroon); color: #fff; border-bottom: 6px solid var(--gold); }
+  header h1 { margin: 0 0 4px; font-size: 1.5rem; }
+  header p { margin: 0; color: #f3e6ea; font-size: 0.95rem; }
+  main { max-width: 1100px; margin: 0 auto; padding: 8px 24px 32px; }
+  h2 { font-size: 1.25rem; margin: 0 0 10px; color: var(--maroon); }
+  p { margin: 0 0 10px; }
+  .intro { padding: 16px 0 6px; }
+  .callout { background: var(--panel); border-left: 4px solid var(--maroon); padding: 12px 16px; border-radius: 4px; margin: 10px 0; }
+  .callout ul { margin: 6px 0 0; padding-left: 22px; }
+  .callout li { margin-bottom: 4px; }
+  .formula { font-family: Georgia, "Times New Roman", serif; font-size: 1.05rem; }
+
+  .bar { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 10px; border-bottom: 3px solid var(--maroon); margin-top: 14px; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tabs button { font-size: 1rem; font-weight: 700; padding: 10px 18px; border: 1px solid var(--maroon); border-bottom: none; border-radius: 8px 8px 0 0; background: #fff; color: var(--maroon); cursor: pointer; }
+  .tabs button[aria-selected="true"] { background: var(--maroon); color: #fff; box-shadow: inset 0 -4px 0 var(--gold); }
+  .tabs button:hover { filter: brightness(1.06); }
+  .round { display: flex; align-items: center; gap: 8px; padding-bottom: 8px; font-size: 0.95rem; }
+  .round label { margin: 0; font-weight: 600; }
+  .round select { width: auto; }
+
+  section[role="tabpanel"] { padding: 20px 0 8px; }
+  section[hidden] { display: none; }
+  .twocol { display: grid; grid-template-columns: 350px 1fr; gap: 24px; align-items: start; }
+  @media (max-width: 860px) { .twocol { grid-template-columns: 1fr; } }
+  fieldset { border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px 12px; margin: 0 0 14px; background: var(--panel); }
+  legend { font-weight: 600; padding: 0 6px; color: var(--maroon); }
+  label { display: block; margin: 8px 0 4px; font-weight: 600; font-size: 0.95rem; }
+  .radio { display: flex; align-items: baseline; gap: 8px; margin: 5px 0; font-weight: 400; cursor: pointer; }
+  .radio input { accent-color: var(--maroon); flex: none; }
+  .radio .sym { font-family: Georgia, "Times New Roman", serif; color: var(--maroon); font-weight: 700; white-space: nowrap; }
+  .pair { display: grid; grid-template-columns: 96px 1fr; gap: 10px; align-items: center; }
+  input[type=number] { width: 100%; padding: 6px 8px; font-size: 1rem; border: 1px solid #8a939c; border-radius: 6px; background: #fff; font-variant-numeric: tabular-nums; }
+  input[type=range] { width: 100%; accent-color: var(--maroon); }
+  select { padding: 6px; font-size: 1rem; border: 1px solid #8a939c; border-radius: 6px; background: #fff; }
+  .note { font-size: 0.88rem; color: var(--muted); margin: 6px 0 0; }
+  .check { display: flex; align-items: baseline; gap: 8px; font-weight: 400; margin-top: 12px; cursor: pointer; }
+  .check input { accent-color: var(--maroon); flex: none; }
+  button:focus-visible, select:focus-visible, input:focus-visible, summary:focus-visible { outline: 3px solid var(--maroon); outline-offset: 2px; }
+
+  .answer { border: 1px solid var(--line); border-left: 6px solid var(--gold); border-radius: 8px; padding: 10px 16px; margin-bottom: 12px; background: #fff; }
+  .answer .lbl { font-size: 0.88rem; color: var(--muted); margin: 0; }
+  .answer .big { font-family: Georgia, "Times New Roman", serif; font-size: 1.7rem; font-weight: 700; color: var(--maroon); font-variant-numeric: tabular-nums; margin: 2px 0 0; line-height: 1.3; }
+  canvas { width: 100%; height: auto; display: block; border: 1px solid var(--line); border-radius: 6px; background: #fff; }
+  canvas.pick { cursor: pointer; }
+  .desc { font-size: 0.92rem; color: var(--muted); margin: 8px 0 12px; }
+  .kvbox { border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; margin-bottom: 12px; background: #fff; }
+  .kv { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; font-size: 0.95rem; }
+  .kv span { color: var(--muted); }
+  .kv b { font-variant-numeric: tabular-nums; text-align: right; }
+  details { border: 1px solid var(--line); border-radius: 8px; padding: 8px 14px; background: #fff; }
+  summary { cursor: pointer; font-weight: 600; color: var(--maroon); }
+  .tablewrap { max-height: 380px; overflow: auto; margin-top: 8px; }
+  table { border-collapse: collapse; width: 100%; font-size: 0.93rem; font-variant-numeric: tabular-nums; }
+  caption { text-align: left; color: var(--muted); font-size: 0.88rem; padding-bottom: 6px; }
+  th, td { border: 1px solid var(--line); padding: 4px 10px; text-align: right; }
+  thead th { background: var(--panel); position: sticky; top: 0; }
+  tbody th { background: var(--panel); font-weight: 600; }
+  tr.on td, tr.on th { background: #fff3c9; font-weight: 700; }
+  footer { padding: 10px 24px 20px; color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--line); text-align: center; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Distribution Tables: Binomial, Poisson, Normal and <i>t</i></h1>
+  <p>ECN 221 Business Statistics · Instructor: Ehsan Asghari-Ghara</p>
+</header>
+
+<main>
+  <div class="intro">
+    <p>Use this page in place of the printed probability tables. It gives the same numbers, for any parameter values, and shows you the probability as a shaded region so you can check that you asked for the right one.</p>
+    <div class="callout">
+      <ul>
+        <li><strong>Pick a distribution</strong> with the tabs below, then enter its parameters by typing or by dragging the sliders.</li>
+        <li><strong>Choose which probability you want.</strong> The shaded part of the chart is the probability shown in the answer box.</li>
+        <li><strong>Normal and <i>t</i> work in both directions.</strong> Enter a <i>z</i> or <i>t</i> value to get a probability, or enter a probability to get the <i>z</i> or <i>t</i> value that goes with it.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="bar">
+    <div class="tabs" role="tablist" aria-label="Choose a distribution">
+      <button type="button" role="tab" id="tab-binomial" aria-controls="panel-binomial" aria-selected="true">Binomial</button>
+      <button type="button" role="tab" id="tab-poisson" aria-controls="panel-poisson" aria-selected="false" tabindex="-1">Poisson</button>
+      <button type="button" role="tab" id="tab-normal" aria-controls="panel-normal" aria-selected="false" tabindex="-1">Normal</button>
+      <button type="button" role="tab" id="tab-t" aria-controls="panel-t" aria-selected="false" tabindex="-1"><i>t</i></button>
+    </div>
+    <div class="round">
+      <label for="dec">Round probabilities to</label>
+      <select id="dec">
+        <option value="2">2 decimal places</option>
+        <option value="3">3 decimal places</option>
+        <option value="4" selected>4 decimal places</option>
+        <option value="5">5 decimal places</option>
+        <option value="6">6 decimal places</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- ================= Binomial ================= -->
+  <section id="panel-binomial" role="tabpanel" aria-labelledby="tab-binomial">
+    <h2>Binomial Distribution</h2>
+    <p><em>X</em> counts the successes in <em>n</em> independent trials, each with the same probability of success <em>p</em>. <span class="formula">f(x) = [ n! / (x!(n − x)!) ] p<sup>x</sup> (1 − p)<sup>n − x</sup></span></p>
+    <div class="twocol">
+      <div>
+        <fieldset>
+          <legend>Probability to find</legend>
+          <label class="radio"><input type="radio" name="b-area" value="lt"><span><span class="sym">P(X &lt; x)</span> fewer than <em>x</em> successes</span></label>
+          <label class="radio"><input type="radio" name="b-area" value="le"><span><span class="sym">P(X ≤ x)</span> at most <em>x</em> successes</span></label>
+          <label class="radio"><input type="radio" name="b-area" value="eq" checked><span><span class="sym">P(X = x)</span> exactly <em>x</em> successes</span></label>
+          <label class="radio"><input type="radio" name="b-area" value="ge"><span><span class="sym">P(X ≥ x)</span> at least <em>x</em> successes</span></label>
+          <label class="radio"><input type="radio" name="b-area" value="gt"><span><span class="sym">P(X &gt; x)</span> more than <em>x</em> successes</span></label>
+        </fieldset>
+        <fieldset>
+          <legend>Values</legend>
+          <label for="b-n">Number of trials (<em>n</em>)</label>
+          <div class="pair"><input type="number" id="b-n" min="1" max="1000" step="1" value="10"><input type="range" id="b-n-r" min="1" max="100" step="1" value="10" aria-label="Number of trials, slider"></div>
+          <label for="b-p">Probability of success (<em>p</em>)</label>
+          <div class="pair"><input type="number" id="b-p" min="0" max="1" step="0.01" value="0.4"><input type="range" id="b-p-r" min="0" max="1" step="0.01" value="0.4" aria-label="Probability of success, slider"></div>
+          <label for="b-x">Number of successes (<em>x</em>)</label>
+          <div class="pair"><input type="number" id="b-x" min="0" max="10" step="1" value="6"><input type="range" id="b-x-r" min="0" max="10" step="1" value="6" aria-label="Number of successes, slider"></div>
+          <p class="note">The slider for <em>n</em> stops at 100. Type a value to go as high as 1000. You can also click a bar to choose <em>x</em>.</p>
+        </fieldset>
+      </div>
+      <div>
+        <div class="answer" aria-live="polite" aria-atomic="true"><p class="lbl">Probability of the shaded bars</p><p class="big" id="b-ans"></p></div>
+        <canvas id="b-cv" class="pick" width="760" height="340" role="img" aria-label="Binomial distribution bar chart"></canvas>
+        <p class="desc" id="b-desc"></p>
+        <div class="kvbox"><div class="kv">
+          <span>Expected value, E(x) = np</span><b id="b-mean"></b>
+          <span>Variance, np(1 − p)</span><b id="b-var"></b>
+          <span>Standard deviation</span><b id="b-sd"></b>
+          <span>Probability of the bars that are not shaded</span><b id="b-comp"></b>
+        </div></div>
+        <details id="b-det"><summary>Show the probability table for these values of <em>n</em> and <em>p</em></summary><div class="tablewrap" id="b-table"></div></details>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= Poisson ================= -->
+  <section id="panel-poisson" role="tabpanel" aria-labelledby="tab-poisson" hidden>
+    <h2>Poisson Distribution</h2>
+    <p><em>X</em> counts the occurrences in a fixed interval of time or space when the expected number of occurrences in that interval is μ. <span class="formula">f(x) = μ<sup>x</sup> e<sup>−μ</sup> / x!</span></p>
+    <div class="twocol">
+      <div>
+        <fieldset>
+          <legend>Probability to find</legend>
+          <label class="radio"><input type="radio" name="p-area" value="lt"><span><span class="sym">P(X &lt; x)</span> fewer than <em>x</em> occurrences</span></label>
+          <label class="radio"><input type="radio" name="p-area" value="le"><span><span class="sym">P(X ≤ x)</span> at most <em>x</em> occurrences</span></label>
+          <label class="radio"><input type="radio" name="p-area" value="eq" checked><span><span class="sym">P(X = x)</span> exactly <em>x</em> occurrences</span></label>
+          <label class="radio"><input type="radio" name="p-area" value="ge"><span><span class="sym">P(X ≥ x)</span> at least <em>x</em> occurrences</span></label>
+          <label class="radio"><input type="radio" name="p-area" value="gt"><span><span class="sym">P(X &gt; x)</span> more than <em>x</em> occurrences</span></label>
+        </fieldset>
+        <fieldset>
+          <legend>Values</legend>
+          <label for="p-mu">Expected number of occurrences (μ, also written λ)</label>
+          <div class="pair"><input type="number" id="p-mu" min="0.1" max="100" step="0.1" value="10"><input type="range" id="p-mu-r" min="0.1" max="30" step="0.1" value="10" aria-label="Expected number of occurrences, slider"></div>
+          <label for="p-x">Number of occurrences (<em>x</em>)</label>
+          <div class="pair"><input type="number" id="p-x" min="0" max="300" step="1" value="6"><input type="range" id="p-x-r" min="0" max="25" step="1" value="6" aria-label="Number of occurrences, slider"></div>
+          <p class="note">The slider for μ stops at 30. Type a value to go as high as 100. Make sure μ is for the same interval length as the question. You can also click a bar to choose <em>x</em>.</p>
+        </fieldset>
+      </div>
+      <div>
+        <div class="answer" aria-live="polite" aria-atomic="true"><p class="lbl">Probability of the shaded bars</p><p class="big" id="p-ans"></p></div>
+        <canvas id="p-cv" class="pick" width="760" height="340" role="img" aria-label="Poisson distribution bar chart"></canvas>
+        <p class="desc" id="p-desc"></p>
+        <div class="kvbox"><div class="kv">
+          <span>Expected value, μ</span><b id="p-mean"></b>
+          <span>Variance, μ</span><b id="p-var"></b>
+          <span>Standard deviation, √μ</span><b id="p-sd"></b>
+          <span>Probability of the bars that are not shaded</span><b id="p-comp"></b>
+        </div></div>
+        <details id="p-det"><summary>Show the probability table for this value of μ</summary><div class="tablewrap" id="p-table"></div></details>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= Normal ================= -->
+  <section id="panel-normal" role="tabpanel" aria-labelledby="tab-normal" hidden>
+    <h2>Standard Normal Distribution</h2>
+    <p><em>Z</em> has mean 0 and standard deviation 1. For any other normal variable, convert to a <em>z</em> score first: <span class="formula">z = (x − μ) / σ</span></p>
+    <div class="twocol">
+      <div>
+        <fieldset>
+          <legend>Area to find</legend>
+          <label class="radio"><input type="radio" name="n-area" value="left" checked><span><span class="sym">P(Z ≤ z)</span> left of <em>z</em></span></label>
+          <label class="radio"><input type="radio" name="n-area" value="right"><span><span class="sym">P(Z ≥ z)</span> right of <em>z</em></span></label>
+          <label class="radio"><input type="radio" name="n-area" value="middle"><span><span class="sym">P(z₁ ≤ Z ≤ z₂)</span> between two <em>z</em> scores</span></label>
+          <label class="radio"><input type="radio" name="n-area" value="two"><span><span class="sym">P(|Z| ≥ z)</span> two tails, beyond −<em>z</em> and <em>z</em></span></label>
+        </fieldset>
+        <fieldset>
+          <legend>Values</legend>
+          <label for="n-z"><em>z</em> score</label>
+          <div class="pair"><input type="number" id="n-z" min="-10" max="10" step="0.01" value="1.2"><input type="range" id="n-z-r" min="-4" max="4" step="0.01" value="1.2" aria-label="z score, slider"></div>
+          <div id="n-z2-row" hidden>
+            <label for="n-z2">Second <em>z</em> score</label>
+            <div class="pair"><input type="number" id="n-z2" min="-10" max="10" step="0.01" value="-1.2"><input type="range" id="n-z2-r" min="-4" max="4" step="0.01" value="-1.2" aria-label="Second z score, slider"></div>
+          </div>
+          <label for="n-p">Probability (shaded area)</label>
+          <div class="pair"><input type="number" id="n-p" min="0" max="1" step="0.001" value="0.8849"><input type="range" id="n-p-r" min="0.001" max="0.999" step="0.001" value="0.885" aria-label="Probability, slider"></div>
+          <p class="note" id="n-note">Change the probability and the <em>z</em> score moves to match it.</p>
+        </fieldset>
+      </div>
+      <div>
+        <div class="answer" aria-live="polite" aria-atomic="true"><p class="lbl">Shaded area</p><p class="big" id="n-ans"></p></div>
+        <canvas id="n-cv" width="760" height="340" role="img" aria-label="Standard normal curve"></canvas>
+        <p class="desc" id="n-desc"></p>
+        <div class="kvbox"><div class="kv">
+          <span>Area to the left of <em>z</em>, P(Z ≤ <span id="n-zl"></span>)</span><b id="n-left"></b>
+          <span>Area to the right of <em>z</em>, P(Z ≥ <span id="n-zr"></span>)</span><b id="n-right"></b>
+          <span>Area that is not shaded</span><b id="n-comp"></b>
+        </div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= t ================= -->
+  <section id="panel-t" role="tabpanel" aria-labelledby="tab-t" hidden>
+    <h2><i>t</i> Distribution</h2>
+    <p>Use the <em>t</em> distribution when the population standard deviation is unknown and you estimate it with the sample standard deviation <em>s</em>. For one sample mean, the degrees of freedom are <span class="formula">df = n − 1</span>.</p>
+    <div class="twocol">
+      <div>
+        <fieldset>
+          <legend>Area to find</legend>
+          <label class="radio"><input type="radio" name="t-area" value="left"><span><span class="sym">P(T ≤ t)</span> left of <em>t</em></span></label>
+          <label class="radio"><input type="radio" name="t-area" value="right" checked><span><span class="sym">P(T ≥ t)</span> right of <em>t</em></span></label>
+          <label class="radio"><input type="radio" name="t-area" value="middle"><span><span class="sym">P(−t ≤ T ≤ t)</span> middle, between −<em>t</em> and <em>t</em></span></label>
+          <label class="radio"><input type="radio" name="t-area" value="two"><span><span class="sym">P(|T| ≥ t)</span> two tails, beyond −<em>t</em> and <em>t</em></span></label>
+        </fieldset>
+        <fieldset>
+          <legend>Values</legend>
+          <label for="t-t"><em>t</em> value</label>
+          <div class="pair"><input type="number" id="t-t" min="-1000" max="1000" step="0.01" value="1.2"><input type="range" id="t-t-r" min="-6" max="6" step="0.01" value="1.2" aria-label="t value, slider"></div>
+          <label for="t-df">Degrees of freedom (df)</label>
+          <div class="pair"><input type="number" id="t-df" min="1" max="1000" step="1" value="10"><input type="range" id="t-df-r" min="1" max="100" step="1" value="10" aria-label="Degrees of freedom, slider"></div>
+          <label for="t-p">Probability (shaded area)</label>
+          <div class="pair"><input type="number" id="t-p" min="0" max="1" step="0.001" value="0.1289"><input type="range" id="t-p-r" min="0.001" max="0.999" step="0.001" value="0.129" aria-label="Probability, slider"></div>
+          <p class="note">Change the probability and the <em>t</em> value moves to match it. The slider for df stops at 100. Type a value to go as high as 1000.</p>
+          <label class="check"><input type="checkbox" id="t-norm" checked><span>Show the standard normal curve for comparison</span></label>
+        </fieldset>
+      </div>
+      <div>
+        <div class="answer" aria-live="polite" aria-atomic="true"><p class="lbl">Shaded area</p><p class="big" id="t-ans"></p></div>
+        <canvas id="t-cv" width="760" height="340" role="img" aria-label="t distribution curve"></canvas>
+        <p class="desc" id="t-desc"></p>
+        <div class="kvbox"><div class="kv">
+          <span>Area to the left of <em>t</em>, P(T ≤ <span id="t-tl"></span>)</span><b id="t-left"></b>
+          <span>Area to the right of <em>t</em>, P(T ≥ <span id="t-tr"></span>)</span><b id="t-right"></b>
+          <span>Area that is not shaded</span><b id="t-comp"></b>
+          <span>Area of the same region under the standard normal curve</span><b id="t-zarea"></b>
+        </div></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>ECN 221 Business Statistics · W. P. Carey School of Business, Arizona State University</footer>
+
+<script>
+(function () {
+  "use strict";
+
+  var $ = function (id) { return document.getElementById(id); };
+  var MINUS = "−";
+  var DEC = 4;
+  var SMALL = window.matchMedia && window.matchMedia("(max-width: 560px)").matches;
+  var CW = SMALL ? 480 : 760, CH = SMALL ? 310 : 340;
+  var MAROON = "#8C1D40", GOLD = "#FFC627", GRID = "#e3e7ec", INK = "#191919", MUTED = "#5C6670";
+  var FONT = '-apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
+
+  /* ---------- formatting ---------- */
+  function fp(p) { if (!isFinite(p)) return "—"; return Math.min(1, Math.max(0, p)).toFixed(DEC); }
+  function plain(v, d) { return Number(v.toFixed(d)).toString(); }
+  function nice(v, d) { return plain(v, d).replace("-", MINUS); }
+  function clamp(v, a, b) { return Math.min(b, Math.max(a, v)); }
+  function num(el) { var v = parseFloat(el.value); return isFinite(v) ? v : null; }
+  function setField(el, text, force) { if (force || document.activeElement !== el) el.value = text; }
+
+  /* ---------- special functions ---------- */
+  var LG = [0.99999999999980993, 676.5203681218851, -1259.1392167224028, 771.32342877765313,
+            -176.61502916214059, 12.507343278686905, -0.13857109526572012, 9.9843695780195716e-6, 1.5056327351493116e-7];
+  function lgamma(x) {
+    if (x < 0.5) return Math.log(Math.PI / Math.abs(Math.sin(Math.PI * x))) - lgamma(1 - x);
+    x -= 1;
+    var a = LG[0], t = x + 7.5;
+    for (var i = 1; i < 9; i++) a += LG[i] / (x + i);
+    return 0.5 * Math.log(2 * Math.PI) + (x + 0.5) * Math.log(t) - t + Math.log(a);
+  }
+
+  // Standard normal CDF (Hart's rational approximation, double precision)
+  function normCdf(x) {
+    var ax = Math.abs(x), c;
+    if (ax > 37) { c = 0; }
+    else {
+      var e = Math.exp(-ax * ax / 2), b;
+      if (ax < 7.07106781186547) {
+        b = 3.52624965998911e-02 * ax + 0.700383064443688;
+        b = b * ax + 6.37396220353165;
+        b = b * ax + 33.912866078383;
+        b = b * ax + 112.079291497871;
+        b = b * ax + 221.213596169931;
+        b = b * ax + 220.206867912376;
+        c = e * b;
+        b = 8.83883476483184e-02 * ax + 1.75566716318264;
+        b = b * ax + 16.064177579207;
+        b = b * ax + 86.7807322029461;
+        b = b * ax + 296.564248779674;
+        b = b * ax + 637.333633378831;
+        b = b * ax + 793.826512519948;
+        b = b * ax + 440.413735824752;
+        c = c / b;
+      } else {
+        b = ax + 0.65; b = ax + 4 / b; b = ax + 3 / b; b = ax + 2 / b; b = ax + 1 / b;
+        c = e / b / 2.506628274631;
+      }
+    }
+    return x > 0 ? 1 - c : c;
+  }
+  function normPdf(x) { return Math.exp(-x * x / 2) / 2.5066282746310002; }
+
+  // Inverse standard normal CDF (Acklam's approximation plus one Halley step)
+  function normInv(p) {
+    if (p <= 0) return -Infinity;
+    if (p >= 1) return Infinity;
+    var a = [-3.969683028665376e+01, 2.209460984245205e+02, -2.759285104469687e+02, 1.383577518672690e+02, -3.066479806614716e+01, 2.506628277459239e+00];
+    var b = [-5.447609879822406e+01, 1.615858368580409e+02, -1.556989798598866e+02, 6.680131188771972e+01, -1.328068155288572e+01];
+    var c = [-7.784894002430293e-03, -3.223964580411365e-01, -2.400758277161838e+00, -2.549732539343734e+00, 4.374664141464968e+00, 2.938163982698783e+00];
+    var d = [7.784695709041462e-03, 3.224671290700398e-01, 2.445134137142996e+00, 3.754408661907416e+00];
+    var q, r, x;
+    if (p < 0.02425) {
+      q = Math.sqrt(-2 * Math.log(p));
+      x = (((((c[0] * q + c[1]) * q + c[2]) * q + c[3]) * q + c[4]) * q + c[5]) / ((((d[0] * q + d[1]) * q + d[2]) * q + d[3]) * q + 1);
+    } else if (p <= 1 - 0.02425) {
+      q = p - 0.5; r = q * q;
+      x = (((((a[0] * r + a[1]) * r + a[2]) * r + a[3]) * r + a[4]) * r + a[5]) * q / (((((b[0] * r + b[1]) * r + b[2]) * r + b[3]) * r + b[4]) * r + 1);
+    } else {
+      q = Math.sqrt(-2 * Math.log(1 - p));
+      x = -(((((c[0] * q + c[1]) * q + c[2]) * q + c[3]) * q + c[4]) * q + c[5]) / ((((d[0] * q + d[1]) * q + d[2]) * q + d[3]) * q + 1);
+    }
+    var err = normCdf(x) - p;
+    var u = err / normPdf(x);
+    return x - u / (1 + x * u / 2);
+  }
+
+  // Regularized incomplete beta function I_x(a, b), continued fraction (Lentz)
+  function betacf(a, b, x) {
+    var TINY = 1e-300, qab = a + b, qap = a + 1, qam = a - 1;
+    var c = 1, d = 1 - qab * x / qap;
+    if (Math.abs(d) < TINY) d = TINY;
+    d = 1 / d;
+    var h = d;
+    for (var m = 1; m <= 500; m++) {
+      var m2 = 2 * m;
+      var aa = m * (b - m) * x / ((qam + m2) * (a + m2));
+      d = 1 + aa * d; if (Math.abs(d) < TINY) d = TINY;
+      c = 1 + aa / c; if (Math.abs(c) < TINY) c = TINY;
+      d = 1 / d; h *= d * c;
+      aa = -(a + m) * (qab + m) * x / ((a + m2) * (qap + m2));
+      d = 1 + aa * d; if (Math.abs(d) < TINY) d = TINY;
+      c = 1 + aa / c; if (Math.abs(c) < TINY) c = TINY;
+      d = 1 / d;
+      var del = d * c;
+      h *= del;
+      if (Math.abs(del - 1) < 1e-15) break;
+    }
+    return h;
+  }
+  function betai(a, b, x) {
+    if (x <= 0) return 0;
+    if (x >= 1) return 1;
+    var bt = Math.exp(lgamma(a + b) - lgamma(a) - lgamma(b) + a * Math.log(x) + b * Math.log(1 - x));
+    if (x < (a + 1) / (a + b + 2)) return bt * betacf(a, b, x) / a;
+    return 1 - bt * betacf(b, a, 1 - x) / b;
+  }
+  function tCdf(t, df) {
+    if (t === 0) return 0.5;
+    var tail = 0.5 * betai(df / 2, 0.5, df / (df + t * t));
+    return t > 0 ? 1 - tail : tail;
+  }
+  function tPdf(t, df) {
+    return Math.exp(lgamma((df + 1) / 2) - lgamma(df / 2) - 0.5 * Math.log(df * Math.PI) - (df + 1) / 2 * Math.log(1 + t * t / df));
+  }
+  function tInv(p, df) {
+    if (p <= 0) return -Infinity;
+    if (p >= 1) return Infinity;
+    if (p === 0.5) return 0;
+    if (p > 0.5) return -tInv(1 - p, df);
+    var hi = 0, lo = -1;
+    while (tCdf(lo, df) > p && lo > -1e12) { hi = lo; lo *= 2; }
+    for (var i = 0; i < 200; i++) {
+      var mid = (lo + hi) / 2;
+      if (tCdf(mid, df) > p) hi = mid; else lo = mid;
+      if (hi - lo < 1e-13 * Math.max(1, Math.abs(lo))) break;
+    }
+    return (lo + hi) / 2;
+  }
+
+  function binomPmf(x, n, p) {
+    if (x < 0 || x > n) return 0;
+    if (p <= 0) return x === 0 ? 1 : 0;
+    if (p >= 1) return x === n ? 1 : 0;
+    return Math.exp(lgamma(n + 1) - lgamma(x + 1) - lgamma(n - x + 1) + x * Math.log(p) + (n - x) * Math.log1p(-p));
+  }
+  function poisPmf(x, mu) {
+    if (x < 0) return 0;
+    return Math.exp(-mu + x * Math.log(mu) - lgamma(x + 1));
+  }
+  function sumPmf(pmf, a, b) { var s = 0; for (var x = a; x <= b; x++) s += pmf(x); return Math.min(1, s); }
+
+  /* ---------- drawing ---------- */
+  function setup(cv) {
+    var dpr = Math.max(1, Math.min(3, window.devicePixelRatio || 1));
+    cv.width = CW * dpr; cv.height = CH * dpr;
+    var ctx = cv.getContext("2d");
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return ctx;
+  }
+  function niceStep(v) {
+    var pw = Math.pow(10, Math.floor(Math.log10(v))), f = v / pw;
+    return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10) * pw;
+  }
+
+  // Bar chart for a discrete distribution on lo..hi; bars a..b are shaded.
+  function drawBars(cv, ctx, lo, hi, pmf, a, b, xTitle) {
+    var L = 62, R = 14, T = 14, B = 52, pw = CW - L - R, ph = CH - T - B;
+    var n = hi - lo + 1, vals = [], mx = 0, x, i;
+    for (x = lo; x <= hi; x++) { var v = pmf(x); vals.push(v); if (v > mx) mx = v; }
+    if (!(mx > 0)) mx = 1;
+    var step = niceStep(mx / 4), ymax = Math.max(step, step * Math.ceil(mx / step - 1e-9));
+    var yd = Math.max(2, -Math.floor(Math.log10(step) + 1e-9));
+    ctx.clearRect(0, 0, CW, CH);
+    ctx.font = "13px " + FONT; ctx.lineWidth = 1;
+    ctx.textAlign = "right"; ctx.textBaseline = "middle";
+    for (var y = 0; y <= ymax + step / 2; y += step) {
+      var py = Math.round(T + ph - y / ymax * ph) + 0.5;
+      ctx.strokeStyle = GRID; ctx.beginPath(); ctx.moveTo(L, py); ctx.lineTo(CW - R, py); ctx.stroke();
+      ctx.fillStyle = MUTED; ctx.fillText(y.toFixed(yd), L - 8, py);
+    }
+    var bw = pw / n, gap = bw > 8 ? 1 : 0;
+    for (i = 0; i < n; i++) {
+      x = lo + i;
+      var h = vals[i] / ymax * ph, bx = L + i * bw, on = x >= a && x <= b;
+      ctx.fillStyle = on ? GOLD : "#ffffff";
+      ctx.fillRect(bx + gap, T + ph - h, bw - 2 * gap, h);
+      if (bw >= 3) {
+        ctx.strokeStyle = MAROON; ctx.lineWidth = on ? 2 : 1.5;
+        ctx.strokeRect(bx + gap + 0.5, T + ph - h, bw - 2 * gap - 1, h);
+      } else if (!on) {
+        ctx.fillStyle = MAROON; ctx.fillRect(bx, T + ph - h, Math.max(bw, 0.6), h);
+      }
+    }
+    ctx.strokeStyle = INK; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(L, T + ph + 0.5); ctx.lineTo(CW - R, T + ph + 0.5); ctx.stroke();
+    var every = Math.ceil(Math.max(1, niceStep(n / (SMALL ? 10 : 16))));
+    ctx.fillStyle = INK; ctx.textAlign = "center"; ctx.textBaseline = "top";
+    for (i = 0; i < n; i++) {
+      x = lo + i;
+      if (x % every === 0) ctx.fillText(String(x), L + (i + 0.5) * bw, T + ph + 6);
+    }
+    ctx.fillStyle = MUTED; ctx.font = "14px " + FONT;
+    ctx.fillText(xTitle, L + pw / 2, T + ph + 28);
+    ctx.save(); ctx.translate(14, T + ph / 2); ctx.rotate(-Math.PI / 2);
+    ctx.textBaseline = "middle"; ctx.fillText("Probability", 0, 0); ctx.restore();
+    cv._geo = { L: L, bw: bw, lo: lo, hi: hi };
+  }
+  function pickBar(cv, ev) {
+    var g = cv._geo; if (!g) return null;
+    var r = cv.getBoundingClientRect();
+    var px = (ev.clientX - r.left) * CW / r.width;
+    var i = Math.floor((px - g.L) / g.bw);
+    var x = g.lo + i;
+    return (x >= g.lo && x <= g.hi) ? x : null;
+  }
+
+  // Density curve on [min, max]; regions = [[a, b], ...] shaded; marks = [{v, text}]
+  function drawCurve(cv, ctx, o) {
+    var L = 22, R = 22, T = 48, B = 48, pw = CW - L - R, ph = CH - T - B;
+    var min = o.min, max = o.max, ymax = 0.44;
+    var X = function (v) { return L + (v - min) / (max - min) * pw; };
+    var Y = function (d) { return T + ph - d / ymax * ph; };
+    var i, v, N = 400;
+    ctx.clearRect(0, 0, CW, CH);
+    ctx.lineWidth = 1; ctx.strokeStyle = GRID;
+    for (v = Math.ceil(min); v <= max; v++) {
+      var gx = Math.round(X(v)) + 0.5;
+      ctx.beginPath(); ctx.moveTo(gx, T); ctx.lineTo(gx, T + ph); ctx.stroke();
+    }
+    ctx.fillStyle = GOLD;
+    o.regions.forEach(function (rg) {
+      var a = clamp(rg[0], min, max), b = clamp(rg[1], min, max);
+      if (!(b > a)) return;
+      ctx.beginPath(); ctx.moveTo(X(a), Y(0));
+      var steps = Math.max(2, Math.ceil(N * (b - a) / (max - min)));
+      for (i = 0; i <= steps; i++) { var u = a + (b - a) * i / steps; ctx.lineTo(X(u), Y(o.pdf(u))); }
+      ctx.lineTo(X(b), Y(0)); ctx.closePath(); ctx.fill();
+    });
+    if (o.overlay) {
+      ctx.strokeStyle = MUTED; ctx.lineWidth = 1.6; ctx.setLineDash([6, 5]); ctx.beginPath();
+      for (i = 0; i <= N; i++) { v = min + (max - min) * i / N; if (i) ctx.lineTo(X(v), Y(o.overlay(v))); else ctx.moveTo(X(v), Y(o.overlay(v))); }
+      ctx.stroke(); ctx.setLineDash([]);
+    }
+    ctx.strokeStyle = MAROON; ctx.lineWidth = 2.6; ctx.lineJoin = "round"; ctx.beginPath();
+    for (i = 0; i <= N; i++) { v = min + (max - min) * i / N; if (i) ctx.lineTo(X(v), Y(o.pdf(v))); else ctx.moveTo(X(v), Y(o.pdf(v))); }
+    ctx.stroke();
+    ctx.strokeStyle = INK; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(L, Y(0) + 0.5); ctx.lineTo(CW - R, Y(0) + 0.5); ctx.stroke();
+    ctx.font = "13px " + FONT; ctx.fillStyle = INK; ctx.textAlign = "center"; ctx.textBaseline = "top";
+    for (v = Math.ceil(min); v <= max; v++) {
+      ctx.beginPath(); ctx.moveTo(X(v), Y(0)); ctx.lineTo(X(v), Y(0) + 5); ctx.stroke();
+      ctx.fillText(String(v).replace("-", MINUS), X(v), Y(0) + 8);
+    }
+    ctx.fillStyle = MUTED; ctx.font = "14px " + FONT;
+    ctx.fillText(o.axis, L + pw / 2, Y(0) + 28);
+    // boundary markers
+    var used = [];
+    o.marks.forEach(function (m) {
+      if (m.v < min || m.v > max) return;
+      var mx = X(m.v);
+      ctx.strokeStyle = INK; ctx.lineWidth = 1.4; ctx.setLineDash([4, 3]);
+      ctx.beginPath(); ctx.moveTo(mx, Y(0)); ctx.lineTo(mx, T - 4); ctx.stroke(); ctx.setLineDash([]);
+      ctx.font = "bold 14px " + FONT;
+      var w = ctx.measureText(m.text).width + 12;
+      var bx = clamp(mx - w / 2, 2, CW - w - 2), by = 4;
+      used.forEach(function (u) { if (bx < u[0] + u[1] + 4 && bx + w + 4 > u[0]) by = 23; });
+      used.push([bx, w]);
+      ctx.fillStyle = "#ffffff"; ctx.fillRect(bx, by, w, 20);
+      ctx.strokeStyle = MAROON; ctx.lineWidth = 1; ctx.strokeRect(bx + 0.5, by + 0.5, w - 1, 19);
+      ctx.fillStyle = MAROON; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText(m.text, bx + w / 2, by + 10.5);
+    });
+    if (o.legend) {
+      ctx.font = "13px " + FONT; ctx.textAlign = "left"; ctx.textBaseline = "middle";
+      var lx = L + 8, ly = T + 12;
+      o.legend.forEach(function (lg, k) {
+        var yy = ly + k * 19;
+        ctx.strokeStyle = lg.color; ctx.lineWidth = lg.dash ? 1.6 : 2.6; ctx.setLineDash(lg.dash ? [6, 5] : []);
+        ctx.beginPath(); ctx.moveTo(lx, yy); ctx.lineTo(lx + 28, yy); ctx.stroke(); ctx.setLineDash([]);
+        ctx.fillStyle = INK; ctx.fillText(lg.text, lx + 34, yy);
+      });
+    }
+  }
+
+  /* ---------- discrete panels (binomial, Poisson) ---------- */
+  var SYM = { lt: "<", le: "≤", eq: "=", ge: "≥", gt: ">" };
+  function discRange(area, x, max) {
+    if (area === "lt") return [0, x - 1];
+    if (area === "le") return [0, x];
+    if (area === "eq") return [x, x];
+    if (area === "ge") return [x, max];
+    return [x + 1, max];
+  }
+  function shadedText(a, b, max) {
+    if (a > b) return "No bars are shaded.";
+    if (a === b) return "The bar at x = " + a + " is shaded.";
+    if (b === Infinity) return "The bars from x = " + a + " upward are shaded.";
+    return "The bars from x = " + a + " through x = " + b + " are shaded.";
+  }
+  function buildTable(el, lo, hi, pmf, a, b, cdfBelow, caption) {
+    var rows = [], cum = cdfBelow, x;
+    for (x = lo; x <= hi; x++) {
+      var f = pmf(x), upper = Math.max(0, 1 - cum);
+      cum = Math.min(1, cum + f);
+      rows.push('<tr' + (x >= a && x <= b ? ' class="on"' : '') + '><th scope="row">' + x + '</th><td>' + fp(f) + '</td><td>' + fp(cum) + '</td><td>' + fp(upper) + '</td></tr>');
+    }
+    el.innerHTML = '<table><caption>' + caption + '</caption><thead><tr><th scope="col">x</th><th scope="col">P(X = x)</th><th scope="col">P(X ≤ x)</th><th scope="col">P(X ≥ x)</th></tr></thead><tbody>' + rows.join("") + '</tbody></table>';
+  }
+
+  /* Binomial */
+  var Bs = { n: 10, p: 0.4, x: 6, area: "eq" };
+  var bCtx = setup($("b-cv"));
+  function bWindow() {
+    var lo = 0, hi = Bs.n;
+    if (Bs.n > 60) {
+      var m = Bs.n * Bs.p, sd = Math.sqrt(Bs.n * Bs.p * (1 - Bs.p));
+      lo = Math.max(0, Math.floor(m - 5 * sd) - 1); hi = Math.min(Bs.n, Math.ceil(m + 5 * sd) + 1);
+      lo = Math.min(lo, Bs.x); hi = Math.max(hi, Bs.x);
+      while (hi - lo < 12) { if (lo > 0) lo--; if (hi < Bs.n) hi++; }
+    }
+    return [lo, hi];
+  }
+  function renderB(force) {
+    var s = Bs, pmf = function (x) { return binomPmf(x, s.n, s.p); };
+    setField($("b-n"), String(s.n), force); $("b-n-r").value = Math.min(s.n, 100);
+    setField($("b-p"), plain(s.p, 6), force); $("b-p-r").value = s.p;
+    $("b-x").max = s.n; $("b-x-r").max = s.n;
+    setField($("b-x"), String(s.x), force); $("b-x-r").value = s.x;
+    var rg = discRange(s.area, s.x, s.n), a = rg[0], b = rg[1];
+    var prob = a > b ? 0 : sumPmf(pmf, a, b);
+    var stmt = "P(X " + SYM[s.area] + " " + s.x + ") = " + fp(prob);
+    $("b-ans").textContent = stmt;
+    var w = bWindow();
+    drawBars($("b-cv"), bCtx, w[0], w[1], pmf, a, b, "Number of successes (x)");
+    var desc = "Binomial distribution with n = " + s.n + " trials and probability of success p = " + plain(s.p, 6) +
+      ". The horizontal axis shows the number of successes from " + w[0] + " to " + w[1] + ". " + shadedText(a, b, s.n) + " " + stmt + ".";
+    $("b-desc").textContent = desc; $("b-cv").setAttribute("aria-label", desc);
+    var mean = s.n * s.p, vr = s.n * s.p * (1 - s.p);
+    $("b-mean").textContent = nice(mean, 4); $("b-var").textContent = nice(vr, 4); $("b-sd").textContent = nice(Math.sqrt(vr), 4);
+    $("b-comp").textContent = fp(1 - prob);
+    if ($("b-det").open) {
+      buildTable($("b-table"), w[0], w[1], pmf, a, b, w[0] > 0 ? sumPmf(pmf, 0, w[0] - 1) : 0,
+        "n = " + s.n + ", p = " + plain(s.p, 6) + (w[0] > 0 || w[1] < s.n ? ". Rows shown: x = " + w[0] + " to " + w[1] + "; the rows left out have probabilities near 0." : ".") + " Shaded rows are highlighted.");
+    }
+  }
+  function bSet(k, v) {
+    if (v === null) return;
+    if (k === "n") { Bs.n = clamp(Math.round(v), 1, 1000); Bs.x = Math.min(Bs.x, Bs.n); }
+    if (k === "p") Bs.p = clamp(v, 0, 1);
+    if (k === "x") Bs.x = clamp(Math.round(v), 0, Bs.n);
+    renderB(false);
+  }
+  [["b-n", "n"], ["b-p", "p"], ["b-x", "x"]].forEach(function (pr) {
+    var f = $(pr[0]), r = $(pr[0] + "-r");
+    f.addEventListener("input", function () { bSet(pr[1], num(f)); });
+    f.addEventListener("change", function () { renderB(true); });
+    r.addEventListener("input", function () { bSet(pr[1], num(r)); });
+  });
+  document.querySelectorAll('input[name="b-area"]').forEach(function (r) {
+    r.addEventListener("change", function () { Bs.area = r.value; renderB(true); });
+  });
+  $("b-cv").addEventListener("click", function (ev) { var x = pickBar(this, ev); if (x !== null) { Bs.x = clamp(x, 0, Bs.n); renderB(true); } });
+  $("b-det").addEventListener("toggle", function () { renderB(false); });
+
+  /* Poisson */
+  var Ps = { mu: 10, x: 6, area: "eq" };
+  var pCtx = setup($("p-cv"));
+  function pTop() { return Math.max(10, Math.ceil(Ps.mu + 4 * Math.sqrt(Ps.mu)) + 2); }
+  function pLimit() { return Math.ceil(Ps.mu + 12 * Math.sqrt(Ps.mu) + 40); }
+  function renderP(force) {
+    var s = Ps, pmf = function (x) { return poisPmf(x, s.mu); };
+    var top = pTop(), hi = Math.max(top, Math.min(s.x + 1, 300));
+    setField($("p-mu"), plain(s.mu, 4), force); $("p-mu-r").value = Math.min(s.mu, 30);
+    $("p-x-r").max = top;
+    setField($("p-x"), String(s.x), force); $("p-x-r").value = Math.min(s.x, top);
+    var rg = discRange(s.area, s.x, Infinity), a = rg[0], b = rg[1];
+    var prob = a > b ? 0 : sumPmf(pmf, a, b === Infinity ? Math.max(a, pLimit()) : b);
+    var stmt = "P(X " + SYM[s.area] + " " + s.x + ") = " + fp(prob);
+    $("p-ans").textContent = stmt;
+    drawBars($("p-cv"), pCtx, 0, hi, pmf, a, b, "Number of occurrences (x)");
+    var desc = "Poisson distribution with an expected number of occurrences μ = " + plain(s.mu, 4) +
+      ". The horizontal axis shows the number of occurrences from 0 to " + hi + ". " + shadedText(a, b, Infinity) + " " + stmt + ".";
+    $("p-desc").textContent = desc; $("p-cv").setAttribute("aria-label", desc);
+    $("p-mean").textContent = nice(s.mu, 4); $("p-var").textContent = nice(s.mu, 4); $("p-sd").textContent = nice(Math.sqrt(s.mu), 4);
+    $("p-comp").textContent = fp(1 - prob);
+    if ($("p-det").open) {
+      buildTable($("p-table"), 0, hi, pmf, a, b, 0,
+        "μ = " + plain(s.mu, 4) + ". Rows shown: x = 0 to " + hi + "; larger values of x have probabilities near 0. Shaded rows are highlighted.");
+    }
+  }
+  function pSet(k, v) {
+    if (v === null) return;
+    if (k === "mu") { if (v <= 0) return; Ps.mu = clamp(v, 0.01, 100); }
+    if (k === "x") Ps.x = clamp(Math.round(v), 0, 300);
+    renderP(false);
+  }
+  [["p-mu", "mu"], ["p-x", "x"]].forEach(function (pr) {
+    var f = $(pr[0]), r = $(pr[0] + "-r");
+    f.addEventListener("input", function () { pSet(pr[1], num(f)); });
+    f.addEventListener("change", function () { renderP(true); });
+    r.addEventListener("input", function () { pSet(pr[1], num(r)); });
+  });
+  document.querySelectorAll('input[name="p-area"]').forEach(function (r) {
+    r.addEventListener("change", function () { Ps.area = r.value; renderP(true); });
+  });
+  $("p-cv").addEventListener("click", function (ev) { var x = pickBar(this, ev); if (x !== null) { Ps.x = x; renderP(true); } });
+  $("p-det").addEventListener("toggle", function () { renderP(false); });
+
+  /* ---------- continuous panels (normal, t) ---------- */
+  var Ns = { z: 1.2, z2: -1.2, area: "left", typed: null };
+  var nCtx = setup($("n-cv"));
+  function nProb() {
+    var s = Ns;
+    if (s.area === "left") return normCdf(s.z);
+    if (s.area === "right") return normCdf(-s.z);
+    if (s.area === "middle") { var lo = Math.min(s.z, s.z2), hi = Math.max(s.z, s.z2); return normCdf(hi) - normCdf(lo); }
+    return 2 * normCdf(-Math.abs(s.z));
+  }
+  function renderN(force) {
+    var s = Ns, prob = nProb(), zs = nice(s.z, 4), stmt, regions, marks, shade;
+    var lo = Math.min(s.z, s.z2), hi = Math.max(s.z, s.z2), az = Math.abs(s.z);
+    $("n-z2-row").hidden = s.area !== "middle";
+    if (s.area === "left") {
+      stmt = "P(Z ≤ " + zs + ")"; regions = [[-99, s.z]]; marks = [{ v: s.z, text: "z = " + zs }];
+      shade = "The area under the curve to the left of z = " + zs + " is shaded.";
+    } else if (s.area === "right") {
+      stmt = "P(Z ≥ " + zs + ")"; regions = [[s.z, 99]]; marks = [{ v: s.z, text: "z = " + zs }];
+      shade = "The area under the curve to the right of z = " + zs + " is shaded.";
+    } else if (s.area === "middle") {
+      stmt = "P(" + nice(lo, 4) + " ≤ Z ≤ " + nice(hi, 4) + ")"; regions = [[lo, hi]];
+      marks = [{ v: lo, text: "z = " + nice(lo, 4) }, { v: hi, text: "z = " + nice(hi, 4) }];
+      shade = "The area under the curve between z = " + nice(lo, 4) + " and z = " + nice(hi, 4) + " is shaded.";
+    } else {
+      stmt = "P(Z ≤ " + nice(-az, 4) + ") + P(Z ≥ " + nice(az, 4) + ")"; regions = [[-99, -az], [az, 99]];
+      marks = [{ v: -az, text: "z = " + nice(-az, 4) }, { v: az, text: "z = " + nice(az, 4) }];
+      shade = "The two tails, to the left of z = " + nice(-az, 4) + " and to the right of z = " + nice(az, 4) + ", are shaded.";
+    }
+    stmt += " = " + fp(prob);
+    setField($("n-z"), plain(s.z, 4), force); $("n-z-r").value = clamp(s.z, -4, 4);
+    setField($("n-z2"), plain(s.z2, 4), force); $("n-z2-r").value = clamp(s.z2, -4, 4);
+    setField($("n-p"), s.typed !== null ? String(s.typed) : fp(prob), force); $("n-p-r").value = clamp(prob, 0.001, 0.999);
+    $("n-ans").textContent = stmt;
+    drawCurve($("n-cv"), nCtx, { min: -4, max: 4, pdf: normPdf, regions: regions, marks: marks, axis: "z score (standard deviations from the mean)" });
+    var desc = "Standard normal curve with the horizontal axis labeled from −4 to 4. " + shade + " The shaded area is " + fp(prob) + ".";
+    $("n-desc").textContent = desc; $("n-cv").setAttribute("aria-label", desc);
+    $("n-zl").textContent = zs; $("n-zr").textContent = zs;
+    $("n-left").textContent = fp(normCdf(s.z)); $("n-right").textContent = fp(normCdf(-s.z));
+    $("n-comp").textContent = fp(1 - prob);
+    $("n-note").innerHTML = s.area === "middle"
+      ? "Change the probability and the two <em>z</em> scores move to −<em>z</em> and <em>z</em>, the symmetric interval with that area."
+      : "Change the probability and the <em>z</em> score moves to match it.";
+  }
+  function nFromProb(p) {
+    if (p === null) return;
+    p = clamp(p, 1e-9, 1 - 1e-9);
+    var s = Ns;
+    if (s.area === "left") s.z = normInv(p);
+    else if (s.area === "right") s.z = -normInv(p);
+    else if (s.area === "middle") { s.z = normInv((1 + p) / 2); s.z2 = -s.z; }
+    else s.z = -normInv(p / 2);
+  }
+  $("n-z").addEventListener("input", function () { var v = num(this); if (v === null) return; Ns.z = clamp(v, -10, 10); Ns.typed = null; renderN(false); });
+  $("n-z-r").addEventListener("input", function () { Ns.z = num(this); Ns.typed = null; renderN(false); });
+  $("n-z2").addEventListener("input", function () { var v = num(this); if (v === null) return; Ns.z2 = clamp(v, -10, 10); Ns.typed = null; renderN(false); });
+  $("n-z2-r").addEventListener("input", function () { Ns.z2 = num(this); Ns.typed = null; renderN(false); });
+  $("n-p").addEventListener("input", function () { var v = num(this); if (v === null || v <= 0 || v >= 1) return; nFromProb(v); Ns.typed = this.value; renderN(false); });
+  $("n-p-r").addEventListener("input", function () { nFromProb(num(this)); Ns.typed = null; renderN(false); });
+  ["n-z", "n-z2", "n-p"].forEach(function (id) { $(id).addEventListener("change", function () { Ns.typed = null; renderN(true); }); });
+  document.querySelectorAll('input[name="n-area"]').forEach(function (r) {
+    r.addEventListener("change", function () {
+      Ns.area = r.value; Ns.typed = null;
+      if (r.value === "middle") Ns.z2 = -Ns.z;
+      renderN(true);
+    });
+  });
+
+  var Ts = { t: 1.2, df: 10, area: "right", typed: null };
+  var tCtx = setup($("t-cv"));
+  function tProb(cdf) {
+    var s = Ts, at = Math.abs(s.t);
+    if (s.area === "left") return cdf(s.t);
+    if (s.area === "right") return cdf(-s.t);
+    if (s.area === "middle") return 1 - 2 * cdf(-at);
+    return 2 * cdf(-at);
+  }
+  function renderT(force) {
+    var s = Ts, cdf = function (v) { return tCdf(v, s.df); }, prob = tProb(cdf);
+    var ts = nice(s.t, 4), at = Math.abs(s.t), stmt, regions, marks, shade;
+    if (s.area === "left") {
+      stmt = "P(T ≤ " + ts + ")"; regions = [[-9999, s.t]]; marks = [{ v: s.t, text: "t = " + ts }];
+      shade = "The area under the curve to the left of t = " + ts + " is shaded.";
+    } else if (s.area === "right") {
+      stmt = "P(T ≥ " + ts + ")"; regions = [[s.t, 9999]]; marks = [{ v: s.t, text: "t = " + ts }];
+      shade = "The area under the curve to the right of t = " + ts + " is shaded.";
+    } else if (s.area === "middle") {
+      stmt = "P(" + nice(-at, 4) + " ≤ T ≤ " + nice(at, 4) + ")"; regions = [[-at, at]];
+      marks = [{ v: -at, text: "t = " + nice(-at, 4) }, { v: at, text: "t = " + nice(at, 4) }];
+      shade = "The area under the curve between t = " + nice(-at, 4) + " and t = " + nice(at, 4) + " is shaded.";
+    } else {
+      stmt = "P(T ≤ " + nice(-at, 4) + ") + P(T ≥ " + nice(at, 4) + ")"; regions = [[-9999, -at], [at, 9999]];
+      marks = [{ v: -at, text: "t = " + nice(-at, 4) }, { v: at, text: "t = " + nice(at, 4) }];
+      shade = "The two tails, to the left of t = " + nice(-at, 4) + " and to the right of t = " + nice(at, 4) + ", are shaded.";
+    }
+    stmt += " = " + fp(prob);
+    setField($("t-t"), plain(s.t, 4), force); $("t-t-r").value = clamp(s.t, -6, 6);
+    setField($("t-df"), String(s.df), force); $("t-df-r").value = Math.min(s.df, 100);
+    setField($("t-p"), s.typed !== null ? String(s.typed) : fp(prob), force); $("t-p-r").value = clamp(prob, 0.001, 0.999);
+    $("t-ans").textContent = stmt;
+    var showZ = $("t-norm").checked;
+    drawCurve($("t-cv"), tCtx, {
+      min: -6, max: 6, pdf: function (v) { return tPdf(v, s.df); }, regions: regions, marks: marks,
+      axis: "t value", overlay: showZ ? normPdf : null,
+      legend: showZ ? [{ color: MAROON, text: "t distribution, df = " + s.df }, { color: MUTED, dash: true, text: "standard normal" }] : [{ color: MAROON, text: "t distribution, df = " + s.df }]
+    });
+    var desc = "t distribution with " + s.df + (s.df === 1 ? " degree" : " degrees") + " of freedom, with the horizontal axis labeled from −6 to 6. " +
+      shade + " The shaded area is " + fp(prob) + "." + (showZ ? " A dashed standard normal curve is drawn for comparison; it is taller in the middle and thinner in the tails." : "");
+    $("t-desc").textContent = desc; $("t-cv").setAttribute("aria-label", desc);
+    $("t-tl").textContent = ts; $("t-tr").textContent = ts;
+    $("t-left").textContent = fp(cdf(s.t)); $("t-right").textContent = fp(cdf(-s.t));
+    $("t-comp").textContent = fp(1 - prob);
+    $("t-zarea").textContent = fp(tProb(normCdf));
+  }
+  function tFromProb(p) {
+    if (p === null) return;
+    p = clamp(p, 1e-9, 1 - 1e-9);
+    var s = Ts;
+    if (s.area === "left") s.t = tInv(p, s.df);
+    else if (s.area === "right") s.t = -tInv(p, s.df);
+    else if (s.area === "middle") s.t = -tInv((1 - p) / 2, s.df);
+    else s.t = -tInv(p / 2, s.df);
+    s.t = clamp(s.t, -1000, 1000);
+  }
+  $("t-t").addEventListener("input", function () { var v = num(this); if (v === null) return; Ts.t = clamp(v, -1000, 1000); Ts.typed = null; renderT(false); });
+  $("t-t-r").addEventListener("input", function () { Ts.t = num(this); Ts.typed = null; renderT(false); });
+  $("t-df").addEventListener("input", function () { var v = num(this); if (v === null || v < 1) return; Ts.df = clamp(Math.round(v), 1, 1000); Ts.typed = null; renderT(false); });
+  $("t-df-r").addEventListener("input", function () { Ts.df = num(this); Ts.typed = null; renderT(false); });
+  $("t-p").addEventListener("input", function () { var v = num(this); if (v === null || v <= 0 || v >= 1) return; tFromProb(v); Ts.typed = this.value; renderT(false); });
+  $("t-p-r").addEventListener("input", function () { tFromProb(num(this)); Ts.typed = null; renderT(false); });
+  ["t-t", "t-df", "t-p"].forEach(function (id) { $(id).addEventListener("change", function () { Ts.typed = null; renderT(true); }); });
+  $("t-norm").addEventListener("change", function () { renderT(false); });
+  document.querySelectorAll('input[name="t-area"]').forEach(function (r) {
+    r.addEventListener("change", function () { Ts.area = r.value; Ts.typed = null; renderT(true); });
+  });
+
+  /* ---------- tabs, rounding, start-up ---------- */
+  var NAMES = ["binomial", "poisson", "normal", "t"];
+  var RENDER = { binomial: renderB, poisson: renderP, normal: renderN, t: renderT };
+  function show(name, focus) {
+    NAMES.forEach(function (n) {
+      var on = n === name, tab = $("tab-" + n);
+      tab.setAttribute("aria-selected", on ? "true" : "false");
+      tab.tabIndex = on ? 0 : -1;
+      $("panel-" + n).hidden = !on;
+      if (on && focus) tab.focus();
+    });
+    RENDER[name](true);
+    try { history.replaceState(null, "", "#" + name); } catch (e) { /* embedded pages may block this */ }
+  }
+  NAMES.forEach(function (n, i) {
+    var tab = $("tab-" + n);
+    tab.addEventListener("click", function () { show(n, false); });
+    tab.addEventListener("keydown", function (ev) {
+      var j = null;
+      if (ev.key === "ArrowRight") j = (i + 1) % NAMES.length;
+      else if (ev.key === "ArrowLeft") j = (i + NAMES.length - 1) % NAMES.length;
+      else if (ev.key === "Home") j = 0;
+      else if (ev.key === "End") j = NAMES.length - 1;
+      if (j !== null) { ev.preventDefault(); show(NAMES[j], true); }
+    });
+  });
+  $("dec").addEventListener("change", function () {
+    DEC = parseInt(this.value, 10) || 4;
+    Ns.typed = null; Ts.typed = null;
+    NAMES.forEach(function (n) { RENDER[n](true); });
+  });
+  function fromHash() {
+    var h = (location.hash || "").replace("#", "").toLowerCase();
+    if (h === "tdistribution" || h === "t-distribution") h = "t";
+    return NAMES.indexOf(h) >= 0 ? h : null;
+  }
+  window.addEventListener("hashchange", function () { var h = fromHash(); if (h) show(h, false); });
+  NAMES.forEach(function (n) { RENDER[n](true); });
+  var start = fromHash();
+  if (start) show(start, false);
+})();
+</script>
+</body>
+</html>
