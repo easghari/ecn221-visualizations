@@ -16,5 +16,6 @@ Self-contained HTML visualizations for ECN 221 Business Statistics (Arizona Stat
 - `two-means-explorer.html` — Comparing Two Means: Is the Gap Real?
 - `paired-explorer.html` — Paired vs. Independent Samples
 - `regression-explorer.html` — Simple Regression: From the Population to the Sample
+- `mini-books/` — one HTML mini-book per chapter (chapters 1–10 and 14) that prepares students for that chapter's Reinforcement Sets; `mini-books/index.html` lists them
 
 Each file is standalone (no external dependencies). Published with GitHub Pages.
