@@ -41,7 +41,7 @@
   label { display: block; margin: 8px 0 4px; font-weight: 600; font-size: 0.95rem; }
   .radio { display: flex; align-items: baseline; gap: 8px; margin: 5px 0; font-weight: 400; cursor: pointer; }
   .radio input { accent-color: var(--maroon); flex: none; }
-  .radio .sym { font-family: Georgia, "Times New Roman", serif; color: var(--maroon); font-weight: 700; white-space: nowrap; }
+  .sym { font-family: Georgia, "Times New Roman", serif; color: var(--maroon); font-weight: 700; white-space: nowrap; }
   .pair { display: grid; grid-template-columns: 96px 1fr; gap: 10px; align-items: center; }
   input[type=number] { width: 100%; padding: 6px 8px; font-size: 1rem; border: 1px solid #8a939c; border-radius: 6px; background: #fff; font-variant-numeric: tabular-nums; }
   input[type=range] { width: 100%; accent-color: var(--maroon); }
@@ -81,12 +81,13 @@
 
 <main>
   <div class="intro">
-    <p>Use this page in place of the printed probability tables. It gives the same numbers, for any parameter values, and shows you the probability as a shaded region so you can check that you asked for the right one.</p>
+    <p>Use this page in place of the printed probability tables. Like the tables, it gives you only the basic building blocks, for any parameter values, and it shades each probability on a chart so you can see what the number means.</p>
     <div class="callout">
       <ul>
         <li><strong>Pick a distribution</strong> with the tabs below, then enter its parameters by typing or by dragging the sliders.</li>
-        <li><strong>Choose which probability you want.</strong> The shaded part of the chart is the probability shown in the answer box.</li>
-        <li><strong>Normal and <i>t</i> work in both directions.</strong> Enter a <i>z</i> or <i>t</i> value to get a probability, or enter a probability to get the <i>z</i> or <i>t</i> value that goes with it.</li>
+        <li><strong>Binomial and Poisson</strong> give two probabilities: exactly <i>x</i>, P(X = x), and at most <i>x</i>, P(X ≤ x).</li>
+        <li><strong>Normal and <i>t</i></strong> give the area to the left of a value, P(Z ≤ z) or P(T ≤ t). They work in both directions: enter a <i>z</i> or <i>t</i> value to get the area to its left, or enter a left area to get the <i>z</i> or <i>t</i> value.</li>
+        <li><strong>Every other probability is yours to build.</strong> “At least,” “more than,” “fewer than,” “between,” a right tail or two tails: sketch what the question asks for, then work it out from the numbers this page gives.</li>
       </ul>
     </div>
   </div>
@@ -118,11 +119,9 @@
       <div>
         <fieldset>
           <legend>Probability to find</legend>
-          <label class="radio"><input type="radio" name="b-area" value="lt"><span><span class="sym">P(X &lt; x)</span> fewer than <em>x</em> successes</span></label>
-          <label class="radio"><input type="radio" name="b-area" value="le"><span><span class="sym">P(X ≤ x)</span> at most <em>x</em> successes</span></label>
           <label class="radio"><input type="radio" name="b-area" value="eq" checked><span><span class="sym">P(X = x)</span> exactly <em>x</em> successes</span></label>
-          <label class="radio"><input type="radio" name="b-area" value="ge"><span><span class="sym">P(X ≥ x)</span> at least <em>x</em> successes</span></label>
-          <label class="radio"><input type="radio" name="b-area" value="gt"><span><span class="sym">P(X &gt; x)</span> more than <em>x</em> successes</span></label>
+          <label class="radio"><input type="radio" name="b-area" value="le"><span><span class="sym">P(X ≤ x)</span> at most <em>x</em> successes</span></label>
+          <p class="note">Any other probability, such as at least <em>x</em>, more than <em>x</em>, fewer than <em>x</em> or a range of values, has to be built from these two.</p>
         </fieldset>
         <fieldset>
           <legend>Values</legend>
@@ -143,7 +142,6 @@
           <span>Expected value, E(x) = np</span><b id="b-mean"></b>
           <span>Variance, np(1 − p)</span><b id="b-var"></b>
           <span>Standard deviation</span><b id="b-sd"></b>
-          <span>Probability of the bars that are not shaded</span><b id="b-comp"></b>
         </div></div>
         <details id="b-det"><summary>Show the probability table for these values of <em>n</em> and <em>p</em></summary><div class="tablewrap" id="b-table"></div></details>
       </div>
@@ -158,11 +156,9 @@
       <div>
         <fieldset>
           <legend>Probability to find</legend>
-          <label class="radio"><input type="radio" name="p-area" value="lt"><span><span class="sym">P(X &lt; x)</span> fewer than <em>x</em> occurrences</span></label>
-          <label class="radio"><input type="radio" name="p-area" value="le"><span><span class="sym">P(X ≤ x)</span> at most <em>x</em> occurrences</span></label>
           <label class="radio"><input type="radio" name="p-area" value="eq" checked><span><span class="sym">P(X = x)</span> exactly <em>x</em> occurrences</span></label>
-          <label class="radio"><input type="radio" name="p-area" value="ge"><span><span class="sym">P(X ≥ x)</span> at least <em>x</em> occurrences</span></label>
-          <label class="radio"><input type="radio" name="p-area" value="gt"><span><span class="sym">P(X &gt; x)</span> more than <em>x</em> occurrences</span></label>
+          <label class="radio"><input type="radio" name="p-area" value="le"><span><span class="sym">P(X ≤ x)</span> at most <em>x</em> occurrences</span></label>
+          <p class="note">Any other probability, such as at least <em>x</em>, more than <em>x</em>, fewer than <em>x</em> or a range of values, has to be built from these two.</p>
         </fieldset>
         <fieldset>
           <legend>Values</legend>
@@ -181,7 +177,6 @@
           <span>Expected value, μ</span><b id="p-mean"></b>
           <span>Variance, μ</span><b id="p-var"></b>
           <span>Standard deviation, √μ</span><b id="p-sd"></b>
-          <span>Probability of the bars that are not shaded</span><b id="p-comp"></b>
         </div></div>
         <details id="p-det"><summary>Show the probability table for this value of μ</summary><div class="tablewrap" id="p-table"></div></details>
       </div>
@@ -195,34 +190,23 @@
     <div class="twocol">
       <div>
         <fieldset>
-          <legend>Area to find</legend>
-          <label class="radio"><input type="radio" name="n-area" value="left" checked><span><span class="sym">P(Z ≤ z)</span> left of <em>z</em></span></label>
-          <label class="radio"><input type="radio" name="n-area" value="right"><span><span class="sym">P(Z ≥ z)</span> right of <em>z</em></span></label>
-          <label class="radio"><input type="radio" name="n-area" value="middle"><span><span class="sym">P(z₁ ≤ Z ≤ z₂)</span> between two <em>z</em> scores</span></label>
-          <label class="radio"><input type="radio" name="n-area" value="two"><span><span class="sym">P(|Z| ≥ z)</span> two tails, beyond −<em>z</em> and <em>z</em></span></label>
+          <legend>Area this page gives</legend>
+          <p style="margin:4px 0 0"><span class="sym">P(Z ≤ z)</span> the area to the left of <em>z</em></p>
+          <p class="note">An area to the right of <em>z</em>, between two <em>z</em> scores or in two tails has to be built from left areas. The total area under the curve is 1, and the curve is symmetric about 0.</p>
         </fieldset>
         <fieldset>
           <legend>Values</legend>
           <label for="n-z"><em>z</em> score</label>
           <div class="pair"><input type="number" id="n-z" min="-10" max="10" step="0.01" value="1.2"><input type="range" id="n-z-r" min="-4" max="4" step="0.01" value="1.2" aria-label="z score, slider"></div>
-          <div id="n-z2-row" hidden>
-            <label for="n-z2">Second <em>z</em> score</label>
-            <div class="pair"><input type="number" id="n-z2" min="-10" max="10" step="0.01" value="-1.2"><input type="range" id="n-z2-r" min="-4" max="4" step="0.01" value="-1.2" aria-label="Second z score, slider"></div>
-          </div>
-          <label for="n-p">Probability (shaded area)</label>
+          <label for="n-p">Probability (area to the left of <em>z</em>)</label>
           <div class="pair"><input type="number" id="n-p" min="0" max="1" step="0.001" value="0.8849"><input type="range" id="n-p-r" min="0.001" max="0.999" step="0.001" value="0.885" aria-label="Probability, slider"></div>
-          <p class="note" id="n-note">Change the probability and the <em>z</em> score moves to match it.</p>
+          <p class="note">Change the probability and the <em>z</em> score moves to match it.</p>
         </fieldset>
       </div>
       <div>
-        <div class="answer" aria-live="polite" aria-atomic="true"><p class="lbl">Shaded area</p><p class="big" id="n-ans"></p></div>
+        <div class="answer" aria-live="polite" aria-atomic="true"><p class="lbl">Area to the left of <em>z</em></p><p class="big" id="n-ans"></p></div>
         <canvas id="n-cv" width="760" height="340" role="img" aria-label="Standard normal curve"></canvas>
         <p class="desc" id="n-desc"></p>
-        <div class="kvbox"><div class="kv">
-          <span>Area to the left of <em>z</em>, P(Z ≤ <span id="n-zl"></span>)</span><b id="n-left"></b>
-          <span>Area to the right of <em>z</em>, P(Z ≥ <span id="n-zr"></span>)</span><b id="n-right"></b>
-          <span>Area that is not shaded</span><b id="n-comp"></b>
-        </div></div>
       </div>
     </div>
   </section>
@@ -234,11 +218,9 @@
     <div class="twocol">
       <div>
         <fieldset>
-          <legend>Area to find</legend>
-          <label class="radio"><input type="radio" name="t-area" value="left"><span><span class="sym">P(T ≤ t)</span> left of <em>t</em></span></label>
-          <label class="radio"><input type="radio" name="t-area" value="right" checked><span><span class="sym">P(T ≥ t)</span> right of <em>t</em></span></label>
-          <label class="radio"><input type="radio" name="t-area" value="middle"><span><span class="sym">P(−t ≤ T ≤ t)</span> middle, between −<em>t</em> and <em>t</em></span></label>
-          <label class="radio"><input type="radio" name="t-area" value="two"><span><span class="sym">P(|T| ≥ t)</span> two tails, beyond −<em>t</em> and <em>t</em></span></label>
+          <legend>Area this page gives</legend>
+          <p style="margin:4px 0 0"><span class="sym">P(T ≤ t)</span> the area to the left of <em>t</em></p>
+          <p class="note">An area to the right of <em>t</em>, between −<em>t</em> and <em>t</em> or in two tails has to be built from left areas. The total area under the curve is 1, and the curve is symmetric about 0.</p>
         </fieldset>
         <fieldset>
           <legend>Values</legend>
@@ -246,21 +228,18 @@
           <div class="pair"><input type="number" id="t-t" min="-1000" max="1000" step="0.01" value="1.2"><input type="range" id="t-t-r" min="-6" max="6" step="0.01" value="1.2" aria-label="t value, slider"></div>
           <label for="t-df">Degrees of freedom (df)</label>
           <div class="pair"><input type="number" id="t-df" min="1" max="1000" step="1" value="10"><input type="range" id="t-df-r" min="1" max="100" step="1" value="10" aria-label="Degrees of freedom, slider"></div>
-          <label for="t-p">Probability (shaded area)</label>
-          <div class="pair"><input type="number" id="t-p" min="0" max="1" step="0.001" value="0.1289"><input type="range" id="t-p-r" min="0.001" max="0.999" step="0.001" value="0.129" aria-label="Probability, slider"></div>
+          <label for="t-p">Probability (area to the left of <em>t</em>)</label>
+          <div class="pair"><input type="number" id="t-p" min="0" max="1" step="0.001" value="0.8711"><input type="range" id="t-p-r" min="0.001" max="0.999" step="0.001" value="0.871" aria-label="Probability, slider"></div>
           <p class="note">Change the probability and the <em>t</em> value moves to match it. The slider for df stops at 100. Type a value to go as high as 1000.</p>
           <label class="check"><input type="checkbox" id="t-norm" checked><span>Show the standard normal curve for comparison</span></label>
         </fieldset>
       </div>
       <div>
-        <div class="answer" aria-live="polite" aria-atomic="true"><p class="lbl">Shaded area</p><p class="big" id="t-ans"></p></div>
+        <div class="answer" aria-live="polite" aria-atomic="true"><p class="lbl">Area to the left of <em>t</em></p><p class="big" id="t-ans"></p></div>
         <canvas id="t-cv" width="760" height="340" role="img" aria-label="t distribution curve"></canvas>
         <p class="desc" id="t-desc"></p>
-        <div class="kvbox"><div class="kv">
-          <span>Area to the left of <em>t</em>, P(T ≤ <span id="t-tl"></span>)</span><b id="t-left"></b>
-          <span>Area to the right of <em>t</em>, P(T ≥ <span id="t-tr"></span>)</span><b id="t-right"></b>
-          <span>Area that is not shaded</span><b id="t-comp"></b>
-          <span>Area of the same region under the standard normal curve</span><b id="t-zarea"></b>
+        <div class="kvbox" id="t-zbox"><div class="kv">
+          <span>Area to the left of the same value under the standard normal curve, P(Z ≤ <span id="t-tl"></span>)</span><b id="t-zarea"></b>
         </div></div>
       </div>
     </div>
@@ -554,28 +533,20 @@
   }
 
   /* ---------- discrete panels (binomial, Poisson) ---------- */
-  var SYM = { lt: "<", le: "≤", eq: "=", ge: "≥", gt: ">" };
-  function discRange(area, x, max) {
-    if (area === "lt") return [0, x - 1];
-    if (area === "le") return [0, x];
-    if (area === "eq") return [x, x];
-    if (area === "ge") return [x, max];
-    return [x + 1, max];
-  }
-  function shadedText(a, b, max) {
-    if (a > b) return "No bars are shaded.";
+  var SYM = { eq: "=", le: "≤" };
+  function discRange(area, x) { return area === "le" ? [0, x] : [x, x]; }
+  function shadedText(a, b) {
     if (a === b) return "The bar at x = " + a + " is shaded.";
-    if (b === Infinity) return "The bars from x = " + a + " upward are shaded.";
     return "The bars from x = " + a + " through x = " + b + " are shaded.";
   }
   function buildTable(el, lo, hi, pmf, a, b, cdfBelow, caption) {
     var rows = [], cum = cdfBelow, x;
     for (x = lo; x <= hi; x++) {
-      var f = pmf(x), upper = Math.max(0, 1 - cum);
+      var f = pmf(x);
       cum = Math.min(1, cum + f);
-      rows.push('<tr' + (x >= a && x <= b ? ' class="on"' : '') + '><th scope="row">' + x + '</th><td>' + fp(f) + '</td><td>' + fp(cum) + '</td><td>' + fp(upper) + '</td></tr>');
+      rows.push('<tr' + (x >= a && x <= b ? ' class="on"' : '') + '><th scope="row">' + x + '</th><td>' + fp(f) + '</td><td>' + fp(cum) + '</td></tr>');
     }
-    el.innerHTML = '<table><caption>' + caption + '</caption><thead><tr><th scope="col">x</th><th scope="col">P(X = x)</th><th scope="col">P(X ≤ x)</th><th scope="col">P(X ≥ x)</th></tr></thead><tbody>' + rows.join("") + '</tbody></table>';
+    el.innerHTML = '<table><caption>' + caption + '</caption><thead><tr><th scope="col">x</th><th scope="col">P(X = x)</th><th scope="col">P(X ≤ x)</th></tr></thead><tbody>' + rows.join("") + '</tbody></table>';
   }
 
   /* Binomial */
@@ -597,18 +568,17 @@
     setField($("b-p"), plain(s.p, 6), force); $("b-p-r").value = s.p;
     $("b-x").max = s.n; $("b-x-r").max = s.n;
     setField($("b-x"), String(s.x), force); $("b-x-r").value = s.x;
-    var rg = discRange(s.area, s.x, s.n), a = rg[0], b = rg[1];
-    var prob = a > b ? 0 : sumPmf(pmf, a, b);
+    var rg = discRange(s.area, s.x), a = rg[0], b = rg[1];
+    var prob = sumPmf(pmf, a, b);
     var stmt = "P(X " + SYM[s.area] + " " + s.x + ") = " + fp(prob);
     $("b-ans").textContent = stmt;
     var w = bWindow();
     drawBars($("b-cv"), bCtx, w[0], w[1], pmf, a, b, "Number of successes (x)");
     var desc = "Binomial distribution with n = " + s.n + " trials and probability of success p = " + plain(s.p, 6) +
-      ". The horizontal axis shows the number of successes from " + w[0] + " to " + w[1] + ". " + shadedText(a, b, s.n) + " " + stmt + ".";
+      ". The horizontal axis shows the number of successes from " + w[0] + " to " + w[1] + ". " + shadedText(a, b) + " " + stmt + ".";
     $("b-desc").textContent = desc; $("b-cv").setAttribute("aria-label", desc);
     var mean = s.n * s.p, vr = s.n * s.p * (1 - s.p);
     $("b-mean").textContent = nice(mean, 4); $("b-var").textContent = nice(vr, 4); $("b-sd").textContent = nice(Math.sqrt(vr), 4);
-    $("b-comp").textContent = fp(1 - prob);
     if ($("b-det").open) {
       buildTable($("b-table"), w[0], w[1], pmf, a, b, w[0] > 0 ? sumPmf(pmf, 0, w[0] - 1) : 0,
         "n = " + s.n + ", p = " + plain(s.p, 6) + (w[0] > 0 || w[1] < s.n ? ". Rows shown: x = " + w[0] + " to " + w[1] + "; the rows left out have probabilities near 0." : ".") + " Shaded rows are highlighted.");
@@ -637,23 +607,21 @@
   var Ps = { mu: 10, x: 6, area: "eq" };
   var pCtx = setup($("p-cv"));
   function pTop() { return Math.max(10, Math.ceil(Ps.mu + 4 * Math.sqrt(Ps.mu)) + 2); }
-  function pLimit() { return Math.ceil(Ps.mu + 12 * Math.sqrt(Ps.mu) + 40); }
   function renderP(force) {
     var s = Ps, pmf = function (x) { return poisPmf(x, s.mu); };
     var top = pTop(), hi = Math.max(top, Math.min(s.x + 1, 300));
     setField($("p-mu"), plain(s.mu, 4), force); $("p-mu-r").value = Math.min(s.mu, 30);
     $("p-x-r").max = top;
     setField($("p-x"), String(s.x), force); $("p-x-r").value = Math.min(s.x, top);
-    var rg = discRange(s.area, s.x, Infinity), a = rg[0], b = rg[1];
-    var prob = a > b ? 0 : sumPmf(pmf, a, b === Infinity ? Math.max(a, pLimit()) : b);
+    var rg = discRange(s.area, s.x), a = rg[0], b = rg[1];
+    var prob = sumPmf(pmf, a, b);
     var stmt = "P(X " + SYM[s.area] + " " + s.x + ") = " + fp(prob);
     $("p-ans").textContent = stmt;
     drawBars($("p-cv"), pCtx, 0, hi, pmf, a, b, "Number of occurrences (x)");
     var desc = "Poisson distribution with an expected number of occurrences μ = " + plain(s.mu, 4) +
-      ". The horizontal axis shows the number of occurrences from 0 to " + hi + ". " + shadedText(a, b, Infinity) + " " + stmt + ".";
+      ". The horizontal axis shows the number of occurrences from 0 to " + hi + ". " + shadedText(a, b) + " " + stmt + ".";
     $("p-desc").textContent = desc; $("p-cv").setAttribute("aria-label", desc);
     $("p-mean").textContent = nice(s.mu, 4); $("p-var").textContent = nice(s.mu, 4); $("p-sd").textContent = nice(Math.sqrt(s.mu), 4);
-    $("p-comp").textContent = fp(1 - prob);
     if ($("p-det").open) {
       buildTable($("p-table"), 0, hi, pmf, a, b, 0,
         "μ = " + plain(s.mu, 4) + ". Rows shown: x = 0 to " + hi + "; larger values of x have probabilities near 0. Shaded rows are highlighted.");
@@ -678,129 +646,48 @@
   $("p-det").addEventListener("toggle", function () { renderP(false); });
 
   /* ---------- continuous panels (normal, t) ---------- */
-  var Ns = { z: 1.2, z2: -1.2, area: "left", typed: null };
+  var Ns = { z: 1.2, typed: null };
   var nCtx = setup($("n-cv"));
-  function nProb() {
-    var s = Ns;
-    if (s.area === "left") return normCdf(s.z);
-    if (s.area === "right") return normCdf(-s.z);
-    if (s.area === "middle") { var lo = Math.min(s.z, s.z2), hi = Math.max(s.z, s.z2); return normCdf(hi) - normCdf(lo); }
-    return 2 * normCdf(-Math.abs(s.z));
-  }
   function renderN(force) {
-    var s = Ns, prob = nProb(), zs = nice(s.z, 4), stmt, regions, marks, shade;
-    var lo = Math.min(s.z, s.z2), hi = Math.max(s.z, s.z2), az = Math.abs(s.z);
-    $("n-z2-row").hidden = s.area !== "middle";
-    if (s.area === "left") {
-      stmt = "P(Z ≤ " + zs + ")"; regions = [[-99, s.z]]; marks = [{ v: s.z, text: "z = " + zs }];
-      shade = "The area under the curve to the left of z = " + zs + " is shaded.";
-    } else if (s.area === "right") {
-      stmt = "P(Z ≥ " + zs + ")"; regions = [[s.z, 99]]; marks = [{ v: s.z, text: "z = " + zs }];
-      shade = "The area under the curve to the right of z = " + zs + " is shaded.";
-    } else if (s.area === "middle") {
-      stmt = "P(" + nice(lo, 4) + " ≤ Z ≤ " + nice(hi, 4) + ")"; regions = [[lo, hi]];
-      marks = [{ v: lo, text: "z = " + nice(lo, 4) }, { v: hi, text: "z = " + nice(hi, 4) }];
-      shade = "The area under the curve between z = " + nice(lo, 4) + " and z = " + nice(hi, 4) + " is shaded.";
-    } else {
-      stmt = "P(Z ≤ " + nice(-az, 4) + ") + P(Z ≥ " + nice(az, 4) + ")"; regions = [[-99, -az], [az, 99]];
-      marks = [{ v: -az, text: "z = " + nice(-az, 4) }, { v: az, text: "z = " + nice(az, 4) }];
-      shade = "The two tails, to the left of z = " + nice(-az, 4) + " and to the right of z = " + nice(az, 4) + ", are shaded.";
-    }
-    stmt += " = " + fp(prob);
+    var s = Ns, prob = normCdf(s.z), zs = nice(s.z, 4);
+    var stmt = "P(Z ≤ " + zs + ") = " + fp(prob);
     setField($("n-z"), plain(s.z, 4), force); $("n-z-r").value = clamp(s.z, -4, 4);
-    setField($("n-z2"), plain(s.z2, 4), force); $("n-z2-r").value = clamp(s.z2, -4, 4);
     setField($("n-p"), s.typed !== null ? String(s.typed) : fp(prob), force); $("n-p-r").value = clamp(prob, 0.001, 0.999);
     $("n-ans").textContent = stmt;
-    drawCurve($("n-cv"), nCtx, { min: -4, max: 4, pdf: normPdf, regions: regions, marks: marks, axis: "z score (standard deviations from the mean)" });
-    var desc = "Standard normal curve with the horizontal axis labeled from −4 to 4. " + shade + " The shaded area is " + fp(prob) + ".";
+    drawCurve($("n-cv"), nCtx, { min: -4, max: 4, pdf: normPdf, regions: [[-99, s.z]], marks: [{ v: s.z, text: "z = " + zs }], axis: "z score (standard deviations from the mean)" });
+    var desc = "Standard normal curve with the horizontal axis labeled from −4 to 4. The area under the curve to the left of z = " + zs + " is shaded. The shaded area is " + fp(prob) + ".";
     $("n-desc").textContent = desc; $("n-cv").setAttribute("aria-label", desc);
-    $("n-zl").textContent = zs; $("n-zr").textContent = zs;
-    $("n-left").textContent = fp(normCdf(s.z)); $("n-right").textContent = fp(normCdf(-s.z));
-    $("n-comp").textContent = fp(1 - prob);
-    $("n-note").innerHTML = s.area === "middle"
-      ? "Change the probability and the two <em>z</em> scores move to −<em>z</em> and <em>z</em>, the symmetric interval with that area."
-      : "Change the probability and the <em>z</em> score moves to match it.";
   }
-  function nFromProb(p) {
-    if (p === null) return;
-    p = clamp(p, 1e-9, 1 - 1e-9);
-    var s = Ns;
-    if (s.area === "left") s.z = normInv(p);
-    else if (s.area === "right") s.z = -normInv(p);
-    else if (s.area === "middle") { s.z = normInv((1 + p) / 2); s.z2 = -s.z; }
-    else s.z = -normInv(p / 2);
-  }
+  function nFromProb(p) { if (p !== null) Ns.z = normInv(clamp(p, 1e-9, 1 - 1e-9)); }
   $("n-z").addEventListener("input", function () { var v = num(this); if (v === null) return; Ns.z = clamp(v, -10, 10); Ns.typed = null; renderN(false); });
   $("n-z-r").addEventListener("input", function () { Ns.z = num(this); Ns.typed = null; renderN(false); });
-  $("n-z2").addEventListener("input", function () { var v = num(this); if (v === null) return; Ns.z2 = clamp(v, -10, 10); Ns.typed = null; renderN(false); });
-  $("n-z2-r").addEventListener("input", function () { Ns.z2 = num(this); Ns.typed = null; renderN(false); });
   $("n-p").addEventListener("input", function () { var v = num(this); if (v === null || v <= 0 || v >= 1) return; nFromProb(v); Ns.typed = this.value; renderN(false); });
   $("n-p-r").addEventListener("input", function () { nFromProb(num(this)); Ns.typed = null; renderN(false); });
-  ["n-z", "n-z2", "n-p"].forEach(function (id) { $(id).addEventListener("change", function () { Ns.typed = null; renderN(true); }); });
-  document.querySelectorAll('input[name="n-area"]').forEach(function (r) {
-    r.addEventListener("change", function () {
-      Ns.area = r.value; Ns.typed = null;
-      if (r.value === "middle") Ns.z2 = -Ns.z;
-      renderN(true);
-    });
-  });
+  ["n-z", "n-p"].forEach(function (id) { $(id).addEventListener("change", function () { Ns.typed = null; renderN(true); }); });
 
-  var Ts = { t: 1.2, df: 10, area: "right", typed: null };
+  var Ts = { t: 1.2, df: 10, typed: null };
   var tCtx = setup($("t-cv"));
-  function tProb(cdf) {
-    var s = Ts, at = Math.abs(s.t);
-    if (s.area === "left") return cdf(s.t);
-    if (s.area === "right") return cdf(-s.t);
-    if (s.area === "middle") return 1 - 2 * cdf(-at);
-    return 2 * cdf(-at);
-  }
   function renderT(force) {
-    var s = Ts, cdf = function (v) { return tCdf(v, s.df); }, prob = tProb(cdf);
-    var ts = nice(s.t, 4), at = Math.abs(s.t), stmt, regions, marks, shade;
-    if (s.area === "left") {
-      stmt = "P(T ≤ " + ts + ")"; regions = [[-9999, s.t]]; marks = [{ v: s.t, text: "t = " + ts }];
-      shade = "The area under the curve to the left of t = " + ts + " is shaded.";
-    } else if (s.area === "right") {
-      stmt = "P(T ≥ " + ts + ")"; regions = [[s.t, 9999]]; marks = [{ v: s.t, text: "t = " + ts }];
-      shade = "The area under the curve to the right of t = " + ts + " is shaded.";
-    } else if (s.area === "middle") {
-      stmt = "P(" + nice(-at, 4) + " ≤ T ≤ " + nice(at, 4) + ")"; regions = [[-at, at]];
-      marks = [{ v: -at, text: "t = " + nice(-at, 4) }, { v: at, text: "t = " + nice(at, 4) }];
-      shade = "The area under the curve between t = " + nice(-at, 4) + " and t = " + nice(at, 4) + " is shaded.";
-    } else {
-      stmt = "P(T ≤ " + nice(-at, 4) + ") + P(T ≥ " + nice(at, 4) + ")"; regions = [[-9999, -at], [at, 9999]];
-      marks = [{ v: -at, text: "t = " + nice(-at, 4) }, { v: at, text: "t = " + nice(at, 4) }];
-      shade = "The two tails, to the left of t = " + nice(-at, 4) + " and to the right of t = " + nice(at, 4) + ", are shaded.";
-    }
-    stmt += " = " + fp(prob);
+    var s = Ts, prob = tCdf(s.t, s.df), ts = nice(s.t, 4);
+    var stmt = "P(T ≤ " + ts + ") = " + fp(prob);
     setField($("t-t"), plain(s.t, 4), force); $("t-t-r").value = clamp(s.t, -6, 6);
     setField($("t-df"), String(s.df), force); $("t-df-r").value = Math.min(s.df, 100);
     setField($("t-p"), s.typed !== null ? String(s.typed) : fp(prob), force); $("t-p-r").value = clamp(prob, 0.001, 0.999);
     $("t-ans").textContent = stmt;
     var showZ = $("t-norm").checked;
     drawCurve($("t-cv"), tCtx, {
-      min: -6, max: 6, pdf: function (v) { return tPdf(v, s.df); }, regions: regions, marks: marks,
+      min: -6, max: 6, pdf: function (v) { return tPdf(v, s.df); }, regions: [[-9999, s.t]], marks: [{ v: s.t, text: "t = " + ts }],
       axis: "t value", overlay: showZ ? normPdf : null,
       legend: showZ ? [{ color: MAROON, text: "t distribution, df = " + s.df }, { color: MUTED, dash: true, text: "standard normal" }] : [{ color: MAROON, text: "t distribution, df = " + s.df }]
     });
     var desc = "t distribution with " + s.df + (s.df === 1 ? " degree" : " degrees") + " of freedom, with the horizontal axis labeled from −6 to 6. " +
-      shade + " The shaded area is " + fp(prob) + "." + (showZ ? " A dashed standard normal curve is drawn for comparison; it is taller in the middle and thinner in the tails." : "");
+      "The area under the curve to the left of t = " + ts + " is shaded. The shaded area is " + fp(prob) + "." +
+      (showZ ? " A dashed standard normal curve is drawn for comparison; it is taller in the middle and thinner in the tails." : "");
     $("t-desc").textContent = desc; $("t-cv").setAttribute("aria-label", desc);
-    $("t-tl").textContent = ts; $("t-tr").textContent = ts;
-    $("t-left").textContent = fp(cdf(s.t)); $("t-right").textContent = fp(cdf(-s.t));
-    $("t-comp").textContent = fp(1 - prob);
-    $("t-zarea").textContent = fp(tProb(normCdf));
+    $("t-zbox").hidden = !showZ;
+    $("t-tl").textContent = ts; $("t-zarea").textContent = fp(normCdf(s.t));
   }
-  function tFromProb(p) {
-    if (p === null) return;
-    p = clamp(p, 1e-9, 1 - 1e-9);
-    var s = Ts;
-    if (s.area === "left") s.t = tInv(p, s.df);
-    else if (s.area === "right") s.t = -tInv(p, s.df);
-    else if (s.area === "middle") s.t = -tInv((1 - p) / 2, s.df);
-    else s.t = -tInv(p / 2, s.df);
-    s.t = clamp(s.t, -1000, 1000);
-  }
+  function tFromProb(p) { if (p !== null) Ts.t = clamp(tInv(clamp(p, 1e-9, 1 - 1e-9), Ts.df), -1000, 1000); }
   $("t-t").addEventListener("input", function () { var v = num(this); if (v === null) return; Ts.t = clamp(v, -1000, 1000); Ts.typed = null; renderT(false); });
   $("t-t-r").addEventListener("input", function () { Ts.t = num(this); Ts.typed = null; renderT(false); });
   $("t-df").addEventListener("input", function () { var v = num(this); if (v === null || v < 1) return; Ts.df = clamp(Math.round(v), 1, 1000); Ts.typed = null; renderT(false); });
@@ -809,9 +696,6 @@
   $("t-p-r").addEventListener("input", function () { tFromProb(num(this)); Ts.typed = null; renderT(false); });
   ["t-t", "t-df", "t-p"].forEach(function (id) { $(id).addEventListener("change", function () { Ts.typed = null; renderT(true); }); });
   $("t-norm").addEventListener("change", function () { renderT(false); });
-  document.querySelectorAll('input[name="t-area"]').forEach(function (r) {
-    r.addEventListener("change", function () { Ts.area = r.value; Ts.typed = null; renderT(true); });
-  });
 
   /* ---------- tabs, rounding, start-up ---------- */
   var NAMES = ["binomial", "poisson", "normal", "t"];
