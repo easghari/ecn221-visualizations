@@ -18,5 +18,6 @@ Self-contained HTML visualizations for ECN 221 Business Statistics (Arizona Stat
 - `regression-explorer.html` — Simple Regression: From the Population to the Sample
 - `distributions-explorer.html` — Distribution Tables: Binomial, Poisson, Normal and t (probability calculator that replaces the printed tables)
 - `mini-books/` — one HTML mini-book per chapter (chapters 1–10 and 14) that prepares students for that chapter's Reinforcement Sets; `mini-books/index.html` lists them
+- `fun-with-statistics/` — short narrated cartoons (course trailer, the Monty Hall problem, and later episodes), one folder per episode; `fun-with-statistics/index.html` lists them
 
 Each file is standalone (no external dependencies). Published with GitHub Pages.
