@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The umbrella and the ice cream</title>
+<meta name="description" content="A 73-second narrated paper-cutout cartoon about covariance: an ice cream seller and an umbrella seller whose wild incomes cancel when they share one shop.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Lilita+One&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* layout: one column, the stage first, reading matter underneath at ~65ch */
+  --bg:#eef1f4; --ink:#1b2230; --muted:#566173; --card:#ffffff; --line:#d3d9e2; --accent:#17696a;
+  --display:"Lilita One","Arial Black",Impact,sans-serif;
+  --body:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){--bg:#131820;--ink:#e8ecf2;--muted:#9da8b8;--card:#1c232e;--line:#2d3644;--accent:#62c6c1;color-scheme:dark}
+}
+:root[data-theme="dark"]{--bg:#131820;--ink:#e8ecf2;--muted:#9da8b8;--card:#1c232e;--line:#2d3644;--accent:#62c6c1;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.55}
+main{max-width:1040px;margin:0 auto;padding:28px 16px 64px;display:flex;flex-direction:column;gap:28px}
+header p{margin:0}
+.kicker{font-size:.85rem;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);font-weight:700}
+h1{font-family:var(--display);font-weight:400;font-size:clamp(2rem,5vw,3rem);line-height:1.05;margin:.15em 0 .25em;text-wrap:balance}
+h2{font-family:var(--display);font-weight:400;font-size:1.45rem;margin:0 0 .5em;text-wrap:balance}
+.lede{color:var(--muted);max-width:65ch}
+
+.player{background:#0e1118;border-radius:14px;overflow:hidden;border:1px solid var(--line)}
+.stagewrap{position:relative}
+svg#stage{display:block;width:100%;height:auto;background:#22305a}
+svg#stage text{font-family:var(--display)}
+svg#stage text.bodyf{font-family:var(--body);font-weight:700}
+.overlay{position:absolute;inset:0;display:flex;align-items:flex-end;justify-content:center;padding-bottom:5%;background:linear-gradient(transparent 55%,rgba(10,12,20,.55));border:0;cursor:pointer;width:100%;font:inherit}
+.overlay span{font-family:var(--display);font-size:clamp(1.1rem,3vw,1.7rem);background:#e8b23a;color:#1c1a22;padding:.45em 1.1em;border-radius:999px;box-shadow:4px 5px 0 rgba(0,0,0,.35)}
+.overlay[hidden]{display:none}
+.caption{min-height:4.2em;padding:10px 16px;color:#f4ead2;font-size:clamp(1rem,2.3vw,1.25rem);text-align:center;display:flex;align-items:center;justify-content:center;text-wrap:balance}
+.caption.off{visibility:hidden;min-height:0;height:0;padding:0}
+.bar{height:6px;background:#2a3142}
+.bar i{display:block;height:100%;width:0;background:#e8b23a}
+.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 12px;background:#171c27}
+.controls button{font:inherit;font-weight:700;color:#f4ead2;background:#2a3142;border:1px solid #3a4359;border-radius:8px;padding:.4em .8em;cursor:pointer;min-height:40px}
+.controls button:hover{background:#353e54}
+.controls button[aria-pressed="true"]{background:#e8b23a;color:#1c1a22;border-color:#e8b23a}
+.controls .dots{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
+.controls .dots button{min-width:40px;padding:.4em 0}
+.controls .dots button.cur{background:#f4ead2;color:#1c1a22}
+button:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid #62c6c1;outline-offset:2px}
+.time{color:#aab3c5;font-variant-numeric:tabular-nums;font-size:.9rem;padding:0 4px}
+.note{color:#f0b9a8;font-size:.9rem;padding:0 12px 10px;background:#171c27;margin:0}
+.note[hidden]{display:none}
+.player:fullscreen{display:flex;flex-direction:column;justify-content:center;border-radius:0;border:0}
+.player:fullscreen svg#stage{max-height:78vh}
+
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px}
+section.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px 22px}
+section.card p,section.card li{max-width:65ch}
+section.card ul,section.card ol{padding-left:1.2em;margin:.4em 0 0}
+section.card li{margin:.45em 0}
+.transcript p{margin:.7em 0}
+.transcript b{color:var(--accent)}
+.credit{color:var(--muted);font-size:.9rem;margin:0}
+
+/* inside an iframe (for example a Canvas page) show only the player */
+.embedded,.embedded body{height:100%;overflow:hidden;background:#0e1118}
+.embedded header{display:none}
+.embedded main{height:100%;padding:0;max-width:none;gap:0}
+.embedded .player{height:100%;display:flex;flex-direction:column;border-radius:0;border:0}
+.embedded .stagewrap{flex:1 1 auto;min-height:0}
+.embedded svg#stage{position:absolute;inset:0;width:100%;height:100%;background:#0e1118}
+.embedded .overlay{background:none}
+.embedded .caption{min-height:3.4em;padding:6px 12px;font-size:clamp(.95rem,2.2vw,1.15rem)}
+.embedded .controls{padding:8px 10px;gap:6px}
+.embedded .controls button{min-height:36px;padding:.3em .7em}
+.embedded .controls .dots button{min-width:34px;padding:.3em 0}
+/* ---------- cutout animation ---------- */
+.scene{display:none}
+.scene.cur{display:block}
+.fx{transform-box:fill-box;transform-origin:center;transition:transform .36s steps(5,end),opacity .12s linear}
+.pop{opacity:0;transform:scale(.15) rotate(-12deg)} .pop.on{opacity:1;transform:none}
+.drop{opacity:0;transform:translateY(-760px)} .drop.on{opacity:1;transform:none}
+.left{opacity:0;transform:translateX(-640px)} .left.on{opacity:1;transform:none}
+.right{opacity:0;transform:translateX(640px)} .right.on{opacity:1;transform:none}
+.up{opacity:0;transform:translateY(520px)} .up.on{opacity:1;transform:none}
+.fade{opacity:0} .fade.on{opacity:1}
+.grow{transform:scaleY(0);transform-origin:50% 100%;transition:transform .8s steps(7,end)} .grow.on{transform:none}
+.door .panel{transform-box:fill-box;transform-origin:0% 50%;transition:transform .45s steps(4,end)}
+.door.on .panel{transform:scaleX(.08)}
+.arm{transform-box:fill-box;transform-origin:50% 10%;transform:rotate(var(--rest,0deg));transition:transform .3s steps(3,end)}
+.arm.on{transform:rotate(var(--a))}
+.mouth{transform-box:fill-box;transform-origin:center}
+.talk.on .mouth{animation:flap .26s steps(2,end) infinite}
+.wob{transform-box:fill-box;transform-origin:50% 100%;animation:wob 1.3s steps(2,end) infinite}
+.pulse.on{animation:pulse .7s steps(2,end) infinite}
+@keyframes flap{50%{transform:scaleY(3.4) scaleX(.8)}}
+@keyframes wob{50%{transform:rotate(1.4deg)}}
+@keyframes pulse{50%{opacity:.25}}
+.paused .wob,.paused .talk.on .mouth,.paused .pulse.on{animation-play-state:paused}
+@media (prefers-reduced-motion: reduce){.wob{animation:none}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <p class="kicker">Fun with statistics · Covariance</p>
+  <h1>The umbrella and the ice cream</h1>
+  <p class="lede">Two incomes that swing wildly. One shop that never does.</p>
+</header>
+
+<div class="player" id="player">
+  <div class="stagewrap">
+    <svg id="stage" viewBox="0 0 1280 720" role="img" aria-label="Paper-cutout cartoon in which an ice cream seller and an umbrella seller combine their shops and their incomes stop swinging. The narration is given in the captions below."></svg>
+    <button class="overlay" id="overlay" type="button"><span id="overlaytxt">Play episode</span></button>
+  </div>
+  <div class="bar" aria-hidden="true"><i id="prog"></i></div>
+  <div class="caption" id="caption"></div>
+  <div class="controls">
+    <button type="button" id="bplay">Play</button>
+    <button type="button" id="brestart">Restart</button>
+    <button type="button" id="bcc" aria-pressed="true">Captions</button>
+    <button type="button" id="bfs">Full screen</button>
+    <span class="time" id="time">0:00 / 1:13</span>
+    <div class="dots" id="dots" role="group" aria-label="Jump to scene"></div>
+  </div>
+  <p class="note" id="note" hidden>The narration audio could not be played here, so the episode is running silently with captions.</p>
+  <audio id="aud" preload="auto"></audio>
+</div>
+
+</main>
+
+<script>
+(function(){
+"use strict";
+try{if(window.self!==window.top)document.documentElement.classList.add("embedded");}catch(e){document.documentElement.classList.add("embedded");}
+var P={navy:"#22305a",teal:"#1f7a78",mustard:"#e8b23a",tomato:"#d9482b",cream:"#f4ead2",ink:"#1c1a22",pink:"#e58aa2",green:"#5b9a4a",brass:"#b98a2f",wood:"#4a3426"};
+function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;var t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function A(on,off){return (on!=null?' data-on="'+on+'"':'')+(off!=null?' data-off="'+off+'"':'')}
+
+/* ---------- cutout parts ---------- */
+function arm(side,c,skin,a){
+  var x=side*66-13, rest=(a&&a.rest!=null)?a.rest:side*-6, to=(a&&a.a!=null)?a.a:rest;
+  return '<g class="arm" style="--rest:'+rest+'deg;--a:'+to+'deg"'+(a?A(a.on,a.off):'')+'><rect x="'+x+'" y="-190" width="26" height="92" rx="13" fill="'+c+'"/><circle cx="'+(x+13)+'" cy="-94" r="15" fill="'+skin+'"/></g>';
+}
+function hair(type,c){
+  if(type==="flat") return '<path d="M-66,-266 L-66,-292 Q-66,-330 -28,-330 L28,-330 Q66,-330 66,-292 L66,-266 Q40,-292 0,-292 Q-40,-292 -66,-266Z" fill="'+c+'"/>';
+  if(type==="side") return '<path d="M-66,-262 L-66,-296 Q-66,-332 -24,-332 L34,-332 Q68,-330 66,-286 L66,-270 Q30,-300 -30,-296 Q-52,-292 -66,-262Z" fill="'+c+'"/>';
+  if(type==="bob") return '<path d="M-66,-250 L-66,-292 Q-66,-332 -28,-332 L28,-332 Q66,-332 66,-292 L66,-250 Q52,-296 0,-298 Q-52,-296 -66,-250Z" fill="'+c+'"/>';
+  if(type==="wild") return '<polygon points="-70,-250 -92,-272 -70,-282 -94,-306 -64,-308 -74,-338 -42,-326 -36,-352 -12,-330 6,-356 20,-330 46,-348 48,-322 80,-330 68,-304 96,-296 70,-280 90,-262 68,-256 62,-296 0,-304 -62,-296" fill="'+c+'"/>';
+  if(type==="curly"){var s='';for(var i=-3;i<=3;i++)s+='<circle cx="'+(i*20)+'" cy="'+(-318+Math.abs(i)*6)+'" r="18" fill="'+c+'"/>';return s;}
+  return '';
+}
+function person(o){
+  var s=o.s||1, skin=o.skin||"#f0c9a0", ink=P.ink, h='';
+  h+='<g transform="translate('+o.x+','+o.y+') scale('+s+')">';
+  if(o.wrap) h+='<g class="fx '+o.wrap.c+'"'+A(o.wrap.on,o.wrap.off)+' style="transition-delay:'+(o.wrap.d||0)+'s">';
+  h+='<g class="wob" style="animation-delay:-'+((o.x%7)/5)+'s"><g filter="url(#rough)">';
+  if(o.hairType==="bob") h+='<rect x="-76" y="-334" width="152" height="170" rx="52" fill="'+o.hair+'"/>';
+  h+='<rect x="-40" y="-58" width="32" height="58" fill="'+(o.pants||"#2f3550")+'"/><rect x="8" y="-58" width="32" height="58" fill="'+(o.pants||"#2f3550")+'"/>';
+  h+='<ellipse cx="-28" cy="0" rx="24" ry="10" fill="'+ink+'"/><ellipse cx="28" cy="0" rx="24" ry="10" fill="'+ink+'"/>';
+  h+='<rect x="-60" y="-196" width="120" height="146" rx="24" fill="'+o.shirt+'"/>'+(o.body||'');
+  h+='</g>';
+  h+=arm(-1,o.shirt,skin,o.armL)+arm(1,o.shirt,skin,o.armR);
+  h+='<circle cx="-58" cy="-180" r="5" fill="'+P.brass+'"/><circle cx="58" cy="-180" r="5" fill="'+P.brass+'"/>';
+  h+='<g filter="url(#rough)"><rect x="-62" y="-320" width="124" height="130" rx="40" fill="'+skin+'"/>'+hair(o.hairType,o.hair||ink)+'</g>';
+  h+='<circle cx="-24" cy="-262" r="7" fill="'+ink+'"/><circle cx="24" cy="-262" r="7" fill="'+ink+'"/>';
+  if(o.glasses) h+='<g fill="none" stroke="'+ink+'" stroke-width="5"><circle cx="-24" cy="-262" r="18"/><circle cx="24" cy="-262" r="18"/><path d="M-6,-262 L6,-262"/></g>';
+  if(o.angry) h+='<path d="M-40,-290 L-12,-278 M40,-290 L12,-278" stroke="'+ink+'" stroke-width="7" stroke-linecap="round"/>';
+  h+='<g class="talk"'+(o.talk?A(o.talk[0],o.talk[1]):'')+'>'+(o.angry?'<path class="mouth" d="M-16,-214 Q0,-230 16,-214" fill="none" stroke="'+ink+'" stroke-width="7" stroke-linecap="round"/>':'<ellipse class="mouth" cx="0" cy="-222" rx="13" ry="4" fill="'+ink+'"/>')+'</g>';
+  h+=(o.extra||'')+'</g>';
+  if(o.wrap) h+='</g>';
+  return h+'</g>';
+}
+function goat(x,y,s){
+  return '<g transform="translate('+x+','+y+') scale('+(s||1)+')"><g filter="url(#rough)">'+
+  '<rect x="-38" y="28" width="10" height="34" fill="#8a8172"/><rect x="-16" y="30" width="10" height="32" fill="#8a8172"/><rect x="14" y="30" width="10" height="32" fill="#8a8172"/><rect x="32" y="28" width="10" height="34" fill="#8a8172"/>'+
+  '<ellipse cx="0" cy="12" rx="50" ry="30" fill="#f6f1e4"/>'+
+  '<path d="M38,-52 L30,-78 L44,-58Z M58,-52 L70,-76 L62,-50Z" fill="#b9a983"/>'+
+  '<rect x="30" y="-56" width="40" height="50" rx="14" fill="#f6f1e4"/><path d="M40,-8 L50,14 L58,-8Z" fill="#d8cfb8"/><ellipse cx="24" cy="-42" rx="12" ry="6" fill="#d8cfb8"/></g>'+
+  '<circle cx="44" cy="-36" r="4" fill="'+P.ink+'"/><circle cx="60" cy="-36" r="4" fill="'+P.ink+'"/><path d="M46,-20 L58,-20" stroke="'+P.ink+'" stroke-width="3"/></g>';
+}
+function car(x,y,s){
+  return '<g transform="translate('+x+','+y+') scale('+(s||1)+')"><g filter="url(#rough)"><path d="M-88,20 L-88,-4 Q-82,-13 -56,-15 L-36,-42 Q-30,-48 -20,-48 L30,-48 Q40,-48 46,-42 L66,-15 Q88,-11 88,6 L88,20Z" fill="'+P.tomato+'"/>'+
+  '<path d="M-28,-38 L-4,-38 L-4,-17 L-44,-17Z M6,-38 L32,-38 L50,-17 L6,-17Z" fill="#bfe3ea"/>'+
+  '<circle cx="-48" cy="22" r="18" fill="'+P.ink+'"/><circle cx="50" cy="22" r="18" fill="'+P.ink+'"/></g><circle cx="-48" cy="22" r="7" fill="#c9c9c9"/><circle cx="50" cy="22" r="7" fill="#c9c9c9"/></g>';
+}
+function nope(x,y,r){return '<g transform="translate('+x+','+y+')" fill="none" stroke="'+P.tomato+'" stroke-width="'+(r/5)+'"><circle r="'+r+'"/><path d="M'+(-r*0.7)+','+(-r*0.7)+' L'+(r*0.7)+','+(r*0.7)+'"/></g>';}
+function door(x,y,n,o){
+  o=o||{};var w=o.w||170,h=o.h||300,c=o.c||P.tomato,s='';
+  s+='<g transform="translate('+x+','+y+')"><g filter="url(#rough)"><rect x="-8" y="-8" width="'+(w+16)+'" height="'+(h+8)+'" fill="'+P.wood+'"/><rect x="6" y="6" width="'+(w-12)+'" height="'+(h-6)+'" fill="#15131a"/></g>';
+  s+='<g transform="translate('+(w/2)+','+(h-72)+')">'+(o.inside||'')+'</g>';
+  s+='<g class="door"'+A(o.open)+'><g class="panel"><rect x="6" y="6" width="'+(w-12)+'" height="'+(h-6)+'" fill="'+c+'"/><rect x="24" y="26" width="'+(w-48)+'" height="'+(h*0.34)+'" fill="none" stroke="rgba(0,0,0,.2)" stroke-width="5"/><rect x="24" y="'+(h*0.5)+'" width="'+(w-48)+'" height="'+(h*0.4)+'" fill="none" stroke="rgba(0,0,0,.2)" stroke-width="5"/><circle cx="'+(w-30)+'" cy="'+(h*0.47)+'" r="8" fill="'+P.mustard+'"/></g></g>';
+  s+='<g transform="translate('+(w/2)+',-44)"><circle r="28" fill="'+P.cream+'" filter="url(#rough)"/><text y="13" text-anchor="middle" font-size="38" fill="'+P.ink+'">'+n+'</text></g>';
+  if(o.ring!=null) s+='<rect class="fx fade'+(o.pulse?' pulse':'')+'"'+A(o.ring,o.ringOff)+' x="-18" y="-18" width="'+(w+36)+'" height="'+(h+28)+'" fill="none" stroke="'+(o.ringC||P.mustard)+'" stroke-width="10"/>';
+  return s+'</g>';
+}
+function bubble(x,y,w,h,lines,o){
+  o=o||{};var fs=o.size||40,tx=o.tx||0,dir=o.dir||1,L=[].concat(lines),fill=o.fill||P.cream,t='';
+  for(var i=0;i<L.length;i++) t+='<text x="0" y="'+((i-(L.length-1)/2)*fs*1.12+fs*0.35)+'" text-anchor="middle" font-size="'+fs+'" fill="'+(o.ink||P.ink)+'">'+L[i]+'</text>';
+  var tail=o.tail===false?'':(o.thought?'<circle cx="'+tx+'" cy="'+(h/2+16)+'" r="11" fill="'+fill+'"/><circle cx="'+(tx-dir*12)+'" cy="'+(h/2+38)+'" r="6" fill="'+fill+'"/>':'<path d="M'+(tx-20)+','+(h/2-6)+' L'+(tx+20)+','+(h/2-6)+' L'+(tx-dir*8)+','+(h/2+36)+'Z" fill="'+fill+'"/>');
+  return '<g transform="translate('+x+','+y+') rotate('+(o.rot||0)+')"><g class="fx pop"'+A(o.on,o.off)+'><g filter="url(#rough)"><rect x="'+(-w/2)+'" y="'+(-h/2)+'" width="'+w+'" height="'+h+'" rx="'+(o.rx==null?28:o.rx)+'" fill="'+fill+'"/>'+tail+'</g>'+t+(o.extra||'')+'</g></g>';
+}
+function tag(x,y,txt,o){
+  o=o||{};var r=o.r||44;
+  return '<g transform="translate('+x+','+y+')"><g class="fx pop"'+A(o.on,o.off)+'><circle r="'+r+'" fill="'+(o.fill||P.mustard)+'" filter="url(#rough)"/><text y="'+(r*0.3)+'" text-anchor="middle" font-size="'+(o.size||40)+'" fill="'+(o.ink||P.ink)+'">'+txt+'</text>'+(o.sub?'<text y="'+(r+34)+'" text-anchor="middle" font-size="24" fill="'+(o.subInk||P.ink)+'">'+o.sub+'</text>':'')+'</g></g>';
+}
+function txt(x,y,s,size,fill,o){o=o||{};return '<g transform="translate('+x+','+y+') rotate('+(o.rot||0)+')"><text class="'+(o.c||'')+(o.fx?' fx '+o.fx:'')+'"'+A(o.on,o.off)+' text-anchor="'+(o.anchor||'middle')+'" font-size="'+size+'" fill="'+fill+'">'+s+'</text></g>';}
+function stamp(x,y,rot,on,d,label,w){
+  w=w||340;return '<g transform="translate('+x+','+y+') rotate('+rot+')"><g class="fx pop"'+A(on)+' style="transition-delay:'+(d||0)+'s"><rect x="'+(-w/2)+'" y="-58" width="'+w+'" height="116" fill="'+P.cream+'" filter="url(#rough)"/><rect x="'+(-w/2+12)+'" y="-46" width="'+(w-24)+'" height="92" fill="none" stroke="'+P.tomato+'" stroke-width="9"/><text y="30" text-anchor="middle" font-size="84" fill="'+P.tomato+'">'+(label||'WRONG')+'</text></g></g>';
+}
+function envelope(x,y,rot,s,cls,on,d){
+  return '<g transform="translate('+x+','+y+') rotate('+rot+') scale('+(s||1)+')"><g class="fx '+cls+'"'+A(on)+' style="transition-delay:'+(d||0)+'s;transition-duration:.5s"><rect x="-42" y="-27" width="84" height="54" fill="#fbf6e9" stroke="#b9ad92" stroke-width="2"/><path d="M-42,-27 L0,6 L42,-27" fill="none" stroke="#b9ad92" stroke-width="3"/><rect x="22" y="-21" width="13" height="15" fill="'+P.tomato+'"/></g></g>';
+}
+function cap(x,y,on,d){return '<g transform="translate('+x+','+y+')"><g class="fx pop"'+A(on)+' style="transition-delay:'+d+'s"><path d="M-34,0 L0,-16 L34,0 L0,16Z" fill="'+P.ink+'"/><rect x="-16" y="6" width="32" height="16" fill="'+P.ink+'"/><path d="M26,2 L26,24" stroke="'+P.mustard+'" stroke-width="4"/><circle cx="26" cy="26" r="5" fill="'+P.mustard+'"/></g></g>';}
+function bg(c){return '<rect width="1280" height="720" fill="'+c+'"/>';}
+
+var HOST={skin:"#e9b98c",shirt:P.mustard,pants:"#3a2f4a",hair:"#2a2230",hairType:"side",body:'<path d="M-14,-196 L0,-150 L14,-196Z" fill="'+P.cream+'"/><path d="M-12,-176 L0,-168 L12,-176 L12,-160 L0,-168 L-12,-160Z" fill="'+P.tomato+'"/>'};
+var YOU={skin:"#c98f62",shirt:"#6a4fa3",pants:"#2f3550",hair:"#1c1a22",hairType:"curly"};
+var MAR={skin:"#f3d2b3",shirt:P.pink,hair:"#5a3320",hairType:"bob"};
+function mix(a,b){var o={},k;for(k in a)o[k]=a[k];for(k in b)o[k]=b[k];return o;}
+
+/* ---------- scenes ---------- */
+var S=[];
+function pill(x,y,w,s,o){o=o||{};var hh=o.h||70;return '<g transform="translate('+x+','+y+') rotate('+(o.rot||0)+')"><g class="fx pop"'+A(o.on==null?0:o.on,o.off)+' style="transition-delay:'+(o.d||0)+'s"><rect x="'+(-w/2)+'" y="'+(-hh/2)+'" width="'+w+'" height="'+hh+'" rx="'+(o.rx==null?hh/2:o.rx)+'" fill="'+(o.fill||P.cream)+'" filter="url(#rough)"/><text y="'+((o.size||34)*0.36)+'" text-anchor="middle" font-size="'+(o.size||34)+'" fill="'+(o.ink||P.ink)+'">'+s+'</text></g></g>';}
+function wrap(cls,on,d,inner,off){return '<g class="fx '+cls+'"'+A(on,off)+' style="transition-delay:'+(d||0)+'s">'+inner+'</g>';}
+function banner(s,w,f,on,y){return '<g transform="translate(640,'+(y||70)+') rotate(-1.5)"><g class="fx pop"'+A(on==null?0:on)+'><rect x="'+(-w/2)+'" y="-42" width="'+w+'" height="84" fill="'+(f||P.tomato)+'" filter="url(#rough)"/><text y="18" text-anchor="middle" font-size="50" fill="'+P.cream+'">'+s+'</text></g></g>';}
+function plate(x,s,on,y,w){return pill(x,y||690,w||230,s,{on:on,fill:P.ink,ink:P.cream,size:30,h:50,rx:8});}
+var IC=P.pink,UC="#2b6f8f",W=[1,0,1,1,0,1,0,0];
+var SUNNY={skin:"#f0c9a0",shirt:P.pink,pants:"#3a2f4a",hair:"#d9a520",hairType:"bob"};
+var GALE={skin:"#8d5a3b",shirt:UC,pants:"#2f3550",hair:"#1c1a22",hairType:"curly"};
+function cone(x,y,s){return '<g transform="translate('+x+','+y+') scale('+(s||1)+')"><g filter="url(#rough)"><path d="M-28,0 L28,0 L0,84Z" fill="#c98f4a"/><circle cx="0" cy="-16" r="32" fill="'+P.pink+'"/><circle cx="0" cy="-54" r="25" fill="'+P.cream+'"/></g><circle cx="0" cy="-82" r="8" fill="'+P.tomato+'"/></g>';}
+function umb(x,y,s,c){return '<g transform="translate('+x+','+y+') scale('+(s||1)+')"><path d="M0,-10 V78 q0,18 -18,18" fill="none" stroke="'+P.wood+'" stroke-width="8" stroke-linecap="round"/><g filter="url(#rough)"><path d="M-84,0 Q-80,-74 0,-78 Q80,-74 84,0 Q63,-18 42,0 Q21,-18 0,0 Q-21,-18 -42,0 Q-63,-18 -84,0Z" fill="'+(c||UC)+'"/></g></g>';}
+function sunI(x,y,r){return '<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+P.mustard+'"/>';}
+function rainI(x,y,r){return '<path d="M'+x+','+(y-r)+' q'+r+','+(r*1.3)+' 0,'+(r*1.9)+' q'+(-r)+','+(-r*0.6)+' 0,'+(-r*1.9)+'Z" fill="'+UC+'"/>';}
+function street(){return bg("#f2d9a6")+'<rect y="600" width="1280" height="120" fill="#b9ad92"/><rect y="590" width="1280" height="12" fill="'+P.cream+'"/>';}
+function chart(x,y,w,h,title){var s='<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+P.cream+'" filter="url(#rough)"/><text x="'+(x+w/2)+'" y="'+(y+46)+'" text-anchor="middle" font-size="30" fill="'+P.ink+'">'+title+'</text><path d="M'+(x+50)+','+(y+h-80)+' H'+(x+w-30)+'" stroke="'+P.ink+'" stroke-width="5"/>';
+  var bw=(w-110)/8;for(var i=0;i<8;i++){var c=x+60+bw*(i+0.5);s+=W[i]?sunI(c,y+h-44,15):rainI(c,y+h-44,12);}return s;}
+function bars(x,y,w,h,pick,col,on,lab){var bw=(w-110)/8,s='';for(var i=0;i<8;i++){if(W[i]!==pick)continue;var c=x+60+bw*(i+0.5),bh=h-190;s+='<g class="fx grow"'+A(on)+' style="transition-delay:'+(i*0.06)+'s"><rect x="'+(c-bw*0.34)+'" y="'+(y+h-82-bh)+'" width="'+(bw*0.68)+'" height="'+bh+'" fill="'+col+'"/></g>';if(lab)s+='<text class="fx pop"'+A(on)+' x="'+c+'" y="'+(y+h-92-bh)+'" text-anchor="middle" font-size="22" fill="'+P.ink+'">$200</text>';}return s;}
+function zeros(x,y,w,h,pick,on){var bw=(w-110)/8,s='';for(var i=0;i<8;i++){if(W[i]!==pick)continue;var c=x+60+bw*(i+0.5);s+='<text class="fx pop"'+A(on)+' x="'+c+'" y="'+(y+h-122)+'" text-anchor="middle" font-size="28" fill="'+P.tomato+'">$0</text>';}return s;}
+function zig(x,y,w,h,pick,on,col){var bw=(w-110)/8,p='';for(var i=0;i<8;i++){var c=x+60+bw*(i+0.5),yy=W[i]===pick?(y+110):(y+h-84);p+=(i?' L':'M')+c+','+yy;}return '<path class="fx fade"'+A(on)+' d="'+p+'" fill="none" stroke="'+col+'" stroke-width="7" stroke-linejoin="round" stroke-dasharray="14 8"/>';}
+
+// 1 — meet Sunny and Gale
+(function(){
+  var h=street()+'<circle cx="250" cy="130" r="64" fill="'+P.mustard+'"/><g fill="#8fa3b5"><ellipse cx="1010" cy="120" rx="120" ry="46"/><ellipse cx="940" cy="100" rx="70" ry="44"/><ellipse cx="1080" cy="96" rx="64" ry="40"/></g>';
+  for(var i=0;i<5;i++)h+=rainI(930+i*42,200+(i%2)*26,10);
+  h+=person(mix(SUNNY,{x:330,y:650,wrap:{c:'left',on:1},armR:{on:2,a:-150}}))+plate(330,'SUNNY',1,694,200)+wrap('pop',2,0.15,cone(424,392,1.0))+pill(330,250,280,'sells ice cream',{on:2,size:30,h:56});
+  h+=person(mix(GALE,{x:950,y:650,wrap:{c:'right',on:3},armL:{on:4,a:150}}))+plate(950,'GALE',3,694,200)+wrap('pop',4,0.15,umb(856,330,1.0))+pill(980,250,290,'sells umbrellas',{on:4,size:30,h:56}).replace('translate(980,250)','translate(1040,236)');
+  S.push(h);
+})();
+// 2 — Sunny's income
+(function(){
+  var X=470,Y=130,Wd=740,H=450,h=street();
+  h+=person(mix(SUNNY,{x:220,y:650}))+plate(220,'SUNNY',0,694,200)+cone(330,470,0.8);
+  h+=wrap('pop',1,0,chart(X,Y,Wd,H,'SUNNY’S INCOME, DAY BY DAY'))+bars(X,Y,Wd,H,1,IC,2,true)+zeros(X,Y,Wd,H,0,3)+zig(X,Y,Wd,H,1,4,P.ink);
+  h+=pill(840,640,330,'WILD SWINGS',{on:4,d:0.3,size:44,h:78,rx:10,fill:P.tomato,ink:P.cream,rot:-3});
+  S.push(h);
+})();
+// 3 — Gale's income
+(function(){
+  var X=470,Y=130,Wd=740,H=450,h=street();
+  h+=person(mix(GALE,{x:220,y:650}))+plate(220,'GALE',0,694,200)+umb(340,420,0.8);
+  h+=wrap('pop',1,0,chart(X,Y,Wd,H,'GALE’S INCOME, DAY BY DAY'))+bars(X,Y,Wd,H,0,UC,2,true)+zeros(X,Y,Wd,H,1,3)+zig(X,Y,Wd,H,0,4,P.ink);
+  h+=pill(840,640,420,'SAME WILD SWINGS',{on:4,d:0.3,size:44,h:78,rx:10,fill:P.tomato,ink:P.cream,rot:-3});
+  S.push(h);
+})();
+// 4 — one shop
+(function(){
+  var h=street(),i,st='';
+  h+=person(mix(SUNNY,{x:210,y:650}))+person(mix(GALE,{x:1070,y:650}));
+  h+='<g transform="translate(640,120)"><g class="fx pop"'+A(1,2)+'><circle r="52" fill="'+P.mustard+'" filter="url(#rough)"/><rect x="-18" y="46" width="36" height="24" fill="#8d95a0"/><text y="18" text-anchor="middle" font-size="54" fill="'+P.ink+'">!</text></g></g>';
+  for(i=0;i<8;i++)st+='<path d="M'+(400+i*60)+',250 h60 l8,70 q-34,26 -68,0Z" fill="'+(i%2?P.cream:P.tomato)+'"/>';
+  h+=wrap('drop',2,0,'<rect x="420" y="300" width="440" height="300" fill="'+P.cream+'" filter="url(#rough)"/><rect x="590" y="430" width="100" height="170" fill="'+P.wood+'"/><rect x="450" y="380" width="110" height="120" fill="#bfe3ea"/><rect x="720" y="380" width="110" height="120" fill="#bfe3ea"/>'+st+'<rect x="440" y="150" width="400" height="86" fill="'+P.navy+'" filter="url(#rough)"/><text x="640" y="208" text-anchor="middle" font-size="42" fill="'+P.cream+'">SUNNY &amp; GALE</text>');
+  h+=wrap('pop',3,0,cone(505,440,0.7))+wrap('pop',3,0.9,umb(775,420,0.6));
+  S.push(h);
+})();
+// 5 — the shop's income
+(function(){
+  var X=250,Y=110,Wd=780,H=470,h=street();
+  h+=wrap('pop',1,0,chart(X,Y,Wd,H,'THE SHOP’S INCOME, DAY BY DAY'))+bars(X,Y,Wd,H,1,IC,2)+bars(X,Y,Wd,H,0,UC,3);
+  h+='<g class="fx fade"'+A(4)+'><path d="M'+(X+50)+','+(Y+108)+' H'+(X+Wd-30)+'" stroke="'+P.ink+'" stroke-width="8"/></g>';
+  h+='<g class="fx pop"'+A(1)+'><rect x="1060" y="250" width="26" height="26" fill="'+IC+'"/><text x="1096" y="272" font-size="26" fill="'+P.ink+'">ice cream</text><rect x="1060" y="300" width="26" height="26" fill="'+UC+'"/><text x="1096" y="322" font-size="26" fill="'+P.ink+'">umbrellas</text></g>';
+  h+=pill(640,650,560,'$200. EVERY SINGLE DAY.',{on:4,d:0.3,size:42,h:80,rx:10,fill:P.green,ink:P.cream,rot:-2});
+  S.push(h);
+})();
+// 6 — negative covariance
+(function(){
+  var h=bg(P.navy),pa='',pb='',i,xs=[];
+  for(i=0;i<8;i++){var x=230+i*118;xs.push(x);pa+=(i?' L':'M')+x+','+(W[i]?300:460);pb+=(i?' L':'M')+x+','+(W[i]?460:300);}
+  h+='<path d="M170,480 H1120" stroke="'+P.cream+'" stroke-width="4" opacity=".5"/>';
+  h+=wrap('fade',1,0,'<path d="'+pa+'" fill="none" stroke="'+IC+'" stroke-width="9" stroke-linejoin="round"/><path d="'+pb+'" fill="none" stroke="#6fb3d6" stroke-width="9" stroke-linejoin="round"/>')+pill(150,300,180,'ice cream',{on:1,size:24,h:44,rx:8,fill:IC}).replace('translate(150,300)','translate(118,262)')+pill(118,500,180,'umbrellas',{on:1,size:24,h:44,rx:8,fill:"#6fb3d6"});
+  h+=wrap('fade',2,0,'<path d="M230,170 H1056" stroke="'+P.cream+'" stroke-width="11"/>')+pill(640,112,470,'ice cream + umbrellas: calm',{on:2,size:30,h:56,rx:8});
+  h+=txt(1170,400,'WHY?',64,P.mustard,{fx:'pop',on:3,off:5});
+  h+='<g class="fx pop"'+A(4)+'>';
+  [].forEach(function(k){var up=W[k];h+='<path d="M'+(xs[k]-22)+','+(up?440:320)+' V'+(up?330:430)+'" stroke="'+IC+'" stroke-width="7"/><path d="M'+(xs[k]-22)+','+(up?316:444)+' l-12,'+(up?20:-20)+' h24Z" fill="'+IC+'"/><path d="M'+(xs[k]+22)+','+(up?320:440)+' V'+(up?430:330)+'" stroke="#6fb3d6" stroke-width="7"/><path d="M'+(xs[k]+22)+','+(up?444:316)+' l-12,'+(up?-20:20)+' h24Z" fill="#6fb3d6"/>';});
+  h+='</g>'+pill(640,556,520,'one goes up, the other goes down',{on:4,size:30,h:56,rx:8});
+  h+=pill(640,650,700,'NEGATIVE COVARIANCE',{on:5,size:56,h:96,rx:10,fill:P.mustard,rot:-2});
+  S.push(h);
+})();
+// 7 — positive and negative
+(function(){
+  var h=bg(P.teal);
+  function pan(c,pos,title,note,onL,onT,onS){var a='',b='',sm='',i;for(i=0;i<8;i++){var x=c-210+i*60,ya=W[i]?250:330,yb=pos?ya+14:(W[i]?344:264);a+=(i?' L':'M')+x+','+ya;b+=(i?' L':'M')+x+','+yb;sm+=(i?' L':'M')+x+','+(pos?(W[i]?400:500):450);}
+    var s='<rect x="'+(c-270)+'" y="90" width="540" height="470" fill="'+P.cream+'" filter="url(#rough)"/>';
+    s+='<path d="'+a+'" fill="none" stroke="'+IC+'" stroke-width="8" stroke-linejoin="round"/><path d="'+b+'" fill="none" stroke="'+UC+'" stroke-width="8" stroke-linejoin="round"/>';
+    s+='<g class="fx pop"'+A(onT)+'><rect x="'+(c-270)+'" y="90" width="540" height="84" fill="'+P.ink+'"/><text x="'+c+'" y="146" text-anchor="middle" font-size="36" fill="'+(pos?P.cream:P.mustard)+'">'+title+'</text></g>';
+    s+='<g class="fx fade"'+A(onS)+'><path d="'+sm+'" fill="none" stroke="'+P.ink+'" stroke-width="10" stroke-linejoin="round"/><text x="'+c+'" y="540" text-anchor="middle" font-size="28" fill="'+P.ink+'">'+note+'</text><text x="'+(c-250)+'" y="'+(pos?386:432)+'" font-size="22" fill="'+P.ink+'">total</text></g>';
+    return wrap('up',onL,0,s);}
+  h+=pan(330,true,'POSITIVE COVARIANCE','together: the swings pile up',1,2,2)+pan(950,false,'NEGATIVE COVARIANCE','opposite: the swings cancel',3,4,5);
+  h+=pill(640,640,900,'DIVERSIFY: never sell only ice cream.',{on:6,size:42,h:84,rx:10,fill:P.mustard,rot:-1});
+  S.push(h);
+})();
+
+/* ---------- timeline ---------- */
+var OFF=[0,7.34,16.457,25.417,31.478,44.199,56.842],TOTAL=73.14;
+var BEATS=[[0.1,1.4,3.4,4.5],[0.1,1.4,4.5,6.0],[0.1,3.2,5.1,6.1],[0.1,2.0,3.2],[0.1,2.1,6.1,8.9],[0.1,1.7,5.0,6.0,8.7],[0.1,2.8,6.5,8.9,10.0,11.7]];
+var NAMES=["Meet Sunny and Gale","Sunny’s income","Gale’s income","One shop","The shop’s income","Negative covariance","Positive and negative"];
+var CAP=[
+ [[0,"Meet Sunny. Sunny sells ice cream."],[3.3,"Meet Gale. Gale sells umbrellas."]],
+ [[0,"On sunny days, Sunny makes a fortune."],[3.3,"On rainy days, she makes nothing."],[5.9,"Her income swings wildly."]],
+ [[0,"Gale has the opposite problem."],[2.3,"Rain: a fortune."],[4.4,"Sun: nothing."],[6.0,"The same wild swings."]],
+ [[0,"Then they have an idea."],[2.0,"One shop."],[3.2,"Ice cream, and umbrellas."]],
+ [[0,"Now watch."],[1.3,"Sun: ice cream sells, umbrellas don’t."],[5.0,"Rain: umbrellas sell, ice cream doesn’t."],[8.8,"Every single day, the shop makes the same."]],
+ [[0,"Two wild incomes, added together, became one calm income."],[4.9,"Why?"],[5.9,"Because they move in opposite directions."],[8.6,"Statisticians call that negative covariance."]],
+ [[0,"When two things rise and fall together, covariance is positive, and the swings pile up."],[6.5,"When one rises as the other falls, it is negative, and the swings cancel."],[11.7,"That is the idea behind every diversified portfolio."]]
+];
+
+var $=function(id){return document.getElementById(id)};
+var stage=$("stage"),aud=$("aud"),overlay=$("overlay"),capEl=$("caption"),player=$("player");
+var html='<defs><filter id="rough" x="-8%" y="-8%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".04" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="5" result="d"/><feOffset in="d" dx="4" dy="5" result="o"/><feColorMatrix in="o" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .28 0" result="s"/><feMerge><feMergeNode in="s"/><feMergeNode in="d"/></feMerge></filter></defs>';
+for(var i=0;i<S.length;i++) html+='<g class="scene" id="sc'+i+'">'+S[i]+'</g>';
+stage.innerHTML=html;
+var sceneEls=[],fxEls=[];
+for(i=0;i<S.length;i++){sceneEls.push($("sc"+i));fxEls.push([].slice.call(sceneEls[i].querySelectorAll("[data-on]")));}
+
+var dots=$("dots");
+NAMES.forEach(function(n,k){var b=document.createElement("button");b.type="button";b.textContent=k+1;b.setAttribute("aria-label","Scene "+(k+1)+": "+n);b.addEventListener("click",function(){seek(OFF[k]+0.01);});dots.appendChild(b);});
+
+var cur=-1,playing=false,useTimer=false,t0=0,tPaused=0,ended=false,raf=0;
+var forced=null;window.__frame=function(t){forced=t;render();};window.__cap={OFF:OFF,TOTAL:TOTAL};function now(){if(forced!==null)return forced;if(!useTimer)return aud.currentTime;return playing?Math.min(TOTAL,(performance.now()-t0)/1000):tPaused;}
+function fmt(s){s=Math.floor(s);return Math.floor(s/60)+":"+("0"+s%60).slice(-2);}
+function render(){
+  var t=Math.max(0,Math.min(TOTAL-0.01,now())),k=0;
+  for(var j=0;j<OFF.length;j++) if(t>=OFF[j]) k=j;
+  if(k!==cur){
+    if(cur>=0){sceneEls[cur].classList.remove("cur");fxEls[cur].forEach(function(e){e.classList.remove("on")});dots.children[cur].classList.remove("cur");}
+    cur=k;sceneEls[k].classList.add("cur");dots.children[k].classList.add("cur");
+    sceneEls[k].getBoundingClientRect(); // let the hidden state land before the beats switch on
+  }
+  var lt=t-OFF[k],beat=0,B=BEATS[k];
+  for(j=0;j<B.length;j++) if(lt>=B[j]) beat=j+1;
+  var els=fxEls[k];
+  for(j=0;j<els.length;j++){var e=els[j],on=+e.getAttribute("data-on"),off=e.getAttribute("data-off");e.classList.toggle("on",beat>=on&&(off===null||beat<+off));}
+  var c=CAP[k],line=c[0][1];for(j=0;j<c.length;j++) if(lt>=c[j][0]) line=c[j][1];
+  if(capEl.textContent!==line) capEl.textContent=line;
+  $("prog").style.width=(t/TOTAL*100)+"%";$("time").textContent=fmt(t)+" / "+fmt(TOTAL);
+}
+function loop(){render();if(playing){if(useTimer&&now()>=TOTAL){finish();return;}raf=requestAnimationFrame(loop);}}
+function setPlaying(p){playing=p;$("bplay").textContent=p?"Pause":"Play";player.classList.toggle("paused",!p);cancelAnimationFrame(raf);if(p){overlay.hidden=true;loop();}else render();}
+function fallback(){if(useTimer)return;useTimer=true;$("note").hidden=false;t0=performance.now()-tPaused*1000;}
+function play(){
+  if(ended){ended=false;seek(0);}
+  if(useTimer){t0=performance.now()-tPaused*1000;setPlaying(true);return;}
+  var pr;try{pr=aud.play();}catch(e){tPaused=aud.currentTime||0;fallback();setPlaying(true);return;}
+  setPlaying(true);
+  if(pr&&pr.catch) pr.catch(function(){tPaused=aud.currentTime||0;fallback();t0=performance.now()-tPaused*1000;});
+}
+function pause(){if(useTimer){tPaused=now();}else aud.pause();setPlaying(false);}
+function seek(t){ended=false;if(useTimer){tPaused=t;t0=performance.now()-t*1000;}else{try{aud.currentTime=t;}catch(e){}}render();}
+function finish(){ended=true;if(useTimer)tPaused=TOTAL;setPlaying(false);$("overlaytxt").textContent="Play again";overlay.hidden=false;}
+aud.addEventListener("ended",finish);
+aud.addEventListener("error",function(){tPaused=0;fallback();});
+aud.addEventListener("seeked",render);
+overlay.addEventListener("click",play);
+$("bplay").addEventListener("click",function(){playing?pause():play();});
+$("brestart").addEventListener("click",function(){seek(0);if(!playing)play();});
+$("bcc").addEventListener("click",function(){var on=this.getAttribute("aria-pressed")!=="true";this.setAttribute("aria-pressed",on);capEl.classList.toggle("off",!on);});
+$("bfs").addEventListener("click",function(){try{if(document.fullscreenElement)document.exitFullscreen();else{var p=player.requestFullscreen&&player.requestFullscreen();if(p&&p.catch)p.catch(function(){});}}catch(e){}});
+/* load the narration as a blob so jumping between scenes works on any host */
+function ready(){overlay.disabled=false;$("bplay").disabled=false;$("overlaytxt").textContent="Play episode";}
+overlay.disabled=true;$("bplay").disabled=true;$("overlaytxt").textContent="Loading narration…";
+fetch("audio/narration.mp3").then(function(r){if(!r.ok)throw 0;return r.blob();}).then(function(b){aud.src=URL.createObjectURL(b);ready();}).catch(function(){aud.src="audio/narration.mp3";ready();});
+window.__seek=seek;
+player.classList.add("paused");
+render();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The river that was three feet deep</title>
+<meta name="description" content="A 70-second narrated paper-cutout cartoon about variance and standard deviation: two rivers with the same average depth and very different crossings.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Lilita+One&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* layout: one column, the stage first, reading matter underneath at ~65ch */
+  --bg:#eef1f4; --ink:#1b2230; --muted:#566173; --card:#ffffff; --line:#d3d9e2; --accent:#17696a;
+  --display:"Lilita One","Arial Black",Impact,sans-serif;
+  --body:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){--bg:#131820;--ink:#e8ecf2;--muted:#9da8b8;--card:#1c232e;--line:#2d3644;--accent:#62c6c1;color-scheme:dark}
+}
+:root[data-theme="dark"]{--bg:#131820;--ink:#e8ecf2;--muted:#9da8b8;--card:#1c232e;--line:#2d3644;--accent:#62c6c1;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.55}
+main{max-width:1040px;margin:0 auto;padding:28px 16px 64px;display:flex;flex-direction:column;gap:28px}
+header p{margin:0}
+.kicker{font-size:.85rem;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);font-weight:700}
+h1{font-family:var(--display);font-weight:400;font-size:clamp(2rem,5vw,3rem);line-height:1.05;margin:.15em 0 .25em;text-wrap:balance}
+h2{font-family:var(--display);font-weight:400;font-size:1.45rem;margin:0 0 .5em;text-wrap:balance}
+.lede{color:var(--muted);max-width:65ch}
+
+.player{background:#0e1118;border-radius:14px;overflow:hidden;border:1px solid var(--line)}
+.stagewrap{position:relative}
+svg#stage{display:block;width:100%;height:auto;background:#22305a}
+svg#stage text{font-family:var(--display)}
+svg#stage text.bodyf{font-family:var(--body);font-weight:700}
+.overlay{position:absolute;inset:0;display:flex;align-items:flex-end;justify-content:center;padding-bottom:5%;background:linear-gradient(transparent 55%,rgba(10,12,20,.55));border:0;cursor:pointer;width:100%;font:inherit}
+.overlay span{font-family:var(--display);font-size:clamp(1.1rem,3vw,1.7rem);background:#e8b23a;color:#1c1a22;padding:.45em 1.1em;border-radius:999px;box-shadow:4px 5px 0 rgba(0,0,0,.35)}
+.overlay[hidden]{display:none}
+.caption{min-height:4.2em;padding:10px 16px;color:#f4ead2;font-size:clamp(1rem,2.3vw,1.25rem);text-align:center;display:flex;align-items:center;justify-content:center;text-wrap:balance}
+.caption.off{visibility:hidden;min-height:0;height:0;padding:0}
+.bar{height:6px;background:#2a3142}
+.bar i{display:block;height:100%;width:0;background:#e8b23a}
+.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 12px;background:#171c27}
+.controls button{font:inherit;font-weight:700;color:#f4ead2;background:#2a3142;border:1px solid #3a4359;border-radius:8px;padding:.4em .8em;cursor:pointer;min-height:40px}
+.controls button:hover{background:#353e54}
+.controls button[aria-pressed="true"]{background:#e8b23a;color:#1c1a22;border-color:#e8b23a}
+.controls .dots{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
+.controls .dots button{min-width:40px;padding:.4em 0}
+.controls .dots button.cur{background:#f4ead2;color:#1c1a22}
+button:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid #62c6c1;outline-offset:2px}
+.time{color:#aab3c5;font-variant-numeric:tabular-nums;font-size:.9rem;padding:0 4px}
+.note{color:#f0b9a8;font-size:.9rem;padding:0 12px 10px;background:#171c27;margin:0}
+.note[hidden]{display:none}
+.player:fullscreen{display:flex;flex-direction:column;justify-content:center;border-radius:0;border:0}
+.player:fullscreen svg#stage{max-height:78vh}
+
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px}
+section.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px 22px}
+section.card p,section.card li{max-width:65ch}
+section.card ul,section.card ol{padding-left:1.2em;margin:.4em 0 0}
+section.card li{margin:.45em 0}
+.transcript p{margin:.7em 0}
+.transcript b{color:var(--accent)}
+.credit{color:var(--muted);font-size:.9rem;margin:0}
+
+/* inside an iframe (for example a Canvas page) show only the player */
+.embedded,.embedded body{height:100%;overflow:hidden;background:#0e1118}
+.embedded header{display:none}
+.embedded main{height:100%;padding:0;max-width:none;gap:0}
+.embedded .player{height:100%;display:flex;flex-direction:column;border-radius:0;border:0}
+.embedded .stagewrap{flex:1 1 auto;min-height:0}
+.embedded svg#stage{position:absolute;inset:0;width:100%;height:100%;background:#0e1118}
+.embedded .overlay{background:none}
+.embedded .caption{min-height:3.4em;padding:6px 12px;font-size:clamp(.95rem,2.2vw,1.15rem)}
+.embedded .controls{padding:8px 10px;gap:6px}
+.embedded .controls button{min-height:36px;padding:.3em .7em}
+.embedded .controls .dots button{min-width:34px;padding:.3em 0}
+/* ---------- cutout animation ---------- */
+.scene{display:none}
+.scene.cur{display:block}
+.fx{transform-box:fill-box;transform-origin:center;transition:transform .36s steps(5,end),opacity .12s linear}
+.pop{opacity:0;transform:scale(.15) rotate(-12deg)} .pop.on{opacity:1;transform:none}
+.drop{opacity:0;transform:translateY(-760px)} .drop.on{opacity:1;transform:none}
+.left{opacity:0;transform:translateX(-640px)} .left.on{opacity:1;transform:none}
+.right{opacity:0;transform:translateX(640px)} .right.on{opacity:1;transform:none}
+.up{opacity:0;transform:translateY(520px)} .up.on{opacity:1;transform:none}
+.fade{opacity:0} .fade.on{opacity:1}
+.grow{transform:scaleY(0);transform-origin:50% 100%;transition:transform .8s steps(7,end)} .grow.on{transform:none}
+.door .panel{transform-box:fill-box;transform-origin:0% 50%;transition:transform .45s steps(4,end)}
+.door.on .panel{transform:scaleX(.08)}
+.arm{transform-box:fill-box;transform-origin:50% 10%;transform:rotate(var(--rest,0deg));transition:transform .3s steps(3,end)}
+.arm.on{transform:rotate(var(--a))}
+.mouth{transform-box:fill-box;transform-origin:center}
+.talk.on .mouth{animation:flap .26s steps(2,end) infinite}
+.wob{transform-box:fill-box;transform-origin:50% 100%;animation:wob 1.3s steps(2,end) infinite}
+.pulse.on{animation:pulse .7s steps(2,end) infinite}
+@keyframes flap{50%{transform:scaleY(3.4) scaleX(.8)}}
+@keyframes wob{50%{transform:rotate(1.4deg)}}
+@keyframes pulse{50%{opacity:.25}}
+.paused .wob,.paused .talk.on .mouth,.paused .pulse.on{animation-play-state:paused}
+@media (prefers-reduced-motion: reduce){.wob{animation:none}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <p class="kicker">Fun with statistics · Variance and standard deviation</p>
+  <h1>The river that was three feet deep</h1>
+  <p class="lede">Two rivers. Same average depth. One of them is a much worse idea.</p>
+</header>
+
+<div class="player" id="player">
+  <div class="stagewrap">
+    <svg id="stage" viewBox="0 0 1280 720" role="img" aria-label="Paper-cutout cartoon in which a statistician crosses a river that is three feet deep on average. The narration is given in the captions below."></svg>
+    <button class="overlay" id="overlay" type="button"><span id="overlaytxt">Play episode</span></button>
+  </div>
+  <div class="bar" aria-hidden="true"><i id="prog"></i></div>
+  <div class="caption" id="caption"></div>
+  <div class="controls">
+    <button type="button" id="bplay">Play</button>
+    <button type="button" id="brestart">Restart</button>
+    <button type="button" id="bcc" aria-pressed="true">Captions</button>
+    <button type="button" id="bfs">Full screen</button>
+    <span class="time" id="time">0:00 / 1:11</span>
+    <div class="dots" id="dots" role="group" aria-label="Jump to scene"></div>
+  </div>
+  <p class="note" id="note" hidden>The narration audio could not be played here, so the episode is running silently with captions.</p>
+  <audio id="aud" preload="auto"></audio>
+</div>
+
+</main>
+
+<script>
+(function(){
+"use strict";
+try{if(window.self!==window.top)document.documentElement.classList.add("embedded");}catch(e){document.documentElement.classList.add("embedded");}
+var P={navy:"#22305a",teal:"#1f7a78",mustard:"#e8b23a",tomato:"#d9482b",cream:"#f4ead2",ink:"#1c1a22",pink:"#e58aa2",green:"#5b9a4a",brass:"#b98a2f",wood:"#4a3426"};
+function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;var t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function A(on,off){return (on!=null?' data-on="'+on+'"':'')+(off!=null?' data-off="'+off+'"':'')}
+
+/* ---------- cutout parts ---------- */
+function arm(side,c,skin,a){
+  var x=side*66-13, rest=(a&&a.rest!=null)?a.rest:side*-6, to=(a&&a.a!=null)?a.a:rest;
+  return '<g class="arm" style="--rest:'+rest+'deg;--a:'+to+'deg"'+(a?A(a.on,a.off):'')+'><rect x="'+x+'" y="-190" width="26" height="92" rx="13" fill="'+c+'"/><circle cx="'+(x+13)+'" cy="-94" r="15" fill="'+skin+'"/></g>';
+}
+function hair(type,c){
+  if(type==="flat") return '<path d="M-66,-266 L-66,-292 Q-66,-330 -28,-330 L28,-330 Q66,-330 66,-292 L66,-266 Q40,-292 0,-292 Q-40,-292 -66,-266Z" fill="'+c+'"/>';
+  if(type==="side") return '<path d="M-66,-262 L-66,-296 Q-66,-332 -24,-332 L34,-332 Q68,-330 66,-286 L66,-270 Q30,-300 -30,-296 Q-52,-292 -66,-262Z" fill="'+c+'"/>';
+  if(type==="bob") return '<path d="M-66,-250 L-66,-292 Q-66,-332 -28,-332 L28,-332 Q66,-332 66,-292 L66,-250 Q52,-296 0,-298 Q-52,-296 -66,-250Z" fill="'+c+'"/>';
+  if(type==="wild") return '<polygon points="-70,-250 -92,-272 -70,-282 -94,-306 -64,-308 -74,-338 -42,-326 -36,-352 -12,-330 6,-356 20,-330 46,-348 48,-322 80,-330 68,-304 96,-296 70,-280 90,-262 68,-256 62,-296 0,-304 -62,-296" fill="'+c+'"/>';
+  if(type==="curly"){var s='';for(var i=-3;i<=3;i++)s+='<circle cx="'+(i*20)+'" cy="'+(-318+Math.abs(i)*6)+'" r="18" fill="'+c+'"/>';return s;}
+  return '';
+}
+function person(o){
+  var s=o.s||1, skin=o.skin||"#f0c9a0", ink=P.ink, h='';
+  h+='<g transform="translate('+o.x+','+o.y+') scale('+s+')">';
+  if(o.wrap) h+='<g class="fx '+o.wrap.c+'"'+A(o.wrap.on,o.wrap.off)+' style="transition-delay:'+(o.wrap.d||0)+'s">';
+  h+='<g class="wob" style="animation-delay:-'+((o.x%7)/5)+'s"><g filter="url(#rough)">';
+  if(o.hairType==="bob") h+='<rect x="-76" y="-334" width="152" height="170" rx="52" fill="'+o.hair+'"/>';
+  h+='<rect x="-40" y="-58" width="32" height="58" fill="'+(o.pants||"#2f3550")+'"/><rect x="8" y="-58" width="32" height="58" fill="'+(o.pants||"#2f3550")+'"/>';
+  h+='<ellipse cx="-28" cy="0" rx="24" ry="10" fill="'+ink+'"/><ellipse cx="28" cy="0" rx="24" ry="10" fill="'+ink+'"/>';
+  h+='<rect x="-60" y="-196" width="120" height="146" rx="24" fill="'+o.shirt+'"/>'+(o.body||'');
+  h+='</g>';
+  h+=arm(-1,o.shirt,skin,o.armL)+arm(1,o.shirt,skin,o.armR);
+  h+='<circle cx="-58" cy="-180" r="5" fill="'+P.brass+'"/><circle cx="58" cy="-180" r="5" fill="'+P.brass+'"/>';
+  h+='<g filter="url(#rough)"><rect x="-62" y="-320" width="124" height="130" rx="40" fill="'+skin+'"/>'+hair(o.hairType,o.hair||ink)+'</g>';
+  h+='<circle cx="-24" cy="-262" r="7" fill="'+ink+'"/><circle cx="24" cy="-262" r="7" fill="'+ink+'"/>';
+  if(o.glasses) h+='<g fill="none" stroke="'+ink+'" stroke-width="5"><circle cx="-24" cy="-262" r="18"/><circle cx="24" cy="-262" r="18"/><path d="M-6,-262 L6,-262"/></g>';
+  if(o.angry) h+='<path d="M-40,-290 L-12,-278 M40,-290 L12,-278" stroke="'+ink+'" stroke-width="7" stroke-linecap="round"/>';
+  h+='<g class="talk"'+(o.talk?A(o.talk[0],o.talk[1]):'')+'>'+(o.angry?'<path class="mouth" d="M-16,-214 Q0,-230 16,-214" fill="none" stroke="'+ink+'" stroke-width="7" stroke-linecap="round"/>':'<ellipse class="mouth" cx="0" cy="-222" rx="13" ry="4" fill="'+ink+'"/>')+'</g>';
+  h+=(o.extra||'')+'</g>';
+  if(o.wrap) h+='</g>';
+  return h+'</g>';
+}
+function goat(x,y,s){
+  return '<g transform="translate('+x+','+y+') scale('+(s||1)+')"><g filter="url(#rough)">'+
+  '<rect x="-38" y="28" width="10" height="34" fill="#8a8172"/><rect x="-16" y="30" width="10" height="32" fill="#8a8172"/><rect x="14" y="30" width="10" height="32" fill="#8a8172"/><rect x="32" y="28" width="10" height="34" fill="#8a8172"/>'+
+  '<ellipse cx="0" cy="12" rx="50" ry="30" fill="#f6f1e4"/>'+
+  '<path d="M38,-52 L30,-78 L44,-58Z M58,-52 L70,-76 L62,-50Z" fill="#b9a983"/>'+
+  '<rect x="30" y="-56" width="40" height="50" rx="14" fill="#f6f1e4"/><path d="M40,-8 L50,14 L58,-8Z" fill="#d8cfb8"/><ellipse cx="24" cy="-42" rx="12" ry="6" fill="#d8cfb8"/></g>'+
+  '<circle cx="44" cy="-36" r="4" fill="'+P.ink+'"/><circle cx="60" cy="-36" r="4" fill="'+P.ink+'"/><path d="M46,-20 L58,-20" stroke="'+P.ink+'" stroke-width="3"/></g>';
+}
+function car(x,y,s){
+  return '<g transform="translate('+x+','+y+') scale('+(s||1)+')"><g filter="url(#rough)"><path d="M-88,20 L-88,-4 Q-82,-13 -56,-15 L-36,-42 Q-30,-48 -20,-48 L30,-48 Q40,-48 46,-42 L66,-15 Q88,-11 88,6 L88,20Z" fill="'+P.tomato+'"/>'+
+  '<path d="M-28,-38 L-4,-38 L-4,-17 L-44,-17Z M6,-38 L32,-38 L50,-17 L6,-17Z" fill="#bfe3ea"/>'+
+  '<circle cx="-48" cy="22" r="18" fill="'+P.ink+'"/><circle cx="50" cy="22" r="18" fill="'+P.ink+'"/></g><circle cx="-48" cy="22" r="7" fill="#c9c9c9"/><circle cx="50" cy="22" r="7" fill="#c9c9c9"/></g>';
+}
+function nope(x,y,r){return '<g transform="translate('+x+','+y+')" fill="none" stroke="'+P.tomato+'" stroke-width="'+(r/5)+'"><circle r="'+r+'"/><path d="M'+(-r*0.7)+','+(-r*0.7)+' L'+(r*0.7)+','+(r*0.7)+'"/></g>';}
+function door(x,y,n,o){
+  o=o||{};var w=o.w||170,h=o.h||300,c=o.c||P.tomato,s='';
+  s+='<g transform="translate('+x+','+y+')"><g filter="url(#rough)"><rect x="-8" y="-8" width="'+(w+16)+'" height="'+(h+8)+'" fill="'+P.wood+'"/><rect x="6" y="6" width="'+(w-12)+'" height="'+(h-6)+'" fill="#15131a"/></g>';
+  s+='<g transform="translate('+(w/2)+','+(h-72)+')">'+(o.inside||'')+'</g>';
+  s+='<g class="door"'+A(o.open)+'><g class="panel"><rect x="6" y="6" width="'+(w-12)+'" height="'+(h-6)+'" fill="'+c+'"/><rect x="24" y="26" width="'+(w-48)+'" height="'+(h*0.34)+'" fill="none" stroke="rgba(0,0,0,.2)" stroke-width="5"/><rect x="24" y="'+(h*0.5)+'" width="'+(w-48)+'" height="'+(h*0.4)+'" fill="none" stroke="rgba(0,0,0,.2)" stroke-width="5"/><circle cx="'+(w-30)+'" cy="'+(h*0.47)+'" r="8" fill="'+P.mustard+'"/></g></g>';
+  s+='<g transform="translate('+(w/2)+',-44)"><circle r="28" fill="'+P.cream+'" filter="url(#rough)"/><text y="13" text-anchor="middle" font-size="38" fill="'+P.ink+'">'+n+'</text></g>';
+  if(o.ring!=null) s+='<rect class="fx fade'+(o.pulse?' pulse':'')+'"'+A(o.ring,o.ringOff)+' x="-18" y="-18" width="'+(w+36)+'" height="'+(h+28)+'" fill="none" stroke="'+(o.ringC||P.mustard)+'" stroke-width="10"/>';
+  return s+'</g>';
+}
+function bubble(x,y,w,h,lines,o){
+  o=o||{};var fs=o.size||40,tx=o.tx||0,dir=o.dir||1,L=[].concat(lines),fill=o.fill||P.cream,t='';
+  for(var i=0;i<L.length;i++) t+='<text x="0" y="'+((i-(L.length-1)/2)*fs*1.12+fs*0.35)+'" text-anchor="middle" font-size="'+fs+'" fill="'+(o.ink||P.ink)+'">'+L[i]+'</text>';
+  var tail=o.tail===false?'':(o.thought?'<circle cx="'+tx+'" cy="'+(h/2+16)+'" r="11" fill="'+fill+'"/><circle cx="'+(tx-dir*12)+'" cy="'+(h/2+38)+'" r="6" fill="'+fill+'"/>':'<path d="M'+(tx-20)+','+(h/2-6)+' L'+(tx+20)+','+(h/2-6)+' L'+(tx-dir*8)+','+(h/2+36)+'Z" fill="'+fill+'"/>');
+  return '<g transform="translate('+x+','+y+') rotate('+(o.rot||0)+')"><g class="fx pop"'+A(o.on,o.off)+'><g filter="url(#rough)"><rect x="'+(-w/2)+'" y="'+(-h/2)+'" width="'+w+'" height="'+h+'" rx="'+(o.rx==null?28:o.rx)+'" fill="'+fill+'"/>'+tail+'</g>'+t+(o.extra||'')+'</g></g>';
+}
+function tag(x,y,txt,o){
+  o=o||{};var r=o.r||44;
+  return '<g transform="translate('+x+','+y+')"><g class="fx pop"'+A(o.on,o.off)+'><circle r="'+r+'" fill="'+(o.fill||P.mustard)+'" filter="url(#rough)"/><text y="'+(r*0.3)+'" text-anchor="middle" font-size="'+(o.size||40)+'" fill="'+(o.ink||P.ink)+'">'+txt+'</text>'+(o.sub?'<text y="'+(r+34)+'" text-anchor="middle" font-size="24" fill="'+(o.subInk||P.ink)+'">'+o.sub+'</text>':'')+'</g></g>';
+}
+function txt(x,y,s,size,fill,o){o=o||{};return '<g transform="translate('+x+','+y+') rotate('+(o.rot||0)+')"><text class="'+(o.c||'')+(o.fx?' fx '+o.fx:'')+'"'+A(o.on,o.off)+' text-anchor="'+(o.anchor||'middle')+'" font-size="'+size+'" fill="'+fill+'">'+s+'</text></g>';}
+function stamp(x,y,rot,on,d,label,w){
+  w=w||340;return '<g transform="translate('+x+','+y+') rotate('+rot+')"><g class="fx pop"'+A(on)+' style="transition-delay:'+(d||0)+'s"><rect x="'+(-w/2)+'" y="-58" width="'+w+'" height="116" fill="'+P.cream+'" filter="url(#rough)"/><rect x="'+(-w/2+12)+'" y="-46" width="'+(w-24)+'" height="92" fill="none" stroke="'+P.tomato+'" stroke-width="9"/><text y="30" text-anchor="middle" font-size="84" fill="'+P.tomato+'">'+(label||'WRONG')+'</text></g></g>';
+}
+function envelope(x,y,rot,s,cls,on,d){
+  return '<g transform="translate('+x+','+y+') rotate('+rot+') scale('+(s||1)+')"><g class="fx '+cls+'"'+A(on)+' style="transition-delay:'+(d||0)+'s;transition-duration:.5s"><rect x="-42" y="-27" width="84" height="54" fill="#fbf6e9" stroke="#b9ad92" stroke-width="2"/><path d="M-42,-27 L0,6 L42,-27" fill="none" stroke="#b9ad92" stroke-width="3"/><rect x="22" y="-21" width="13" height="15" fill="'+P.tomato+'"/></g></g>';
+}
+function cap(x,y,on,d){return '<g transform="translate('+x+','+y+')"><g class="fx pop"'+A(on)+' style="transition-delay:'+d+'s"><path d="M-34,0 L0,-16 L34,0 L0,16Z" fill="'+P.ink+'"/><rect x="-16" y="6" width="32" height="16" fill="'+P.ink+'"/><path d="M26,2 L26,24" stroke="'+P.mustard+'" stroke-width="4"/><circle cx="26" cy="26" r="5" fill="'+P.mustard+'"/></g></g>';}
+function bg(c){return '<rect width="1280" height="720" fill="'+c+'"/>';}
+
+var HOST={skin:"#e9b98c",shirt:P.mustard,pants:"#3a2f4a",hair:"#2a2230",hairType:"side",body:'<path d="M-14,-196 L0,-150 L14,-196Z" fill="'+P.cream+'"/><path d="M-12,-176 L0,-168 L12,-176 L12,-160 L0,-168 L-12,-160Z" fill="'+P.tomato+'"/>'};
+var YOU={skin:"#c98f62",shirt:"#6a4fa3",pants:"#2f3550",hair:"#1c1a22",hairType:"curly"};
+var MAR={skin:"#f3d2b3",shirt:P.pink,hair:"#5a3320",hairType:"bob"};
+function mix(a,b){var o={},k;for(k in a)o[k]=a[k];for(k in b)o[k]=b[k];return o;}
+
+/* ---------- scenes ---------- */
+var S=[];
+function pill(x,y,w,s,o){o=o||{};var hh=o.h||70;return '<g transform="translate('+x+','+y+') rotate('+(o.rot||0)+')"><g class="fx pop"'+A(o.on==null?0:o.on,o.off)+' style="transition-delay:'+(o.d||0)+'s"><rect x="'+(-w/2)+'" y="'+(-hh/2)+'" width="'+w+'" height="'+hh+'" rx="'+(o.rx==null?hh/2:o.rx)+'" fill="'+(o.fill||P.cream)+'" filter="url(#rough)"/><text y="'+((o.size||34)*0.36)+'" text-anchor="middle" font-size="'+(o.size||34)+'" fill="'+(o.ink||P.ink)+'">'+s+'</text></g></g>';}
+function wrap(cls,on,d,inner,off){return '<g class="fx '+cls+'"'+A(on,off)+' style="transition-delay:'+(d||0)+'s">'+inner+'</g>';}
+function banner(s,w,f,on,y){return '<g transform="translate(640,'+(y||70)+') rotate(-1.5)"><g class="fx pop"'+A(on==null?0:on)+'><rect x="'+(-w/2)+'" y="-42" width="'+w+'" height="84" fill="'+(f||P.tomato)+'" filter="url(#rough)"/><text y="18" text-anchor="middle" font-size="50" fill="'+P.cream+'">'+s+'</text></g></g>';}
+function plate(x,s,on,y,w){return pill(x,y||690,w||230,s,{on:on,fill:P.ink,ink:P.cream,size:30,h:50,rx:8});}
+var RX=200,SW=88,WY=330,FT=26,WB="#3f8fc4",D1=[1,1,1,1,12,10,1,1,1,1],D2=[3,3,3,3,3,3,3,3,3,3];
+var STAN={skin:"#e9b98c",shirt:"#6a4fa3",pants:"#2f3550",hair:"#2a2230",hairType:"flat",glasses:true,body:'<path d="M-12,-196 L0,-176 L12,-196Z" fill="'+P.cream+'"/><path d="M-7,-178 L7,-178 L10,-120 L0,-106 L-10,-120Z" fill="'+P.tomato+'"/>'};
+function cx(i){return RX+SW*(i+0.5);}
+function land(){return bg("#bfe3ea")+'<circle cx="1160" cy="90" r="50" fill="'+P.mustard+'"/><rect y="'+WY+'" width="1280" height="'+(720-WY)+'" fill="#8a6a48"/><rect y="'+(WY-12)+'" width="'+RX+'" height="14" fill="'+P.green+'"/><rect x="'+(RX+880)+'" y="'+(WY-12)+'" width="200" height="14" fill="'+P.green+'"/>';}
+function holes(d){var s='';for(var i=0;i<10;i++)s+='<rect x="'+(RX+i*SW)+'" y="'+WY+'" width="'+(SW+1)+'" height="'+(d[i]*FT)+'" fill="#d6ecf2"/>';return s;}
+function water(d,op){var s='';for(var i=0;i<10;i++)s+='<rect x="'+(RX+i*SW)+'" y="'+WY+'" width="'+(SW+1)+'" height="'+(d[i]*FT)+'" fill="'+WB+'" opacity="'+(op||0.6)+'"/>';return s+'<path d="M'+RX+','+WY+' h880" stroke="#fff" stroke-width="5" stroke-dasharray="26 18" opacity=".7"/>';}
+function stan(x,y,o){o=o||{};o.x=x;o.y=y;o.s=o.s||0.46;return person(mix(STAN,o));}
+function sign(on,x){x=x||244;return '<g class="fx pop"'+A(on==null?0:on)+'><rect x="'+(x-7)+'" y="'+(WY-150)+'" width="14" height="176" fill="'+P.wood+'"/><g transform="translate('+x+','+(WY-196)+') rotate(-2)"><rect x="-122" y="-56" width="244" height="112" fill="'+P.cream+'" filter="url(#rough)"/><text y="-18" text-anchor="middle" font-size="24" fill="'+P.ink+'">AVERAGE DEPTH</text><text y="38" text-anchor="middle" font-size="52" fill="'+P.tomato+'">3 FT</text></g></g>';}
+function dlab(d,i,on,dly){var deep=d[i]>6;return '<g class="fx pop"'+A(on)+' style="transition-delay:'+(dly||0)+'s"><text x="'+cx(i)+'" y="'+(WY+d[i]*FT+(deep?-14:36))+'" text-anchor="middle" font-size="'+(deep?40:30)+'" fill="'+P.cream+'">'+d[i]+(deep?' ft':'')+'</text></g>';}
+
+// 1 — meet Stan
+(function(){
+  var h=bg("#bfe3ea")+'<circle cx="1120" cy="110" r="60" fill="'+P.mustard+'"/><rect y="600" width="1280" height="120" fill="'+P.green+'"/>'+banner('THE RIVER THAT WAS 3 FEET DEEP',860,P.navy,1);
+  h+=stan(430,650,{s:1.0,wrap:{c:'left',on:1}})+plate(430,'STAN',1,694,180);
+  h+=pill(760,300,300,'statistician',{on:2,size:36,h:70,fill:P.mustard,rot:-3});
+  h+='<g transform="translate(820,470)"><g class="fx pop"'+A(3)+'><circle r="80" fill="none" stroke="'+P.tomato+'" stroke-width="40"/><circle r="80" fill="none" stroke="#fff" stroke-width="40" stroke-dasharray="42 84"/>'+nope(0,0,128)+'</g></g>';
+  h+=pill(820,640,300,'cannot swim',{on:3,d:0.2,size:34,h:62,rx:8,fill:P.tomato,ink:P.cream});
+  S.push(h);
+})();
+// 2 — the sign
+(function(){
+  var h=land()+'<rect x="'+RX+'" y="'+WY+'" width="880" height="390" fill="'+WB+'"/><path d="M'+RX+','+WY+' h880" stroke="#fff" stroke-width="5" stroke-dasharray="26 18" opacity=".7"/>';
+  for(var i=0;i<8;i++)h+='<path d="M'+(300+i*100)+','+(420+(i%3)*70)+' q20,-14 40,0 q20,14 40,0" fill="none" stroke="#fff" stroke-width="5" opacity=".35"/>';
+  h+=stan(84,WY)+sign(2,300);
+  h+='<g class="fx pop"'+A(4)+'><path d="M150,'+(WY-156)+' V'+WY+' M138,'+(WY-156)+' h24 M138,'+WY+' h24" stroke="'+P.ink+'" stroke-width="5" fill="none"/></g>'+pill(150,WY+44,150,'6 ft tall',{on:4,size:26,h:46,rx:8});
+  h+=bubble(110,96,190,84,['Easy.'],{on:5,size:40,tx:-20});
+  S.push(h);
+})();
+// 3 — the crossing
+(function(){
+  var h=land()+holes(D1)+sign(0);
+  h+=stan(84,WY,{wrap:{c:'fade',on:0,off:1}});
+  h+=stan(cx(0),WY+FT,{wrap:{c:'fade',on:1,off:2}})+stan(cx(1),WY+FT,{wrap:{c:'fade',on:2,off:3}})+stan(cx(3),WY+FT,{wrap:{c:'fade',on:3,off:5}});
+  h+=stan(cx(4),WY+12*FT,{wrap:{c:'drop',on:5},armL:{on:5,a:150},armR:{on:5,a:-150}});
+  h+=water(D1);
+  h+='<rect class="fx fade"'+A(0,5)+' x="'+(RX+4*SW)+'" y="'+(WY+FT)+'" width="'+(2*SW+1)+'" height="'+(11*FT)+'" fill="#8a6a48"/>';
+  h+=pill(cx(1),WY-200,150,'1 ft',{on:2,off:3,size:34,h:60})+pill(cx(3),WY-200,150,'1 ft',{on:3,off:5,size:34,h:60});
+  h+=pill(cx(4)+150,WY-90,260,'12 FEET!',{on:5,d:0.3,size:52,h:92,rx:10,fill:P.tomato,ink:P.cream,rot:-4});
+  for(var i=0;i<4;i++)h+='<circle class="fx pop"'+A(5)+' style="transition-delay:'+(0.3+i*0.15)+'s" cx="'+(cx(4)+(i%2)*22-10)+'" cy="'+(WY+250-i*60)+'" r="'+(8+i*3)+'" fill="none" stroke="#fff" stroke-width="4"/>';
+  S.push(h);
+})();
+// 4 — the sign did not lie
+(function(){
+  var h=land()+holes(D1)+water(D1)+sign(3),i;
+  h+=stan(84,WY)+'<g class="fx pop"'+A(1)+'><path d="M40,210 q8,14 0,20 q-8,-6 0,-20Z M128,230 q8,14 0,20 q-8,-6 0,-20Z M52,290 q8,14 0,20 q-8,-6 0,-20Z M120,300 q8,14 0,20 q-8,-6 0,-20Z" fill="'+WB+'"/></g>';
+  h+=pill(96,44,170,'fine.',{on:1,off:2,size:32,h:56})+pill(96,44,170,'wet.',{on:2,size:32,h:56});
+  for(i=0;i<10;i++) h+=dlab(D1,i,(i===4||i===5)?5:4,(i%5)*0.06);
+  h+='<g class="fx fade"'+A(6)+'><path d="M'+RX+','+(WY+3*FT)+' h880" stroke="'+P.mustard+'" stroke-width="7" stroke-dasharray="18 12"/></g>'+pill(1165,WY+3*FT,210,'average: 3 ft',{on:6,size:26,h:50,rx:8,fill:P.mustard});
+  h+=pill(760,170,620,'(8 × 1 + 12 + 10) ÷ 10 = 3',{on:6,d:0.4,size:40,h:80,rx:10});
+  S.push(h);
+})();
+// 5 — the second river
+(function(){
+  var h=land()+holes(D2)+stan(cx(5),WY+3*FT,{wrap:{c:'left',on:4},armR:{on:4,a:-150}})+water(D2),i;
+  h+=banner('RIVER NUMBER TWO',560,P.navy,1,64);
+  for(i=0;i<10;i++) h+=dlab(D2,i,2,i*0.05);
+  h+=sign(3);
+  h+=bubble(cx(5)+170,150,230,84,['Lovely.'],{on:4,d:0.3,size:38,tx:-70});
+  S.push(h);
+})();
+// 6 — variance and standard deviation
+(function(){
+  var h=bg(P.navy),X0=230,U=70,i,xs,k;
+  function X(v){return X0+v*U;}
+  function axis(y,lab){var s='<path d="M'+X(0)+','+y+' H'+X(12.4)+'" stroke="'+P.cream+'" stroke-width="5"/>';for(var v=0;v<=12;v+=3)s+='<path d="M'+X(v)+','+y+' v12" stroke="'+P.cream+'" stroke-width="4"/><text x="'+X(v)+'" y="'+(y+40)+'" text-anchor="middle" font-size="24" fill="'+P.cream+'">'+v+' ft</text>';return s+'<text x="40" y="'+(y-30)+'" font-size="28" fill="'+P.cream+'">'+lab+'</text>';}
+  h+=axis(230,'Calm river')+axis(430,'Stan’s river');
+  for(i=0;i<10;i++) h+='<circle cx="'+(X(3)+(i%2?16:-16))+'" cy="'+(214-Math.floor(i/2)*30)+'" r="13" fill="'+WB+'"/>';
+  for(i=0;i<8;i++) h+='<circle cx="'+(X(1)+(i%2?16:-16))+'" cy="'+(414-Math.floor(i/2)*30)+'" r="13" fill="'+WB+'"/>';
+  h+='<circle cx="'+X(10)+'" cy="414" r="13" fill="'+WB+'"/><circle cx="'+X(12)+'" cy="414" r="13" fill="'+WB+'"/>';
+  h+='<g class="fx fade"'+A(1)+'><path d="M'+X(3)+',70 V452" stroke="'+P.mustard+'" stroke-width="6" stroke-dasharray="14 10"/></g>'+pill(X(3)+150,56,250,'average = 3 ft',{on:1,size:28,h:52,rx:8,fill:P.mustard});
+  h+='<g class="fx fade"'+A(2)+'>';
+  [[1,360],[10,376],[12,344]].forEach(function(p){var a=X(3),b=X(p[0]),dir=b>a?1:-1;h+='<path d="M'+a+','+p[1]+' H'+(b-dir*12)+'" stroke="'+P.tomato+'" stroke-width="7"/><path d="M'+b+','+p[1]+' l'+(-dir*20)+',-12 v24Z" fill="'+P.tomato+'"/>';});
+  h+='</g>'+pill(X(7),300,330,'how far they stray',{on:2,size:28,h:52,rx:8,fill:P.tomato,ink:P.cream});
+  h+=pill(640,540,330,'VARIANCE',{on:3,size:52,h:88,rx:10,fill:P.cream,rot:-2});
+  h+=pill(640,632,760,'STANDARD DEVIATION = √ variance',{on:4,size:38,h:72,rx:10,fill:P.mustard});
+  h+=txt(640,700,'a typical distance from the average',30,P.cream,{fx:'pop',on:5});
+  S.push(h);
+})();
+// 7 — ask for the spread
+(function(){
+  var h=bg(P.teal);
+  function card(c,title,d,sd,on,von,f){var s='<rect x="'+(c-260)+'" y="60" width="520" height="430" fill="'+P.cream+'" filter="url(#rough)"/><text x="'+c+'" y="112" text-anchor="middle" font-size="38" fill="'+P.ink+'">'+title+'</text><text x="'+c+'" y="146" text-anchor="middle" font-size="24" fill="'+P.ink+'">average depth: 3 ft</text>';
+    s+='<rect x="'+(c-220)+'" y="170" width="440" height="170" fill="#8a6a48"/>';
+    for(var i=0;i<10;i++)s+='<rect x="'+(c-200+i*40)+'" y="170" width="41" height="'+(d[i]*13)+'" fill="'+WB+'"/>';
+    s+='<g class="fx pop"'+A(von)+'><rect x="'+(c-190)+'" y="364" width="380" height="104" rx="12" fill="'+f+'"/><text x="'+c+'" y="402" text-anchor="middle" font-size="24" fill="'+P.ink+'">standard deviation</text><text x="'+c+'" y="452" text-anchor="middle" font-size="50" fill="'+P.ink+'">'+sd+'</text></g>';
+    return wrap('up',on,0,s);}
+  h+=card(330,'CALM RIVER',D2,'0 ft',1,2,"#d9d2bd")+card(950,'STAN’S RIVER',D1,'about 4 ft',3,4,P.mustard);
+  h+=txt(640,580,'BEFORE YOU STEP IN, ASK FOR THE AVERAGE…',44,P.cream,{fx:'pop',on:5});
+  h+=txt(640,660,'…AND THE SPREAD.',64,P.mustard,{fx:'pop',on:6});
+  S.push(h);
+})();
+
+/* ---------- timeline ---------- */
+var OFF=[0,6.322,16.065,23.406,35.866,44.904,59.847],TOTAL=71.44;
+var BEATS=[[0.1,1.6,3.8],[0.1,2.2,4.0,6.3,8.1],[0.1,1.9,3.3,4.5,5.7],[0.1,1.5,3.2,5.1,7.7,9.4],[0.1,2.1,5.1,6.2],[0.1,2.8,6.2,8.6,11.3],[0.1,1.6,4.0,5.1,6.6,9.6]];
+var NAMES=["Meet Stan","The sign","The crossing","The sign did not lie","The second river","Variance and standard deviation","Ask for the spread"];
+var CAP=[
+ [[0,"This is Stan."],[1.5,"Stan is a statistician."],[3.7,"Stan cannot swim."]],
+ [[0,"Stan needs to cross a river."],[2.2,"So he checks the sign."],[3.9,"Average depth: three feet."],[6.2,"Stan is six feet tall. Easy."]],
+ [[0,"The first steps go well."],[1.8,"One foot deep."],[3.2,"Still one foot."],[4.4,"Then… twelve."]],
+ [[0,"Stan is fine. Just very wet."],[3.1,"And the sign did not lie."],[5.0,"Most of the river is one foot deep."],[7.6,"The middle is twelve."],[9.3,"The average really is three feet."]],
+ [[0,"Now meet a second river."],[2.0,"Three feet deep, from one bank to the other."],[5.0,"Same average."],[6.2,"Very different afternoon."]],
+ [[0,"An average tells you where the middle is."],[2.8,"It says nothing about how far things stray from it."],[6.2,"That is what variance measures."],[8.5,"And its square root, the standard deviation…"],[11.2,"…tells you a typical distance from the average."]],
+ [[0,"The calm river: standard deviation, zero."],[4.0,"Stan’s river: about four feet."],[6.5,"So before you step in, ask for the average…"],[9.6,"…and the spread."]]
+];
+
+var $=function(id){return document.getElementById(id)};
+var stage=$("stage"),aud=$("aud"),overlay=$("overlay"),capEl=$("caption"),player=$("player");
+var html='<defs><filter id="rough" x="-8%" y="-8%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".04" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="5" result="d"/><feOffset in="d" dx="4" dy="5" result="o"/><feColorMatrix in="o" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .28 0" result="s"/><feMerge><feMergeNode in="s"/><feMergeNode in="d"/></feMerge></filter></defs>';
+for(var i=0;i<S.length;i++) html+='<g class="scene" id="sc'+i+'">'+S[i]+'</g>';
+stage.innerHTML=html;
+var sceneEls=[],fxEls=[];
+for(i=0;i<S.length;i++){sceneEls.push($("sc"+i));fxEls.push([].slice.call(sceneEls[i].querySelectorAll("[data-on]")));}
+
+var dots=$("dots");
+NAMES.forEach(function(n,k){var b=document.createElement("button");b.type="button";b.textContent=k+1;b.setAttribute("aria-label","Scene "+(k+1)+": "+n);b.addEventListener("click",function(){seek(OFF[k]+0.01);});dots.appendChild(b);});
+
+var cur=-1,playing=false,useTimer=false,t0=0,tPaused=0,ended=false,raf=0;
+var forced=null;window.__frame=function(t){forced=t;render();};window.__cap={OFF:OFF,TOTAL:TOTAL};function now(){if(forced!==null)return forced;if(!useTimer)return aud.currentTime;return playing?Math.min(TOTAL,(performance.now()-t0)/1000):tPaused;}
+function fmt(s){s=Math.floor(s);return Math.floor(s/60)+":"+("0"+s%60).slice(-2);}
+function render(){
+  var t=Math.max(0,Math.min(TOTAL-0.01,now())),k=0;
+  for(var j=0;j<OFF.length;j++) if(t>=OFF[j]) k=j;
+  if(k!==cur){
+    if(cur>=0){sceneEls[cur].classList.remove("cur");fxEls[cur].forEach(function(e){e.classList.remove("on")});dots.children[cur].classList.remove("cur");}
+    cur=k;sceneEls[k].classList.add("cur");dots.children[k].classList.add("cur");
+    sceneEls[k].getBoundingClientRect(); // let the hidden state land before the beats switch on
+  }
+  var lt=t-OFF[k],beat=0,B=BEATS[k];
+  for(j=0;j<B.length;j++) if(lt>=B[j]) beat=j+1;
+  var els=fxEls[k];
+  for(j=0;j<els.length;j++){var e=els[j],on=+e.getAttribute("data-on"),off=e.getAttribute("data-off");e.classList.toggle("on",beat>=on&&(off===null||beat<+off));}
+  var c=CAP[k],line=c[0][1];for(j=0;j<c.length;j++) if(lt>=c[j][0]) line=c[j][1];
+  if(capEl.textContent!==line) capEl.textContent=line;
+  $("prog").style.width=(t/TOTAL*100)+"%";$("time").textContent=fmt(t)+" / "+fmt(TOTAL);
+}
+function loop(){render();if(playing){if(useTimer&&now()>=TOTAL){finish();return;}raf=requestAnimationFrame(loop);}}
+function setPlaying(p){playing=p;$("bplay").textContent=p?"Pause":"Play";player.classList.toggle("paused",!p);cancelAnimationFrame(raf);if(p){overlay.hidden=true;loop();}else render();}
+function fallback(){if(useTimer)return;useTimer=true;$("note").hidden=false;t0=performance.now()-tPaused*1000;}
+function play(){
+  if(ended){ended=false;seek(0);}
+  if(useTimer){t0=performance.now()-tPaused*1000;setPlaying(true);return;}
+  var pr;try{pr=aud.play();}catch(e){tPaused=aud.currentTime||0;fallback();setPlaying(true);return;}
+  setPlaying(true);
+  if(pr&&pr.catch) pr.catch(function(){tPaused=aud.currentTime||0;fallback();t0=performance.now()-tPaused*1000;});
+}
+function pause(){if(useTimer){tPaused=now();}else aud.pause();setPlaying(false);}
+function seek(t){ended=false;if(useTimer){tPaused=t;t0=performance.now()-t*1000;}else{try{aud.currentTime=t;}catch(e){}}render();}
+function finish(){ended=true;if(useTimer)tPaused=TOTAL;setPlaying(false);$("overlaytxt").textContent="Play again";overlay.hidden=false;}
+aud.addEventListener("ended",finish);
+aud.addEventListener("error",function(){tPaused=0;fallback();});
+aud.addEventListener("seeked",render);
+overlay.addEventListener("click",play);
+$("bplay").addEventListener("click",function(){playing?pause():play();});
+$("brestart").addEventListener("click",function(){seek(0);if(!playing)play();});
+$("bcc").addEventListener("click",function(){var on=this.getAttribute("aria-pressed")!=="true";this.setAttribute("aria-pressed",on);capEl.classList.toggle("off",!on);});
+$("bfs").addEventListener("click",function(){try{if(document.fullscreenElement)document.exitFullscreen();else{var p=player.requestFullscreen&&player.requestFullscreen();if(p&&p.catch)p.catch(function(){});}}catch(e){}});
+/* load the narration as a blob so jumping between scenes works on any host */
+function ready(){overlay.disabled=false;$("bplay").disabled=false;$("overlaytxt").textContent="Play episode";}
+overlay.disabled=true;$("bplay").disabled=true;$("overlaytxt").textContent="Loading narration…";
+fetch("audio/narration.mp3").then(function(r){if(!r.ok)throw 0;return r.blob();}).then(function(b){aud.src=URL.createObjectURL(b);ready();}).catch(function(){aud.src="audio/narration.mp3";ready();});
+window.__seek=seek;
+player.classList.add("paused");
+render();
+})();
+</script>
+</body>
+</html>
