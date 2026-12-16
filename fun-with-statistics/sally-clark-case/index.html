@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The Sally Clark Case</title>
-<meta name="description" content="A short paper-cutout film about Sally Clark, a one in 73 million figure and how a wrong number was heard as proof.">
+<meta name="description" content="A short paper-cutout film about Sally Clark, the prosecutor's fallacy, Bayes' theorem and a one in 73 million figure heard as proof.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Lilita+One&display=swap" rel="stylesheet">
@@ -107,12 +107,12 @@ section.card li{margin:.45em 0}
 <header>
   <p class="kicker">Fun with statistics · Conditional probability</p>
   <h1>The Sally Clark Case</h1>
-  <p class="lede">A true story: a mother on trial, and a number that sounded like proof.</p>
+  <p class="lede">A true story: the prosecutor’s fallacy in a real courtroom, and a number that sounded like proof.</p>
 </header>
 
 <div class="player" id="player">
   <div class="stagewrap">
-    <svg id="stage" viewBox="0 0 1280 720" role="img" aria-label="Paper-cutout film: the Sally Clark case and the one in 73 million figure"></svg>
+    <svg id="stage" viewBox="0 0 1280 720" role="img" aria-label="Paper-cutout film: the Sally Clark case, the prosecutor's fallacy and Bayes' theorem"></svg>
     <button class="overlay" id="overlay" type="button"><span id="overlaytxt">Play episode</span></button>
   </div>
   <div class="bar" aria-hidden="true"><i id="prog"></i></div>
@@ -122,7 +122,7 @@ section.card li{margin:.45em 0}
     <button type="button" id="brestart">Restart</button>
     <button type="button" id="bcc" aria-pressed="true">Captions</button>
     <button type="button" id="bfs">Full screen</button>
-    <span class="time" id="time">0:00 / 1:10</span>
+    <span class="time" id="time">0:00 / 1:46</span>
     <div class="dots" id="dots" role="group" aria-label="Jump to scene"></div>
   </div>
   <p class="note" id="note" hidden>The narration audio could not be played here, so the episode is running silently with captions.</p>
@@ -262,18 +262,40 @@ function candle(x,y,s){return '<g transform="translate('+x+','+y+') scale('+(s||
   var h=bg("#e3dcc6")+pill(640,70,620,'where did that number come from?',{on:1,size:30,h:58});
   h+=pill(430,210,300,'1 in 8,543',{on:2,size:40,h:76,rx:10,fill:SLATE,ink:P.cream})+'<g class="fx pop"'+A(2)+' style="transition-delay:1.6s">'+T(640,226,'×',56,P.ink)+'</g>'+pill(850,210,300,'1 in 8,543',{on:2,d:1.8,size:40,h:76,rx:10,fill:SLATE,ink:P.cream});
   h+='<g class="fx fade"'+A(2)+' style="transition-delay:2.6s">'+T(640,300,'= about 1 in 73 million',30,P.ink)+'</g>';
-  h+=pill(640,375,480,'as if they were unrelated',{on:3,size:28,h:54,rx:8,fill:P.tomato,ink:P.cream});
+  h+=pill(640,375,600,'mistake 1: treated as independent',{on:3,size:28,h:54,rx:8,fill:P.tomato,ink:P.cream});
   h+=wrap('up',4,0,'<path d="M500,640 V520 L640,430 L780,520 V640Z" fill="#b98f6a" filter="url(#rough)"/><path d="M480,530 L640,424 L800,530" fill="none" stroke="#6b4a32" stroke-width="16" stroke-linejoin="round"/>'+candle(600,630,0.7)+candle(680,630,0.7));
   h+=pill(290,560,320,'the same genes',{on:4,size:28,h:54,rx:8,fill:P.mustard})+pill(990,560,320,'the same home',{on:5,size:28,h:54,rx:8,fill:P.mustard});
   S.push(h);
 })();
-// 4
+// 4 prosecutor's fallacy callback
+var EV='<tspan fill="#c98a12">evidence</tspan>',IN='<tspan fill="#1f7d78">innocent</tspan>';
+function prob(x,y,w,a,b,on,d,sub){return wrap('up',on,d,'<rect x="'+(x-w/2)+'" y="'+(y-62)+'" width="'+w+'" height="124" rx="12" fill="#fbf6e9" filter="url(#rough)"/>'+T(x,y+2,'P( '+a+' | '+b+' )',36,P.ink)+T(x,y+42,sub,22,P.ink));}
 (function(){
-  var h=bg("#e3dcc6")+pill(640,80,560,'rare does not mean guilty',{on:1,size:34,h:64,rx:10,fill:SLATE,ink:P.cream});
+  var h=bg("#e3dcc6")+pill(640,70,620,'mistake 2, even if the number were right',{on:1,size:27,h:54,rx:8});
+  h+=wrap('pop',3,0,'<rect x="200" y="130" width="880" height="130" rx="12" fill="'+SLATE+'" filter="url(#rough)"/>'+person({x:300,y:252,s:0.34,skin:"#c98f62",shirt:"#7a8a99",pants:"#2f3550",hair:"#1c1a22",hairType:"curly"})+'<rect x="930" y="150" width="90" height="90" fill="#fbf6e9"/><path d="M950,225 Q960,170 985,195 T1000,162" fill="none" stroke="#3a2a20" stroke-width="5" stroke-linecap="round"/>'+T(620,190,'THE PROSECUTOR’S FALLACY',36,P.cream)+T(620,234,'remember the hair and the suspect?',24,P.cream));
+  h+=prob(330,400,500,EV,IN,5,0,'two deaths, if she is innocent')+pill(330,510,300,'1 in 73 million',{on:5,d:0.6,size:30,h:58,rx:8,fill:SLATE,ink:P.cream});
+  h+=prob(950,400,500,IN,EV,6,0,'innocent, given two deaths')+pill(950,510,300,'a different number',{on:6,d:0.8,size:28,h:58,rx:8,fill:P.tomato,ink:P.cream});
+  h+='<g class="fx pop"'+A(6)+'>'+T(640,422,'≠',76,P.tomato)+'</g>';
+  S.push(h);
+})();
+// 5 Bayes
+(function(){
+  var h=bg("#e3dcc6")+banner('BAYES’ THEOREM',440,SLATE,1,70),i,m='';
+  h+='<g class="fx fade"'+A(1)+' style="transition-delay:.5s"><rect x="100" y="140" width="1080" height="170" rx="12" fill="#fbf6e9" filter="url(#rough)"/>'+T(320,238,'P( '+IN+' | '+EV+' )',32,P.ink)+T(528,238,'=',36,P.ink)+T(720,206,'P( '+EV+' | '+IN+' )',32,P.ink)+T(922,206,'×',32,P.ink)+T(1040,206,'P( '+IN+' )',32,P.ink)+'<path d="M560,226 H1140" stroke="'+P.ink+'" stroke-width="4"/>'+T(850,276,'P( '+EV+' )',32,P.ink)+'</g>';
+  h+='<g class="fx pop"'+A(3)+'><rect x="944" y="160" width="192" height="58" rx="12" fill="none" stroke="'+P.tomato+'" stroke-width="6"/></g>'+pill(400,380,560,'how likely, before any evidence?',{on:3,size:28,h:56,rx:8});
+  h+=pill(960,380,380,'extremely close to 1',{on:5,size:30,h:60,rx:10,fill:P.mustard});
+  var sk=['#f0c9a0','#c98f62','#e9b98c','#8a5a3a','#f3d2b3'],hr=['#3a2a20','#1c1a22','#8a6a44','#1c1a22','#c0603a','#4a3020'],sh=['#5f7d7a','#7a5a5a','#4f5f7a','#8a7a4a','#6a5a7a'];
+  for(i=0;i<12;i++)m+=person({x:145+i*90,y:630,s:0.42,skin:sk[i%5],shirt:sh[(i*2)%5],pants:'#2a2a38',hair:hr[i%6],hairType:['bob','curly','bob'][i%3]});
+  h+=wrap('up',6,0,m)+pill(640,672,620,'almost every mother is innocent',{on:6,d:0.5,size:28,h:54,rx:8,fill:P.teal,ink:P.cream});
+  S.push(h);
+})();
+// 6 weigh both
+(function(){
+  var h=bg("#e3dcc6")+pill(640,80,460,'weigh both explanations',{on:1,size:32,h:62,rx:10,fill:SLATE,ink:P.cream});
   h+='<rect x="630" y="230" width="20" height="330" fill="#6b4a32"/><rect x="540" y="556" width="200" height="24" fill="#4a3426"/><rect x="310" y="226" width="660" height="14" fill="#6b4a32"/><circle cx="640" cy="232" r="20" fill="'+P.brass+'"/><path d="M330,240 L220,400 M330,240 L440,400 M950,240 L840,400 M950,240 L1060,400" stroke="#6b4a32" stroke-width="5"/><path d="M200,400 H460 Q330,480 200,400Z M820,400 H1080 Q950,480 820,400Z" fill="'+P.brass+'"/>';
-  h+=pill(330,372,240,'two crib deaths',{on:1,d:0.8,size:24,h:48,rx:8})+pill(330,500,180,'very rare',{on:1,d:1.2,size:24,h:46,rx:8,fill:P.mustard});
-  h+=pill(950,372,240,'two murders',{on:2,size:24,h:48,rx:8})+pill(950,500,200,'very rare too',{on:2,d:1.2,size:24,h:46,rx:8,fill:P.mustard});
-  h+=pill(640,645,680,'Which explanation is more likely?',{on:3,d:0.8,size:34,h:66,rx:10,fill:P.tomato,ink:P.cream});
+  h+=pill(330,372,240,'two crib deaths',{on:2,size:24,h:48,rx:8})+pill(330,500,140,'rare',{on:2,d:1.4,size:26,h:50,rx:8,fill:P.mustard});
+  h+=pill(950,372,240,'double murder',{on:3,size:24,h:48,rx:8})+pill(950,500,340,'extraordinarily rare too',{on:3,d:1.2,size:24,h:50,rx:8,fill:P.mustard});
+  h+=pill(640,645,600,'Which one is more likely?',{on:5,size:36,h:68,rx:10,fill:P.tomato,ink:P.cream});
   S.push(h);
 })();
 // 5
@@ -296,14 +318,16 @@ function candle(x,y,s){return '<g transform="translate('+x+','+y+') scale('+(s||
   h+=pill(860,460,600,'A number can sound like proof.',{on:5,size:32,h:62,rx:10,fill:SLATE,ink:P.cream})+pill(860,545,600,'Always ask where it came from.',{on:6,size:32,h:62,rx:10,fill:P.mustard});
   S.push(h);
 })();
-var OFF=[0.0,10.24,19.435,32.157,43.416,55.327],TOTAL=70.269;
-var BEATS=[[0.1,2.7,6.8],[0.1,2.5],[0.1,2.1,6.1,8.7,10.7],[0.1,2.9,6.6],[0.1,2.7,7.2,8.8],[0.1,1.6,5.5,7.0,9.8,11.9]];
-var NAMES=["On trial","One in 73 million","Where it came from","Rare is not guilty","No statistical basis","Set free"];
+var OFF=[0.0,10.24,19.435,32.157,50.782,66.142,79.569,91.481],TOTAL=106.423;
+var BEATS=[[0.1,2.7,6.8],[0.1,2.5],[0.1,2.1,6.1,8.7,10.7],[0.1,3.7,5.2,6.9,7.4,13.5],[0.1,2.4,4.9,6.7,8.5,10.7],[0.1,2.6,5.7,9.5,10.9],[0.1,2.7,7.2,8.8],[0.1,1.6,5.5,7.0,9.8,11.9]];
+var NAMES=["On trial","One in 73 million","First mistake: independence","Second mistake: the prosecutor’s fallacy","Bayes’ theorem","Weigh both","No statistical basis","Set free"];
 var CAP=[
  [[0,"England, 1999."],[2.7,"Sally Clark, a lawyer, has lost two baby sons."],[6.8,"Now she is on trial for their murder."]],
  [[0,"A famous doctor tells the jury:"],[2.5,"the chance of two crib deaths in a family like hers is one in seventy-three million."]],
  [[0,"Where did that number come from?"],[2.1,"He took the chance of one death, and multiplied it by itself."],[6.1,"As if the two had nothing in common."],[8.7,"But brothers share their genes, and their home."]],
- [[0,"And rare does not mean guilty."],[2.9,"A mother killing two babies is extremely rare too."],[6.6,"The real question is: which explanation is more likely?"]],
+ [[0,"Even if that number were right, there was a second mistake."],[3.7,"You have seen it before: the prosecutor’s fallacy."],[7.4,"One in seventy-three million is the probability of the evidence, given that she is innocent."],[13.5,"It is not the probability that she is innocent, given the evidence."]],
+ [[0,"Bayes’ theorem connects the two."],[2.4,"And it asks one more question: how likely is innocence, before any evidence?"],[8.5,"Extremely close to one."],[10.7,"The vast majority of mothers do not murder their children."]],
+ [[0,"So weigh both explanations."],[2.6,"Two crib deaths in one family are rare."],[5.7,"But a double murder is extraordinarily rare too."],[9.5,"The real question is: which one is more likely?"]],
  [[0,"She is sentenced to life in prison."],[2.7,"In 2001, the Royal Statistical Society speaks out."],[7.2,"The number, it says, has no statistical basis."]],
  [[0,"In 2003, after medical evidence that was never disclosed comes to light, she is set free."],[7.0,"She had lost more than three years."],[9.8,"A number can sound like proof."],[11.9,"Always ask where it came from."]]
 ];
