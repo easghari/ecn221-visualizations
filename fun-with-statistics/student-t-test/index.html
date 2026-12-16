@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The brewer called Student</title>
+<meta name="description" content="A short narrated cartoon about William Gosset, the Guinness brewer who invented the t-test and had to publish it under the name Student.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Lilita+One&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* layout: one column, the stage first, reading matter underneath at ~65ch */
+  --bg:#eef1f4; --ink:#1b2230; --muted:#566173; --card:#ffffff; --line:#d3d9e2; --accent:#17696a;
+  --display:"Lilita One","Arial Black",Impact,sans-serif;
+  --body:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){--bg:#131820;--ink:#e8ecf2;--muted:#9da8b8;--card:#1c232e;--line:#2d3644;--accent:#62c6c1;color-scheme:dark}
+}
+:root[data-theme="dark"]{--bg:#131820;--ink:#e8ecf2;--muted:#9da8b8;--card:#1c232e;--line:#2d3644;--accent:#62c6c1;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.55}
+main{max-width:1040px;margin:0 auto;padding:28px 16px 64px;display:flex;flex-direction:column;gap:28px}
+header p{margin:0}
+.kicker{font-size:.85rem;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);font-weight:700}
+h1{font-family:var(--display);font-weight:400;font-size:clamp(2rem,5vw,3rem);line-height:1.05;margin:.15em 0 .25em;text-wrap:balance}
+h2{font-family:var(--display);font-weight:400;font-size:1.45rem;margin:0 0 .5em;text-wrap:balance}
+.lede{color:var(--muted);max-width:65ch}
+
+.player{background:#0e1118;border-radius:14px;overflow:hidden;border:1px solid var(--line)}
+.stagewrap{position:relative}
+svg#stage{display:block;width:100%;height:auto;background:#22305a}
+svg#stage text{font-family:var(--display)}
+svg#stage text.bodyf{font-family:var(--body);font-weight:700}
+.overlay{position:absolute;inset:0;display:flex;align-items:flex-end;justify-content:center;padding-bottom:5%;background:linear-gradient(transparent 55%,rgba(10,12,20,.55));border:0;cursor:pointer;width:100%;font:inherit}
+.overlay span{font-family:var(--display);font-size:clamp(1.1rem,3vw,1.7rem);background:#e8b23a;color:#1c1a22;padding:.45em 1.1em;border-radius:999px;box-shadow:4px 5px 0 rgba(0,0,0,.35)}
+.overlay[hidden]{display:none}
+.caption{min-height:4.2em;padding:10px 16px;color:#f4ead2;font-size:clamp(1rem,2.3vw,1.25rem);text-align:center;display:flex;align-items:center;justify-content:center;text-wrap:balance}
+.caption.off{visibility:hidden;min-height:0;height:0;padding:0}
+.bar{height:6px;background:#2a3142}
+.bar i{display:block;height:100%;width:0;background:#e8b23a}
+.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 12px;background:#171c27}
+.controls button{font:inherit;font-weight:700;color:#f4ead2;background:#2a3142;border:1px solid #3a4359;border-radius:8px;padding:.4em .8em;cursor:pointer;min-height:40px}
+.controls button:hover{background:#353e54}
+.controls button[aria-pressed="true"]{background:#e8b23a;color:#1c1a22;border-color:#e8b23a}
+.controls .dots{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
+.controls .dots button{min-width:40px;padding:.4em 0}
+.controls .dots button.cur{background:#f4ead2;color:#1c1a22}
+button:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid #62c6c1;outline-offset:2px}
+.time{color:#aab3c5;font-variant-numeric:tabular-nums;font-size:.9rem;padding:0 4px}
+.note{color:#f0b9a8;font-size:.9rem;padding:0 12px 10px;background:#171c27;margin:0}
+.note[hidden]{display:none}
+.player:fullscreen{display:flex;flex-direction:column;justify-content:center;border-radius:0;border:0}
+.player:fullscreen svg#stage{max-height:78vh}
+
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px}
+section.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px 22px}
+section.card p,section.card li{max-width:65ch}
+section.card ul,section.card ol{padding-left:1.2em;margin:.4em 0 0}
+section.card li{margin:.45em 0}
+.transcript p{margin:.7em 0}
+.transcript b{color:var(--accent)}
+.credit{color:var(--muted);font-size:.9rem;margin:0}
+
+/* inside an iframe (for example a Canvas page) show only the player */
+.embedded,.embedded body{height:100%;overflow:hidden;background:#0e1118}
+.embedded header{display:none}
+.embedded main{height:100%;padding:0;max-width:none;gap:0}
+.embedded .player{height:100%;display:flex;flex-direction:column;border-radius:0;border:0}
+.embedded .stagewrap{flex:1 1 auto;min-height:0}
+.embedded svg#stage{position:absolute;inset:0;width:100%;height:100%;background:#0e1118}
+.embedded .overlay{background:none}
+.embedded .caption{min-height:3.4em;padding:6px 12px;font-size:clamp(.95rem,2.2vw,1.15rem)}
+.embedded .controls{padding:8px 10px;gap:6px}
+.embedded .controls button{min-height:36px;padding:.3em .7em}
+.embedded .controls .dots button{min-width:34px;padding:.3em 0}
+/* ---------- cutout animation ---------- */
+.scene{display:none}
+.scene.cur{display:block}
+.fx{transform-box:fill-box;transform-origin:center;transition:transform .36s steps(5,end),opacity .12s linear}
+.pop{opacity:0;transform:scale(.15) rotate(-12deg)} .pop.on{opacity:1;transform:none}
+.drop{opacity:0;transform:translateY(-760px)} .drop.on{opacity:1;transform:none}
+.left{opacity:0;transform:translateX(-640px)} .left.on{opacity:1;transform:none}
+.right{opacity:0;transform:translateX(640px)} .right.on{opacity:1;transform:none}
+.up{opacity:0;transform:translateY(520px)} .up.on{opacity:1;transform:none}
+.fade{opacity:0} .fade.on{opacity:1}
+.grow{transform:scaleY(0);transform-origin:50% 100%;transition:transform .8s steps(7,end)} .grow.on{transform:none}
+.door .panel{transform-box:fill-box;transform-origin:0% 50%;transition:transform .45s steps(4,end)}
+.door.on .panel{transform:scaleX(.08)}
+.arm{transform-box:fill-box;transform-origin:50% 10%;transform:rotate(var(--rest,0deg));transition:transform .3s steps(3,end)}
+.arm.on{transform:rotate(var(--a))}
+.mouth{transform-box:fill-box;transform-origin:center}
+.talk.on .mouth{animation:flap .26s steps(2,end) infinite}
+.wob{transform-box:fill-box;transform-origin:50% 100%;animation:wob 1.3s steps(2,end) infinite}
+.pulse.on{animation:pulse .7s steps(2,end) infinite}
+@keyframes flap{50%{transform:scaleY(3.4) scaleX(.8)}}
+@keyframes wob{50%{transform:rotate(1.4deg)}}
+@keyframes pulse{50%{opacity:.25}}
+.paused .wob,.paused .talk.on .mouth,.paused .pulse.on{animation-play-state:paused}
+@media (prefers-reduced-motion: reduce){.wob{animation:none}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <p class="kicker">Fun with statistics · The t-test</p>
+  <h1>The brewer called Student</h1>
+  <p class="lede">A brewer solves the small-sample problem, and is not allowed to sign his name.</p>
+</header>
+
+<div class="player" id="player">
+  <div class="stagewrap">
+    <svg id="stage" viewBox="0 0 1280 720" role="img" aria-label="Paper-cutout cartoon about William Gosset, small samples, and the t distribution he published as Student. The narration is given in the captions below."></svg>
+    <button class="overlay" id="overlay" type="button"><span id="overlaytxt">Play episode</span></button>
+  </div>
+  <div class="bar" aria-hidden="true"><i id="prog"></i></div>
+  <div class="caption" id="caption"></div>
+  <div class="controls">
+    <button type="button" id="bplay">Play</button>
+    <button type="button" id="brestart">Restart</button>
+    <button type="button" id="bcc" aria-pressed="true">Captions</button>
+    <button type="button" id="bfs">Full screen</button>
+    <span class="time" id="time">0:00 / 1:13</span>
+    <div class="dots" id="dots" role="group" aria-label="Jump to scene"></div>
+  </div>
+  <p class="note" id="note" hidden>The narration audio could not be played here, so the episode is running silently with captions.</p>
+  <audio id="aud" preload="auto"></audio>
+</div>
+
+</main>
+
+<script>
+(function(){
+"use strict";
+try{if(window.self!==window.top)document.documentElement.classList.add("embedded");}catch(e){document.documentElement.classList.add("embedded");}
+var P={navy:"#22305a",teal:"#1f7a78",mustard:"#e8b23a",tomato:"#d9482b",cream:"#f4ead2",ink:"#1c1a22",pink:"#e58aa2",green:"#5b9a4a",brass:"#b98a2f",wood:"#4a3426"};
+function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;var t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function A(on,off){return (on!=null?' data-on="'+on+'"':'')+(off!=null?' data-off="'+off+'"':'')}
+
+/* ---------- cutout parts ---------- */
+function arm(side,c,skin,a){
+  var x=side*66-13, rest=(a&&a.rest!=null)?a.rest:side*-6, to=(a&&a.a!=null)?a.a:rest;
+  return '<g class="arm" style="--rest:'+rest+'deg;--a:'+to+'deg"'+(a?A(a.on,a.off):'')+'><rect x="'+x+'" y="-190" width="26" height="92" rx="13" fill="'+c+'"/><circle cx="'+(x+13)+'" cy="-94" r="15" fill="'+skin+'"/></g>';
+}
+function hair(type,c){
+  if(type==="flat") return '<path d="M-66,-266 L-66,-292 Q-66,-330 -28,-330 L28,-330 Q66,-330 66,-292 L66,-266 Q40,-292 0,-292 Q-40,-292 -66,-266Z" fill="'+c+'"/>';
+  if(type==="side") return '<path d="M-66,-262 L-66,-296 Q-66,-332 -24,-332 L34,-332 Q68,-330 66,-286 L66,-270 Q30,-300 -30,-296 Q-52,-292 -66,-262Z" fill="'+c+'"/>';
+  if(type==="bob") return '<path d="M-66,-250 L-66,-292 Q-66,-332 -28,-332 L28,-332 Q66,-332 66,-292 L66,-250 Q52,-296 0,-298 Q-52,-296 -66,-250Z" fill="'+c+'"/>';
+  if(type==="wild") return '<polygon points="-70,-250 -92,-272 -70,-282 -94,-306 -64,-308 -74,-338 -42,-326 -36,-352 -12,-330 6,-356 20,-330 46,-348 48,-322 80,-330 68,-304 96,-296 70,-280 90,-262 68,-256 62,-296 0,-304 -62,-296" fill="'+c+'"/>';
+  if(type==="curly"){var s='';for(var i=-3;i<=3;i++)s+='<circle cx="'+(i*20)+'" cy="'+(-318+Math.abs(i)*6)+'" r="18" fill="'+c+'"/>';return s;}
+  return '';
+}
+function person(o){
+  var s=o.s||1, skin=o.skin||"#f0c9a0", ink=P.ink, h='';
+  h+='<g transform="translate('+o.x+','+o.y+') scale('+s+')">';
+  if(o.wrap) h+='<g class="fx '+o.wrap.c+'"'+A(o.wrap.on,o.wrap.off)+' style="transition-delay:'+(o.wrap.d||0)+'s">';
+  h+='<g class="wob" style="animation-delay:-'+((o.x%7)/5)+'s"><g filter="url(#rough)">';
+  if(o.hairType==="bob") h+='<rect x="-76" y="-334" width="152" height="170" rx="52" fill="'+o.hair+'"/>';
+  h+='<rect x="-40" y="-58" width="32" height="58" fill="'+(o.pants||"#2f3550")+'"/><rect x="8" y="-58" width="32" height="58" fill="'+(o.pants||"#2f3550")+'"/>';
+  h+='<ellipse cx="-28" cy="0" rx="24" ry="10" fill="'+ink+'"/><ellipse cx="28" cy="0" rx="24" ry="10" fill="'+ink+'"/>';
+  h+='<rect x="-60" y="-196" width="120" height="146" rx="24" fill="'+o.shirt+'"/>'+(o.body||'');
+  h+='</g>';
+  h+=arm(-1,o.shirt,skin,o.armL)+arm(1,o.shirt,skin,o.armR);
+  h+='<circle cx="-58" cy="-180" r="5" fill="'+P.brass+'"/><circle cx="58" cy="-180" r="5" fill="'+P.brass+'"/>';
+  h+='<g filter="url(#rough)"><rect x="-62" y="-320" width="124" height="130" rx="40" fill="'+skin+'"/>'+hair(o.hairType,o.hair||ink)+'</g>';
+  h+='<circle cx="-24" cy="-262" r="7" fill="'+ink+'"/><circle cx="24" cy="-262" r="7" fill="'+ink+'"/>';
+  if(o.glasses) h+='<g fill="none" stroke="'+ink+'" stroke-width="5"><circle cx="-24" cy="-262" r="18"/><circle cx="24" cy="-262" r="18"/><path d="M-6,-262 L6,-262"/></g>';
+  if(o.angry) h+='<path d="M-40,-290 L-12,-278 M40,-290 L12,-278" stroke="'+ink+'" stroke-width="7" stroke-linecap="round"/>';
+  h+='<g class="talk"'+(o.talk?A(o.talk[0],o.talk[1]):'')+'>'+(o.angry?'<path class="mouth" d="M-16,-214 Q0,-230 16,-214" fill="none" stroke="'+ink+'" stroke-width="7" stroke-linecap="round"/>':'<ellipse class="mouth" cx="0" cy="-222" rx="13" ry="4" fill="'+ink+'"/>')+'</g>';
+  h+=(o.extra||'')+'</g>';
+  if(o.wrap) h+='</g>';
+  return h+'</g>';
+}
+function goat(x,y,s){
+  return '<g transform="translate('+x+','+y+') scale('+(s||1)+')"><g filter="url(#rough)">'+
+  '<rect x="-38" y="28" width="10" height="34" fill="#8a8172"/><rect x="-16" y="30" width="10" height="32" fill="#8a8172"/><rect x="14" y="30" width="10" height="32" fill="#8a8172"/><rect x="32" y="28" width="10" height="34" fill="#8a8172"/>'+
+  '<ellipse cx="0" cy="12" rx="50" ry="30" fill="#f6f1e4"/>'+
+  '<path d="M38,-52 L30,-78 L44,-58Z M58,-52 L70,-76 L62,-50Z" fill="#b9a983"/>'+
+  '<rect x="30" y="-56" width="40" height="50" rx="14" fill="#f6f1e4"/><path d="M40,-8 L50,14 L58,-8Z" fill="#d8cfb8"/><ellipse cx="24" cy="-42" rx="12" ry="6" fill="#d8cfb8"/></g>'+
+  '<circle cx="44" cy="-36" r="4" fill="'+P.ink+'"/><circle cx="60" cy="-36" r="4" fill="'+P.ink+'"/><path d="M46,-20 L58,-20" stroke="'+P.ink+'" stroke-width="3"/></g>';
+}
+function car(x,y,s){
+  return '<g transform="translate('+x+','+y+') scale('+(s||1)+')"><g filter="url(#rough)"><path d="M-88,20 L-88,-4 Q-82,-13 -56,-15 L-36,-42 Q-30,-48 -20,-48 L30,-48 Q40,-48 46,-42 L66,-15 Q88,-11 88,6 L88,20Z" fill="'+P.tomato+'"/>'+
+  '<path d="M-28,-38 L-4,-38 L-4,-17 L-44,-17Z M6,-38 L32,-38 L50,-17 L6,-17Z" fill="#bfe3ea"/>'+
+  '<circle cx="-48" cy="22" r="18" fill="'+P.ink+'"/><circle cx="50" cy="22" r="18" fill="'+P.ink+'"/></g><circle cx="-48" cy="22" r="7" fill="#c9c9c9"/><circle cx="50" cy="22" r="7" fill="#c9c9c9"/></g>';
+}
+function nope(x,y,r){return '<g transform="translate('+x+','+y+')" fill="none" stroke="'+P.tomato+'" stroke-width="'+(r/5)+'"><circle r="'+r+'"/><path d="M'+(-r*0.7)+','+(-r*0.7)+' L'+(r*0.7)+','+(r*0.7)+'"/></g>';}
+function door(x,y,n,o){
+  o=o||{};var w=o.w||170,h=o.h||300,c=o.c||P.tomato,s='';
+  s+='<g transform="translate('+x+','+y+')"><g filter="url(#rough)"><rect x="-8" y="-8" width="'+(w+16)+'" height="'+(h+8)+'" fill="'+P.wood+'"/><rect x="6" y="6" width="'+(w-12)+'" height="'+(h-6)+'" fill="#15131a"/></g>';
+  s+='<g transform="translate('+(w/2)+','+(h-72)+')">'+(o.inside||'')+'</g>';
+  s+='<g class="door"'+A(o.open)+'><g class="panel"><rect x="6" y="6" width="'+(w-12)+'" height="'+(h-6)+'" fill="'+c+'"/><rect x="24" y="26" width="'+(w-48)+'" height="'+(h*0.34)+'" fill="none" stroke="rgba(0,0,0,.2)" stroke-width="5"/><rect x="24" y="'+(h*0.5)+'" width="'+(w-48)+'" height="'+(h*0.4)+'" fill="none" stroke="rgba(0,0,0,.2)" stroke-width="5"/><circle cx="'+(w-30)+'" cy="'+(h*0.47)+'" r="8" fill="'+P.mustard+'"/></g></g>';
+  s+='<g transform="translate('+(w/2)+',-44)"><circle r="28" fill="'+P.cream+'" filter="url(#rough)"/><text y="13" text-anchor="middle" font-size="38" fill="'+P.ink+'">'+n+'</text></g>';
+  if(o.ring!=null) s+='<rect class="fx fade'+(o.pulse?' pulse':'')+'"'+A(o.ring,o.ringOff)+' x="-18" y="-18" width="'+(w+36)+'" height="'+(h+28)+'" fill="none" stroke="'+(o.ringC||P.mustard)+'" stroke-width="10"/>';
+  return s+'</g>';
+}
+function bubble(x,y,w,h,lines,o){
+  o=o||{};var fs=o.size||40,tx=o.tx||0,dir=o.dir||1,L=[].concat(lines),fill=o.fill||P.cream,t='';
+  for(var i=0;i<L.length;i++) t+='<text x="0" y="'+((i-(L.length-1)/2)*fs*1.12+fs*0.35)+'" text-anchor="middle" font-size="'+fs+'" fill="'+(o.ink||P.ink)+'">'+L[i]+'</text>';
+  var tail=o.tail===false?'':(o.thought?'<circle cx="'+tx+'" cy="'+(h/2+16)+'" r="11" fill="'+fill+'"/><circle cx="'+(tx-dir*12)+'" cy="'+(h/2+38)+'" r="6" fill="'+fill+'"/>':'<path d="M'+(tx-20)+','+(h/2-6)+' L'+(tx+20)+','+(h/2-6)+' L'+(tx-dir*8)+','+(h/2+36)+'Z" fill="'+fill+'"/>');
+  return '<g transform="translate('+x+','+y+') rotate('+(o.rot||0)+')"><g class="fx pop"'+A(o.on,o.off)+'><g filter="url(#rough)"><rect x="'+(-w/2)+'" y="'+(-h/2)+'" width="'+w+'" height="'+h+'" rx="'+(o.rx==null?28:o.rx)+'" fill="'+fill+'"/>'+tail+'</g>'+t+(o.extra||'')+'</g></g>';
+}
+function tag(x,y,txt,o){
+  o=o||{};var r=o.r||44;
+  return '<g transform="translate('+x+','+y+')"><g class="fx pop"'+A(o.on,o.off)+'><circle r="'+r+'" fill="'+(o.fill||P.mustard)+'" filter="url(#rough)"/><text y="'+(r*0.3)+'" text-anchor="middle" font-size="'+(o.size||40)+'" fill="'+(o.ink||P.ink)+'">'+txt+'</text>'+(o.sub?'<text y="'+(r+34)+'" text-anchor="middle" font-size="24" fill="'+(o.subInk||P.ink)+'">'+o.sub+'</text>':'')+'</g></g>';
+}
+function txt(x,y,s,size,fill,o){o=o||{};return '<g transform="translate('+x+','+y+') rotate('+(o.rot||0)+')"><text class="'+(o.c||'')+(o.fx?' fx '+o.fx:'')+'"'+A(o.on,o.off)+' text-anchor="'+(o.anchor||'middle')+'" font-size="'+size+'" fill="'+fill+'">'+s+'</text></g>';}
+function stamp(x,y,rot,on,d,label,w){
+  w=w||340;return '<g transform="translate('+x+','+y+') rotate('+rot+')"><g class="fx pop"'+A(on)+' style="transition-delay:'+(d||0)+'s"><rect x="'+(-w/2)+'" y="-58" width="'+w+'" height="116" fill="'+P.cream+'" filter="url(#rough)"/><rect x="'+(-w/2+12)+'" y="-46" width="'+(w-24)+'" height="92" fill="none" stroke="'+P.tomato+'" stroke-width="9"/><text y="30" text-anchor="middle" font-size="84" fill="'+P.tomato+'">'+(label||'WRONG')+'</text></g></g>';
+}
+function envelope(x,y,rot,s,cls,on,d){
+  return '<g transform="translate('+x+','+y+') rotate('+rot+') scale('+(s||1)+')"><g class="fx '+cls+'"'+A(on)+' style="transition-delay:'+(d||0)+'s;transition-duration:.5s"><rect x="-42" y="-27" width="84" height="54" fill="#fbf6e9" stroke="#b9ad92" stroke-width="2"/><path d="M-42,-27 L0,6 L42,-27" fill="none" stroke="#b9ad92" stroke-width="3"/><rect x="22" y="-21" width="13" height="15" fill="'+P.tomato+'"/></g></g>';
+}
+function cap(x,y,on,d){return '<g transform="translate('+x+','+y+')"><g class="fx pop"'+A(on)+' style="transition-delay:'+d+'s"><path d="M-34,0 L0,-16 L34,0 L0,16Z" fill="'+P.ink+'"/><rect x="-16" y="6" width="32" height="16" fill="'+P.ink+'"/><path d="M26,2 L26,24" stroke="'+P.mustard+'" stroke-width="4"/><circle cx="26" cy="26" r="5" fill="'+P.mustard+'"/></g></g>';}
+function bg(c){return '<rect width="1280" height="720" fill="'+c+'"/>';}
+
+var HOST={skin:"#e9b98c",shirt:P.mustard,pants:"#3a2f4a",hair:"#2a2230",hairType:"side",body:'<path d="M-14,-196 L0,-150 L14,-196Z" fill="'+P.cream+'"/><path d="M-12,-176 L0,-168 L12,-176 L12,-160 L0,-168 L-12,-160Z" fill="'+P.tomato+'"/>'};
+var YOU={skin:"#c98f62",shirt:"#6a4fa3",pants:"#2f3550",hair:"#1c1a22",hairType:"curly"};
+var MAR={skin:"#f3d2b3",shirt:P.pink,hair:"#5a3320",hairType:"bob"};
+function mix(a,b){var o={},k;for(k in a)o[k]=a[k];for(k in b)o[k]=b[k];return o;}
+
+/* ---------- scenes ---------- */
+var S=[];
+function pill(x,y,w,s,o){o=o||{};var hh=o.h||70;return '<g transform="translate('+x+','+y+') rotate('+(o.rot||0)+')"><g class="fx pop"'+A(o.on==null?0:o.on,o.off)+' style="transition-delay:'+(o.d||0)+'s"><rect x="'+(-w/2)+'" y="'+(-hh/2)+'" width="'+w+'" height="'+hh+'" rx="'+(o.rx==null?hh/2:o.rx)+'" fill="'+(o.fill||P.cream)+'" filter="url(#rough)"/><text y="'+((o.size||34)*0.36)+'" text-anchor="middle" font-size="'+(o.size||34)+'" fill="'+(o.ink||P.ink)+'">'+s+'</text></g></g>';}
+function wrap(cls,on,d,inner,off){return '<g class="fx '+cls+'"'+A(on,off)+' style="transition-delay:'+(d||0)+'s">'+inner+'</g>';}
+function banner(s,w,f,on,y){return '<g transform="translate(640,'+(y||70)+') rotate(-1.5)"><g class="fx pop"'+A(on==null?0:on)+'><rect x="'+(-w/2)+'" y="-42" width="'+w+'" height="84" fill="'+(f||P.tomato)+'" filter="url(#rough)"/><text y="18" text-anchor="middle" font-size="50" fill="'+P.cream+'">'+s+'</text></g></g>';}
+function plate(x,s,on,y,w){return pill(x,y||690,w||230,s,{on:on,fill:P.ink,ink:P.cream,size:30,h:50,rx:8});}
+var GOS={skin:"#f0c9a0",shirt:"#7a5a3a",pants:"#3a2f4a",hair:"#3a2a20",hairType:"side",glasses:true,body:'<path d="M-16,-196 L0,-156 L16,-196Z" fill="'+P.cream+'"/><path d="M-6,-180 L6,-180 L8,-140 L0,-130 L-8,-140Z" fill="'+P.teal+'"/>'};
+var BOSS={skin:"#e9b98c",shirt:"#1c1a22",pants:"#1c1a22",hair:"#8a8172",hairType:"flat",angry:true,body:'<path d="M-14,-196 L0,-150 L14,-196Z" fill="'+P.cream+'"/><path d="M-6,-180 L6,-180 L9,-130 L0,-118 L-9,-130Z" fill="'+P.tomato+'"/>'};
+var DISG='<ellipse cx="0" cy="-318" rx="98" ry="16" fill="#1c1a22"/><rect x="-54" y="-366" width="108" height="50" rx="10" fill="#1c1a22"/><path d="M-34,-236 Q-16,-252 0,-240 Q16,-252 34,-236 Q16,-228 0,-234 Q-16,-228 -34,-236Z" fill="#1c1a22"/>';
+function glass(x,y,s){return '<g transform="translate('+x+','+y+') scale('+(s||1)+')"><g filter="url(#rough)"><path d="M-34,-120 L34,-120 L26,0 L-26,0Z" fill="#2a1a12"/><path d="M-36,-122 L36,-122 L34,-96 L-34,-96Z" fill="'+P.cream+'"/></g></g>';}
+function nd(x){return 0.3989*Math.exp(-x*x/2);}
+function t3(x){return 0.3676*Math.pow(1+x*x/3,-2);}
+function t9(x){return 0.3880*Math.pow(1+x*x/9,-5);}
+function curve(f,x0,w,by,hs,a,b){var p='',i,n=90;a=a==null?-4.5:a;b=b==null?4.5:b;for(i=0;i<=n;i++){var x=a+(b-a)*i/n;p+=(i?' L':'M')+(x0+(x+4.5)*w/9).toFixed(1)+','+(by-f(x)*hs).toFixed(1);}return p;}
+function tail(x0,w,by,hs,a,b){var p='',i,n=30,x;for(i=0;i<=n;i++){x=a+(b-a)*i/n;p+=(i?' L':'M')+(x0+(x+4.5)*w/9).toFixed(1)+','+(by-t3(x)*hs).toFixed(1);}for(i=n;i>=0;i--){x=a+(b-a)*i/n;p+=' L'+(x0+(x+4.5)*w/9).toFixed(1)+','+(by-nd(x)*hs).toFixed(1);}return p+'Z';}
+
+// 1 — Dublin
+(function(){
+  var h=bg("#cfe1e6")+'<rect y="600" width="1280" height="120" fill="#8f8a80"/><rect y="590" width="1280" height="12" fill="#6b665c"/>'+banner('DUBLIN, AROUND 1900',560,P.navy,1,80),i,w='';
+  for(i=0;i<4;i++)w+='<rect x="'+(700+i*120)+'" y="330" width="60" height="80" fill="#f0d27a"/>';
+  h+=wrap('drop',2,0,'<rect x="1040" y="120" width="60" height="140" fill="#6b3a26"/><rect x="640" y="220" width="540" height="380" fill="#8a4a32" filter="url(#rough)"/><rect x="680" y="246" width="460" height="60" fill="'+P.cream+'"/><text x="910" y="288" text-anchor="middle" font-size="34" fill="'+P.ink+'">GUINNESS BREWERY</text>'+w+'<rect x="1090" y="470" width="70" height="130" fill="'+P.wood+'"/>');
+  h+=person(mix(GOS,{x:300,y:650,wrap:{c:'left',on:2,d:0.3}}))+plate(300,'WILLIAM GOSSET',2,694,300);
+  h+=wrap('pop',3,0,glass(740,590,0.9))+wrap('pop',3,0.2,glass(860,590,0.9))+wrap('pop',3,0.4,glass(980,590,0.9));
+  h+=pill(860,660,420,'every batch the same',{on:3,d:0.6,size:32,h:58,rx:8,fill:P.mustard});
+  S.push(h);
+})();
+// 2 — small samples
+(function(){
+  var h=bg(P.navy),r=rng(3),i,d='',pl='';
+  h+=pill(640,66,300,'His problem:',{on:1,size:34,h:60})+pill(640,150,460,'SMALL SAMPLES',{on:2,size:48,h:84,rx:10,fill:P.tomato,ink:P.cream,rot:-2});
+  for(i=0;i<4;i++){var X=150+i*105;pl+='<rect x="'+X+'" y="350" width="88" height="110" fill="'+P.green+'"/><path d="M'+(X+24)+',450 V380 M'+(X+44)+',450 V370 M'+(X+64)+',450 V380" stroke="'+P.mustard+'" stroke-width="7" stroke-linecap="round"/>';}
+  h+=wrap('up',3,0,'<rect x="90" y="230" width="500" height="410" fill="'+P.cream+'" filter="url(#rough)"/><text x="340" y="296" text-anchor="middle" font-size="32" fill="'+P.ink+'">what Gosset has</text>'+pl+'<text x="340" y="520" text-anchor="middle" font-size="26" fill="'+P.ink+'">a few barley fields</text><text x="340" y="596" text-anchor="middle" font-size="60" fill="'+P.tomato+'">n = 4</text>');
+  for(i=0;i<420;i++)d+='<circle cx="'+(740+r()*400).toFixed(0)+'" cy="'+(330+r()*190).toFixed(0)+'" r="5"/>';
+  h+=wrap('up',4,0,'<rect x="690" y="230" width="500" height="410" fill="'+P.cream+'" filter="url(#rough)"/><text x="940" y="296" text-anchor="middle" font-size="32" fill="'+P.ink+'">what the formulas expect</text><g fill="'+P.teal+'">'+d+'</g><text x="940" y="596" text-anchor="middle" font-size="60" fill="'+P.teal+'">n = thousands</text>');
+  S.push(h);
+})();
+// 3 — the new curve
+(function(){
+  var h=bg(P.navy),X0=140,W=1000,BY=560,HS=900;
+  h+=pill(640,66,860,'few measurements: the average jumps around',{on:1,size:32,h:60});
+  h+='<path d="M'+X0+','+BY+' H'+(X0+W)+'" stroke="'+P.cream+'" stroke-width="4" opacity=".6"/>';
+  h+='<path class="fx fade"'+A(2)+' d="'+curve(nd,X0,W,BY,HS)+'" fill="none" stroke="'+P.cream+'" stroke-width="8"/>'+pill(300,200,340,'the usual bell curve',{on:2,size:28,h:54,rx:8});
+  h+='<path class="fx fade"'+A(4)+' d="'+tail(X0,W,BY,HS,-4.5,-1.9)+' '+tail(X0,W,BY,HS,1.9,4.5)+'" fill="'+P.tomato+'"/>';
+  h+='<path class="fx fade"'+A(3)+' d="'+curve(t3,X0,W,BY,HS)+'" fill="none" stroke="'+P.mustard+'" stroke-width="8"/>'+pill(980,200,340,'Gosset’s new curve',{on:3,size:28,h:54,rx:8,fill:P.mustard});
+  h+=pill(250,450,220,'fatter tail',{on:4,size:28,h:52,rx:8,fill:P.tomato,ink:P.cream})+pill(1030,450,220,'fatter tail',{on:4,size:28,h:52,rx:8,fill:P.tomato,ink:P.cream});
+  h+=pill(640,650,520,'more room for surprises',{on:5,size:36,h:66,rx:10,fill:P.mustard,rot:-1});
+  S.push(h);
+})();
+// 4 — the rule
+(function(){
+  var h=bg("#e9dcc0")+'<rect y="600" width="1280" height="120" fill="#8a6a48"/>';
+  h+=person(mix(GOS,{x:230,y:650,armR:{on:1,a:-140}}))+plate(230,'GOSSET',0,694,190);
+  h+='<g transform="translate(370,330) rotate(8)"><g class="fx pop"'+A(1)+'><rect x="-60" y="-80" width="120" height="160" fill="#fbf6e9" filter="url(#rough)"/><path d="M-40,-50 H40 M-40,-24 H40 M-40,2 H20 M-40,28 H40" stroke="#b9ad92" stroke-width="7"/></g></g>'+pill(400,210,250,'my paper!',{on:1,off:3,size:30,h:54});
+  h+=person(mix(BOSS,{x:1050,y:650,wrap:{c:'right',on:2}}))+plate(1050,'THE BREWERY',2,694,260);
+  h+='<g transform="translate(730,240)"><g class="fx pop"'+A(3,5)+'><rect x="-250" y="-80" width="500" height="160" fill="'+P.cream+'" filter="url(#rough)"/><rect x="-238" y="-68" width="476" height="136" fill="none" stroke="'+P.tomato+'" stroke-width="8"/><text y="-12" text-anchor="middle" font-size="34" fill="'+P.ink+'">RULE: employees may</text><text y="36" text-anchor="middle" font-size="40" fill="'+P.tomato+'">NOT PUBLISH</text></g></g>';
+  h+=pill(730,390,300,'trade secrets',{on:4,off:5,size:32,h:58,rx:8,fill:P.ink,ink:P.cream});
+  h+=pill(730,190,280,'THE DEAL',{on:5,size:44,h:76,rx:10,fill:P.mustard,rot:-2})+pill(730,300,420,'no mention of beer',{on:6,size:32,h:60,rx:8})+pill(730,390,420,'no real name',{on:6,d:1.3,size:32,h:60,rx:8});
+  S.push(h);
+})();
+// 5 — Student
+(function(){
+  var h=bg(P.navy);
+  h+='<g class="fx up"'+A(1)+'><rect x="250" y="110" width="520" height="520" fill="#fbf6e9" filter="url(#rough)"/><text x="510" y="180" text-anchor="middle" font-size="30" fill="'+P.ink+'">BIOMETRIKA · 1908</text><path d="M290,204 H730" stroke="'+P.ink+'" stroke-width="4"/><text x="510" y="280" text-anchor="middle" font-size="36" fill="'+P.ink+'">THE PROBABLE ERROR</text><text x="510" y="326" text-anchor="middle" font-size="36" fill="'+P.ink+'">OF A MEAN</text><path d="M300,480 H720 M300,512 H720 M300,544 H640 M300,576 H700" stroke="#b9ad92" stroke-width="8"/></g>';
+  h+=txt(400,414,'By',34,P.ink,{fx:'fade',on:2})+txt(545,416,'STUDENT',50,P.tomato,{fx:'pop',on:3});
+  h+=person(mix(GOS,{x:1030,y:650,extra:DISG,wrap:{c:'right',on:4}}))+pill(1030,200,380,'Student = a brewer',{on:4,d:0.5,size:32,h:60,rx:8,fill:P.mustard})+pill(1030,130,160,'shh…',{on:4,d:0.3,size:28,h:50});
+  S.push(h);
+})();
+// 6 — today
+(function(){
+  var h=bg(P.teal)+banner('STUDENT’S t-TEST',600,P.tomato,1,80),X0=140,W=760,BY=520,HS=700;
+  h+='<g class="fx fade"'+A(2)+'><path d="M'+X0+','+BY+' H'+(X0+W)+'" stroke="'+P.cream+'" stroke-width="4" opacity=".6"/><path d="'+curve(t3,X0,W,BY,HS)+'" fill="none" stroke="'+P.mustard+'" stroke-width="7"/><path d="'+curve(t9,X0,W,BY,HS)+'" fill="none" stroke="'+P.pink+'" stroke-width="7"/><path d="'+curve(nd,X0,W,BY,HS)+'" fill="none" stroke="'+P.cream+'" stroke-width="7"/></g>';
+  h+=pill(1070,260,300,'small sample',{on:2,size:28,h:52,rx:8,fill:P.mustard})+pill(1070,340,300,'bigger sample',{on:2,d:0.6,size:28,h:52,rx:8,fill:P.pink})+pill(1070,420,340,'large: the bell curve',{on:2,d:1.4,size:28,h:52,rx:8});
+  h+=wrap('pop',3,0,glass(170,690,0.6))+wrap('pop',3,0.2,glass(1110,690,0.6))+pill(640,640,780,'…and it all came from a brewery.',{on:3,size:36,h:68,rx:10,fill:P.mustard,rot:-1});
+  S.push(h);
+})();
+
+/* ---------- timeline ---------- */
+var OFF=[0.0,11.677,23.667,36.624,49.502,59.585],TOTAL=73.01;
+var BEATS=[[0.1,2.6,7.0],[0.1,1.4,2.9,7.3],[0.1,2.0,6.2,8.6,10.3],[0.1,1.7,3.4,6.2,7.6,9.2],[0.1,3.0,4.1,5.1],[0.1,4.2,8.7]];
+var NAMES=["Dublin","Small samples","A new curve","The rule","Student","Today"];
+var CAP=[
+ [[0,"Dublin, around 1900."],[2.5,"The Guinness brewery hires a young scientist named William Gosset."],[6.9,"His job: make every batch of beer come out the same."]],
+ [[0,"His problem: small samples."],[2.8,"He can test only a handful of barley fields, or a few batches."],[7.2,"And the statistics of his day were built for huge samples."]],
+ [[0,"With only a few measurements, the average jumps around more than the usual bell curve admits."],[6.1,"So Gosset works out a new curve, with fatter tails."],[10.2,"More room for surprises."]],
+ [[0,"He wants to publish."],[1.6,"But Guinness has a rule: employees may not publish anything."],[6.1,"Trade secrets."],[7.5,"So they make a deal."],[9.1,"No mention of beer, and no real name."]],
+ [[0,"In 1908, the paper appears."],[2.9,"The author: Student."],[5.0,"For years, almost nobody knows that Student is a brewer."]],
+ [[0,"Today, every statistics course teaches Student’s t-test."],[4.2,"And with a large sample, his curve turns back into the bell curve."],[8.7,"One of the most used tools in science came from a brewery."]]
+];
+var $=function(id){return document.getElementById(id)};
+var stage=$("stage"),aud=$("aud"),overlay=$("overlay"),capEl=$("caption"),player=$("player");
+var html='<defs><filter id="rough" x="-8%" y="-8%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".04" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="5" result="d"/><feOffset in="d" dx="4" dy="5" result="o"/><feColorMatrix in="o" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .28 0" result="s"/><feMerge><feMergeNode in="s"/><feMergeNode in="d"/></feMerge></filter></defs>';
+for(var i=0;i<S.length;i++) html+='<g class="scene" id="sc'+i+'">'+S[i]+'</g>';
+stage.innerHTML=html;
+var sceneEls=[],fxEls=[];
+for(i=0;i<S.length;i++){sceneEls.push($("sc"+i));fxEls.push([].slice.call(sceneEls[i].querySelectorAll("[data-on]")));}
+
+var dots=$("dots");
+NAMES.forEach(function(n,k){var b=document.createElement("button");b.type="button";b.textContent=k+1;b.setAttribute("aria-label","Scene "+(k+1)+": "+n);b.addEventListener("click",function(){seek(OFF[k]+0.01);});dots.appendChild(b);});
+
+var cur=-1,playing=false,useTimer=false,t0=0,tPaused=0,ended=false,raf=0;
+var forced=null;window.__frame=function(t){forced=t;render();};window.__cap={OFF:OFF,TOTAL:TOTAL};function now(){if(forced!==null)return forced;if(!useTimer)return aud.currentTime;return playing?Math.min(TOTAL,(performance.now()-t0)/1000):tPaused;}
+function fmt(s){s=Math.floor(s);return Math.floor(s/60)+":"+("0"+s%60).slice(-2);}
+function render(){
+  var t=Math.max(0,Math.min(TOTAL-0.01,now())),k=0;
+  for(var j=0;j<OFF.length;j++) if(t>=OFF[j]) k=j;
+  if(k!==cur){
+    if(cur>=0){sceneEls[cur].classList.remove("cur");fxEls[cur].forEach(function(e){e.classList.remove("on")});dots.children[cur].classList.remove("cur");}
+    cur=k;sceneEls[k].classList.add("cur");dots.children[k].classList.add("cur");
+    sceneEls[k].getBoundingClientRect(); // let the hidden state land before the beats switch on
+  }
+  var lt=t-OFF[k],beat=0,B=BEATS[k];
+  for(j=0;j<B.length;j++) if(lt>=B[j]) beat=j+1;
+  var els=fxEls[k];
+  for(j=0;j<els.length;j++){var e=els[j],on=+e.getAttribute("data-on"),off=e.getAttribute("data-off");e.classList.toggle("on",beat>=on&&(off===null||beat<+off));}
+  var c=CAP[k],line=c[0][1];for(j=0;j<c.length;j++) if(lt>=c[j][0]) line=c[j][1];
+  if(capEl.textContent!==line) capEl.textContent=line;
+  $("prog").style.width=(t/TOTAL*100)+"%";$("time").textContent=fmt(t)+" / "+fmt(TOTAL);
+}
+function loop(){render();if(playing){if(useTimer&&now()>=TOTAL){finish();return;}raf=requestAnimationFrame(loop);}}
+function setPlaying(p){playing=p;$("bplay").textContent=p?"Pause":"Play";player.classList.toggle("paused",!p);cancelAnimationFrame(raf);if(p){overlay.hidden=true;loop();}else render();}
+function fallback(){if(useTimer)return;useTimer=true;$("note").hidden=false;t0=performance.now()-tPaused*1000;}
+function play(){
+  if(ended){ended=false;seek(0);}
+  if(useTimer){t0=performance.now()-tPaused*1000;setPlaying(true);return;}
+  var pr;try{pr=aud.play();}catch(e){tPaused=aud.currentTime||0;fallback();setPlaying(true);return;}
+  setPlaying(true);
+  if(pr&&pr.catch) pr.catch(function(){tPaused=aud.currentTime||0;fallback();t0=performance.now()-tPaused*1000;});
+}
+function pause(){if(useTimer){tPaused=now();}else aud.pause();setPlaying(false);}
+function seek(t){ended=false;if(useTimer){tPaused=t;t0=performance.now()-t*1000;}else{try{aud.currentTime=t;}catch(e){}}render();}
+function finish(){ended=true;if(useTimer)tPaused=TOTAL;setPlaying(false);$("overlaytxt").textContent="Play again";overlay.hidden=false;}
+aud.addEventListener("ended",finish);
+aud.addEventListener("error",function(){tPaused=0;fallback();});
+aud.addEventListener("seeked",render);
+overlay.addEventListener("click",play);
+$("bplay").addEventListener("click",function(){playing?pause():play();});
+$("brestart").addEventListener("click",function(){seek(0);if(!playing)play();});
+$("bcc").addEventListener("click",function(){var on=this.getAttribute("aria-pressed")!=="true";this.setAttribute("aria-pressed",on);capEl.classList.toggle("off",!on);});
+$("bfs").addEventListener("click",function(){try{if(document.fullscreenElement)document.exitFullscreen();else{var p=player.requestFullscreen&&player.requestFullscreen();if(p&&p.catch)p.catch(function(){});}}catch(e){}});
+/* load the narration as a blob so jumping between scenes works on any host */
+function ready(){overlay.disabled=false;$("bplay").disabled=false;$("overlaytxt").textContent="Play episode";}
+overlay.disabled=true;$("bplay").disabled=true;$("overlaytxt").textContent="Loading narration…";
+fetch("audio/narration.mp3").then(function(r){if(!r.ok)throw 0;return r.blob();}).then(function(b){aud.src=URL.createObjectURL(b);ready();}).catch(function(){aud.src="audio/narration.mp3";ready();});
+window.__seek=seek;
+player.classList.add("paused");
+render();
+})();
+</script>
+</body>
+</html>
