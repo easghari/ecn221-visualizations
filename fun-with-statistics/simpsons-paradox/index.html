@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simpson’s paradox: the two doctors</title>
+<meta name="description" content="An 80-second narrated paper-cutout cartoon about Simpson’s paradox: a surgeon who is better at every procedure still has the lower overall success rate.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Lilita+One&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* layout: one column, the stage first, reading matter underneath at ~65ch */
+  --bg:#eef1f4; --ink:#1b2230; --muted:#566173; --card:#ffffff; --line:#d3d9e2; --accent:#17696a;
+  --display:"Lilita One","Arial Black",Impact,sans-serif;
+  --body:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){--bg:#131820;--ink:#e8ecf2;--muted:#9da8b8;--card:#1c232e;--line:#2d3644;--accent:#62c6c1;color-scheme:dark}
+}
+:root[data-theme="dark"]{--bg:#131820;--ink:#e8ecf2;--muted:#9da8b8;--card:#1c232e;--line:#2d3644;--accent:#62c6c1;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.55}
+main{max-width:1040px;margin:0 auto;padding:28px 16px 64px;display:flex;flex-direction:column;gap:28px}
+header p{margin:0}
+.kicker{font-size:.85rem;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);font-weight:700}
+h1{font-family:var(--display);font-weight:400;font-size:clamp(2rem,5vw,3rem);line-height:1.05;margin:.15em 0 .25em;text-wrap:balance}
+h2{font-family:var(--display);font-weight:400;font-size:1.45rem;margin:0 0 .5em;text-wrap:balance}
+.lede{color:var(--muted);max-width:65ch}
+
+.player{background:#0e1118;border-radius:14px;overflow:hidden;border:1px solid var(--line)}
+.stagewrap{position:relative}
+svg#stage{display:block;width:100%;height:auto;background:#22305a}
+svg#stage text{font-family:var(--display)}
+svg#stage text.bodyf{font-family:var(--body);font-weight:700}
+.overlay{position:absolute;inset:0;display:flex;align-items:flex-end;justify-content:center;padding-bottom:5%;background:linear-gradient(transparent 55%,rgba(10,12,20,.55));border:0;cursor:pointer;width:100%;font:inherit}
+.overlay span{font-family:var(--display);font-size:clamp(1.1rem,3vw,1.7rem);background:#e8b23a;color:#1c1a22;padding:.45em 1.1em;border-radius:999px;box-shadow:4px 5px 0 rgba(0,0,0,.35)}
+.overlay[hidden]{display:none}
+.caption{min-height:4.2em;padding:10px 16px;color:#f4ead2;font-size:clamp(1rem,2.3vw,1.25rem);text-align:center;display:flex;align-items:center;justify-content:center;text-wrap:balance}
+.caption.off{visibility:hidden;min-height:0;height:0;padding:0}
+.bar{height:6px;background:#2a3142}
+.bar i{display:block;height:100%;width:0;background:#e8b23a}
+.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 12px;background:#171c27}
+.controls button{font:inherit;font-weight:700;color:#f4ead2;background:#2a3142;border:1px solid #3a4359;border-radius:8px;padding:.4em .8em;cursor:pointer;min-height:40px}
+.controls button:hover{background:#353e54}
+.controls button[aria-pressed="true"]{background:#e8b23a;color:#1c1a22;border-color:#e8b23a}
+.controls .dots{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
+.controls .dots button{min-width:40px;padding:.4em 0}
+.controls .dots button.cur{background:#f4ead2;color:#1c1a22}
+button:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid #62c6c1;outline-offset:2px}
+.time{color:#aab3c5;font-variant-numeric:tabular-nums;font-size:.9rem;padding:0 4px}
+.note{color:#f0b9a8;font-size:.9rem;padding:0 12px 10px;background:#171c27;margin:0}
+.note[hidden]{display:none}
+.player:fullscreen{display:flex;flex-direction:column;justify-content:center;border-radius:0;border:0}
+.player:fullscreen svg#stage{max-height:78vh}
+
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px}
+section.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px 22px}
+section.card p,section.card li{max-width:65ch}
+section.card ul,section.card ol{padding-left:1.2em;margin:.4em 0 0}
+section.card li{margin:.45em 0}
+.transcript p{margin:.7em 0}
+.transcript b{color:var(--accent)}
+.credit{color:var(--muted);font-size:.9rem;margin:0}
+
+/* inside an iframe (for example a Canvas page) show only the player */
+.embedded,.embedded body{height:100%;overflow:hidden;background:#0e1118}
+.embedded header{display:none}
+.embedded main{height:100%;padding:0;max-width:none;gap:0}
+.embedded .player{height:100%;display:flex;flex-direction:column;border-radius:0;border:0}
+.embedded .stagewrap{flex:1 1 auto;min-height:0}
+.embedded svg#stage{position:absolute;inset:0;width:100%;height:100%;background:#0e1118}
+.embedded .overlay{background:none}
+.embedded .caption{min-height:3.4em;padding:6px 12px;font-size:clamp(.95rem,2.2vw,1.15rem)}
+.embedded .controls{padding:8px 10px;gap:6px}
+.embedded .controls button{min-height:36px;padding:.3em .7em}
+.embedded .controls .dots button{min-width:34px;padding:.3em 0}
+/* ---------- cutout animation ---------- */
+.scene{display:none}
+.scene.cur{display:block}
+.fx{transform-box:fill-box;transform-origin:center;transition:transform .36s steps(5,end),opacity .12s linear}
+.pop{opacity:0;transform:scale(.15) rotate(-12deg)} .pop.on{opacity:1;transform:none}
+.drop{opacity:0;transform:translateY(-760px)} .drop.on{opacity:1;transform:none}
+.left{opacity:0;transform:translateX(-640px)} .left.on{opacity:1;transform:none}
+.right{opacity:0;transform:translateX(640px)} .right.on{opacity:1;transform:none}
+.up{opacity:0;transform:translateY(520px)} .up.on{opacity:1;transform:none}
+.fade{opacity:0} .fade.on{opacity:1}
+.grow{transform:scaleY(0);transform-origin:50% 100%;transition:transform .8s steps(7,end)} .grow.on{transform:none}
+.door .panel{transform-box:fill-box;transform-origin:0% 50%;transition:transform .45s steps(4,end)}
+.door.on .panel{transform:scaleX(.08)}
+.arm{transform-box:fill-box;transform-origin:50% 10%;transform:rotate(var(--rest,0deg));transition:transform .3s steps(3,end)}
+.arm.on{transform:rotate(var(--a))}
+.mouth{transform-box:fill-box;transform-origin:center}
+.talk.on .mouth{animation:flap .26s steps(2,end) infinite}
+.wob{transform-box:fill-box;transform-origin:50% 100%;animation:wob 1.3s steps(2,end) infinite}
+.pulse.on{animation:pulse .7s steps(2,end) infinite}
+@keyframes flap{50%{transform:scaleY(3.4) scaleX(.8)}}
+@keyframes wob{50%{transform:rotate(1.4deg)}}
+@keyframes pulse{50%{opacity:.25}}
+.paused .wob,.paused .talk.on .mouth,.paused .pulse.on{animation-play-state:paused}
+@media (prefers-reduced-motion: reduce){.wob{animation:none}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <p class="kicker">Fun with statistics · Simpson’s paradox</p>
+  <h1>Simpson’s paradox: the two doctors</h1>
+  <p class="lede">One doctor is better at everything. The other one wins the trophy.</p>
+</header>
+
+<div class="player" id="player">
+  <div class="stagewrap">
+    <svg id="stage" viewBox="0 0 1280 720" role="img" aria-label="Paper-cutout cartoon about two doctors whose overall success rates reverse the comparison seen within each type of procedure. The narration is given in the captions below."></svg>
+    <button class="overlay" id="overlay" type="button"><span id="overlaytxt">Play episode</span></button>
+  </div>
+  <div class="bar" aria-hidden="true"><i id="prog"></i></div>
+  <div class="caption" id="caption"></div>
+  <div class="controls">
+    <button type="button" id="bplay">Play</button>
+    <button type="button" id="brestart">Restart</button>
+    <button type="button" id="bcc" aria-pressed="true">Captions</button>
+    <button type="button" id="bfs">Full screen</button>
+    <span class="time" id="time">0:00 / 1:20</span>
+    <div class="dots" id="dots" role="group" aria-label="Jump to scene"></div>
+  </div>
+  <p class="note" id="note" hidden>The narration audio could not be played here, so the episode is running silently with captions.</p>
+  <audio id="aud" preload="auto"></audio>
+</div>
+
+</main>
+
+<script>
+(function(){
+"use strict";
+try{if(window.self!==window.top)document.documentElement.classList.add("embedded");}catch(e){document.documentElement.classList.add("embedded");}
+var P={navy:"#22305a",teal:"#1f7a78",mustard:"#e8b23a",tomato:"#d9482b",cream:"#f4ead2",ink:"#1c1a22",pink:"#e58aa2",green:"#5b9a4a",brass:"#b98a2f",wood:"#4a3426"};
+function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;var t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function A(on,off){return (on!=null?' data-on="'+on+'"':'')+(off!=null?' data-off="'+off+'"':'')}
+
+/* ---------- cutout parts ---------- */
+function arm(side,c,skin,a){
+  var x=side*66-13, rest=(a&&a.rest!=null)?a.rest:side*-6, to=(a&&a.a!=null)?a.a:rest;
+  return '<g class="arm" style="--rest:'+rest+'deg;--a:'+to+'deg"'+(a?A(a.on,a.off):'')+'><rect x="'+x+'" y="-190" width="26" height="92" rx="13" fill="'+c+'"/><circle cx="'+(x+13)+'" cy="-94" r="15" fill="'+skin+'"/></g>';
+}
+function hair(type,c){
+  if(type==="flat") return '<path d="M-66,-266 L-66,-292 Q-66,-330 -28,-330 L28,-330 Q66,-330 66,-292 L66,-266 Q40,-292 0,-292 Q-40,-292 -66,-266Z" fill="'+c+'"/>';
+  if(type==="side") return '<path d="M-66,-262 L-66,-296 Q-66,-332 -24,-332 L34,-332 Q68,-330 66,-286 L66,-270 Q30,-300 -30,-296 Q-52,-292 -66,-262Z" fill="'+c+'"/>';
+  if(type==="bob") return '<path d="M-66,-250 L-66,-292 Q-66,-332 -28,-332 L28,-332 Q66,-332 66,-292 L66,-250 Q52,-296 0,-298 Q-52,-296 -66,-250Z" fill="'+c+'"/>';
+  if(type==="wild") return '<polygon points="-70,-250 -92,-272 -70,-282 -94,-306 -64,-308 -74,-338 -42,-326 -36,-352 -12,-330 6,-356 20,-330 46,-348 48,-322 80,-330 68,-304 96,-296 70,-280 90,-262 68,-256 62,-296 0,-304 -62,-296" fill="'+c+'"/>';
+  if(type==="curly"){var s='';for(var i=-3;i<=3;i++)s+='<circle cx="'+(i*20)+'" cy="'+(-318+Math.abs(i)*6)+'" r="18" fill="'+c+'"/>';return s;}
+  return '';
+}
+function person(o){
+  var s=o.s||1, skin=o.skin||"#f0c9a0", ink=P.ink, h='';
+  h+='<g transform="translate('+o.x+','+o.y+') scale('+s+')">';
+  if(o.wrap) h+='<g class="fx '+o.wrap.c+'"'+A(o.wrap.on,o.wrap.off)+' style="transition-delay:'+(o.wrap.d||0)+'s">';
+  h+='<g class="wob" style="animation-delay:-'+((o.x%7)/5)+'s"><g filter="url(#rough)">';
+  if(o.hairType==="bob") h+='<rect x="-76" y="-334" width="152" height="170" rx="52" fill="'+o.hair+'"/>';
+  h+='<rect x="-40" y="-58" width="32" height="58" fill="'+(o.pants||"#2f3550")+'"/><rect x="8" y="-58" width="32" height="58" fill="'+(o.pants||"#2f3550")+'"/>';
+  h+='<ellipse cx="-28" cy="0" rx="24" ry="10" fill="'+ink+'"/><ellipse cx="28" cy="0" rx="24" ry="10" fill="'+ink+'"/>';
+  h+='<rect x="-60" y="-196" width="120" height="146" rx="24" fill="'+o.shirt+'"/>'+(o.body||'');
+  h+='</g>';
+  h+=arm(-1,o.shirt,skin,o.armL)+arm(1,o.shirt,skin,o.armR);
+  h+='<circle cx="-58" cy="-180" r="5" fill="'+P.brass+'"/><circle cx="58" cy="-180" r="5" fill="'+P.brass+'"/>';
+  h+='<g filter="url(#rough)"><rect x="-62" y="-320" width="124" height="130" rx="40" fill="'+skin+'"/>'+hair(o.hairType,o.hair||ink)+'</g>';
+  h+='<circle cx="-24" cy="-262" r="7" fill="'+ink+'"/><circle cx="24" cy="-262" r="7" fill="'+ink+'"/>';
+  if(o.glasses) h+='<g fill="none" stroke="'+ink+'" stroke-width="5"><circle cx="-24" cy="-262" r="18"/><circle cx="24" cy="-262" r="18"/><path d="M-6,-262 L6,-262"/></g>';
+  if(o.angry) h+='<path d="M-40,-290 L-12,-278 M40,-290 L12,-278" stroke="'+ink+'" stroke-width="7" stroke-linecap="round"/>';
+  h+='<g class="talk"'+(o.talk?A(o.talk[0],o.talk[1]):'')+'>'+(o.angry?'<path class="mouth" d="M-16,-214 Q0,-230 16,-214" fill="none" stroke="'+ink+'" stroke-width="7" stroke-linecap="round"/>':'<ellipse class="mouth" cx="0" cy="-222" rx="13" ry="4" fill="'+ink+'"/>')+'</g>';
+  h+=(o.extra||'')+'</g>';
+  if(o.wrap) h+='</g>';
+  return h+'</g>';
+}
+function goat(x,y,s){
+  return '<g transform="translate('+x+','+y+') scale('+(s||1)+')"><g filter="url(#rough)">'+
+  '<rect x="-38" y="28" width="10" height="34" fill="#8a8172"/><rect x="-16" y="30" width="10" height="32" fill="#8a8172"/><rect x="14" y="30" width="10" height="32" fill="#8a8172"/><rect x="32" y="28" width="10" height="34" fill="#8a8172"/>'+
+  '<ellipse cx="0" cy="12" rx="50" ry="30" fill="#f6f1e4"/>'+
+  '<path d="M38,-52 L30,-78 L44,-58Z M58,-52 L70,-76 L62,-50Z" fill="#b9a983"/>'+
+  '<rect x="30" y="-56" width="40" height="50" rx="14" fill="#f6f1e4"/><path d="M40,-8 L50,14 L58,-8Z" fill="#d8cfb8"/><ellipse cx="24" cy="-42" rx="12" ry="6" fill="#d8cfb8"/></g>'+
+  '<circle cx="44" cy="-36" r="4" fill="'+P.ink+'"/><circle cx="60" cy="-36" r="4" fill="'+P.ink+'"/><path d="M46,-20 L58,-20" stroke="'+P.ink+'" stroke-width="3"/></g>';
+}
+function car(x,y,s){
+  return '<g transform="translate('+x+','+y+') scale('+(s||1)+')"><g filter="url(#rough)"><path d="M-88,20 L-88,-4 Q-82,-13 -56,-15 L-36,-42 Q-30,-48 -20,-48 L30,-48 Q40,-48 46,-42 L66,-15 Q88,-11 88,6 L88,20Z" fill="'+P.tomato+'"/>'+
+  '<path d="M-28,-38 L-4,-38 L-4,-17 L-44,-17Z M6,-38 L32,-38 L50,-17 L6,-17Z" fill="#bfe3ea"/>'+
+  '<circle cx="-48" cy="22" r="18" fill="'+P.ink+'"/><circle cx="50" cy="22" r="18" fill="'+P.ink+'"/></g><circle cx="-48" cy="22" r="7" fill="#c9c9c9"/><circle cx="50" cy="22" r="7" fill="#c9c9c9"/></g>';
+}
+function nope(x,y,r){return '<g transform="translate('+x+','+y+')" fill="none" stroke="'+P.tomato+'" stroke-width="'+(r/5)+'"><circle r="'+r+'"/><path d="M'+(-r*0.7)+','+(-r*0.7)+' L'+(r*0.7)+','+(r*0.7)+'"/></g>';}
+function door(x,y,n,o){
+  o=o||{};var w=o.w||170,h=o.h||300,c=o.c||P.tomato,s='';
+  s+='<g transform="translate('+x+','+y+')"><g filter="url(#rough)"><rect x="-8" y="-8" width="'+(w+16)+'" height="'+(h+8)+'" fill="'+P.wood+'"/><rect x="6" y="6" width="'+(w-12)+'" height="'+(h-6)+'" fill="#15131a"/></g>';
+  s+='<g transform="translate('+(w/2)+','+(h-72)+')">'+(o.inside||'')+'</g>';
+  s+='<g class="door"'+A(o.open)+'><g class="panel"><rect x="6" y="6" width="'+(w-12)+'" height="'+(h-6)+'" fill="'+c+'"/><rect x="24" y="26" width="'+(w-48)+'" height="'+(h*0.34)+'" fill="none" stroke="rgba(0,0,0,.2)" stroke-width="5"/><rect x="24" y="'+(h*0.5)+'" width="'+(w-48)+'" height="'+(h*0.4)+'" fill="none" stroke="rgba(0,0,0,.2)" stroke-width="5"/><circle cx="'+(w-30)+'" cy="'+(h*0.47)+'" r="8" fill="'+P.mustard+'"/></g></g>';
+  s+='<g transform="translate('+(w/2)+',-44)"><circle r="28" fill="'+P.cream+'" filter="url(#rough)"/><text y="13" text-anchor="middle" font-size="38" fill="'+P.ink+'">'+n+'</text></g>';
+  if(o.ring!=null) s+='<rect class="fx fade'+(o.pulse?' pulse':'')+'"'+A(o.ring,o.ringOff)+' x="-18" y="-18" width="'+(w+36)+'" height="'+(h+28)+'" fill="none" stroke="'+(o.ringC||P.mustard)+'" stroke-width="10"/>';
+  return s+'</g>';
+}
+function bubble(x,y,w,h,lines,o){
+  o=o||{};var fs=o.size||40,tx=o.tx||0,dir=o.dir||1,L=[].concat(lines),fill=o.fill||P.cream,t='';
+  for(var i=0;i<L.length;i++) t+='<text x="0" y="'+((i-(L.length-1)/2)*fs*1.12+fs*0.35)+'" text-anchor="middle" font-size="'+fs+'" fill="'+(o.ink||P.ink)+'">'+L[i]+'</text>';
+  var tail=o.tail===false?'':(o.thought?'<circle cx="'+tx+'" cy="'+(h/2+16)+'" r="11" fill="'+fill+'"/><circle cx="'+(tx-dir*12)+'" cy="'+(h/2+38)+'" r="6" fill="'+fill+'"/>':'<path d="M'+(tx-20)+','+(h/2-6)+' L'+(tx+20)+','+(h/2-6)+' L'+(tx-dir*8)+','+(h/2+36)+'Z" fill="'+fill+'"/>');
+  return '<g transform="translate('+x+','+y+') rotate('+(o.rot||0)+')"><g class="fx pop"'+A(o.on,o.off)+'><g filter="url(#rough)"><rect x="'+(-w/2)+'" y="'+(-h/2)+'" width="'+w+'" height="'+h+'" rx="'+(o.rx==null?28:o.rx)+'" fill="'+fill+'"/>'+tail+'</g>'+t+(o.extra||'')+'</g></g>';
+}
+function tag(x,y,txt,o){
+  o=o||{};var r=o.r||44;
+  return '<g transform="translate('+x+','+y+')"><g class="fx pop"'+A(o.on,o.off)+'><circle r="'+r+'" fill="'+(o.fill||P.mustard)+'" filter="url(#rough)"/><text y="'+(r*0.3)+'" text-anchor="middle" font-size="'+(o.size||40)+'" fill="'+(o.ink||P.ink)+'">'+txt+'</text>'+(o.sub?'<text y="'+(r+34)+'" text-anchor="middle" font-size="24" fill="'+(o.subInk||P.ink)+'">'+o.sub+'</text>':'')+'</g></g>';
+}
+function txt(x,y,s,size,fill,o){o=o||{};return '<g transform="translate('+x+','+y+') rotate('+(o.rot||0)+')"><text class="'+(o.c||'')+(o.fx?' fx '+o.fx:'')+'"'+A(o.on,o.off)+' text-anchor="'+(o.anchor||'middle')+'" font-size="'+size+'" fill="'+fill+'">'+s+'</text></g>';}
+function stamp(x,y,rot,on,d,label,w){
+  w=w||340;return '<g transform="translate('+x+','+y+') rotate('+rot+')"><g class="fx pop"'+A(on)+' style="transition-delay:'+(d||0)+'s"><rect x="'+(-w/2)+'" y="-58" width="'+w+'" height="116" fill="'+P.cream+'" filter="url(#rough)"/><rect x="'+(-w/2+12)+'" y="-46" width="'+(w-24)+'" height="92" fill="none" stroke="'+P.tomato+'" stroke-width="9"/><text y="30" text-anchor="middle" font-size="84" fill="'+P.tomato+'">'+(label||'WRONG')+'</text></g></g>';
+}
+function envelope(x,y,rot,s,cls,on,d){
+  return '<g transform="translate('+x+','+y+') rotate('+rot+') scale('+(s||1)+')"><g class="fx '+cls+'"'+A(on)+' style="transition-delay:'+(d||0)+'s;transition-duration:.5s"><rect x="-42" y="-27" width="84" height="54" fill="#fbf6e9" stroke="#b9ad92" stroke-width="2"/><path d="M-42,-27 L0,6 L42,-27" fill="none" stroke="#b9ad92" stroke-width="3"/><rect x="22" y="-21" width="13" height="15" fill="'+P.tomato+'"/></g></g>';
+}
+function cap(x,y,on,d){return '<g transform="translate('+x+','+y+')"><g class="fx pop"'+A(on)+' style="transition-delay:'+d+'s"><path d="M-34,0 L0,-16 L34,0 L0,16Z" fill="'+P.ink+'"/><rect x="-16" y="6" width="32" height="16" fill="'+P.ink+'"/><path d="M26,2 L26,24" stroke="'+P.mustard+'" stroke-width="4"/><circle cx="26" cy="26" r="5" fill="'+P.mustard+'"/></g></g>';}
+function bg(c){return '<rect width="1280" height="720" fill="'+c+'"/>';}
+
+var HOST={skin:"#e9b98c",shirt:P.mustard,pants:"#3a2f4a",hair:"#2a2230",hairType:"side",body:'<path d="M-14,-196 L0,-150 L14,-196Z" fill="'+P.cream+'"/><path d="M-12,-176 L0,-168 L12,-176 L12,-160 L0,-168 L-12,-160Z" fill="'+P.tomato+'"/>'};
+var YOU={skin:"#c98f62",shirt:"#6a4fa3",pants:"#2f3550",hair:"#1c1a22",hairType:"curly"};
+var MAR={skin:"#f3d2b3",shirt:P.pink,hair:"#5a3320",hairType:"bob"};
+function mix(a,b){var o={},k;for(k in a)o[k]=a[k];for(k in b)o[k]=b[k];return o;}
+
+/* ---------- scenes ---------- */
+var S=[],HC=P.tomato,BC=P.mustard;
+function pill(x,y,w,s,o){o=o||{};var hh=o.h||70;return '<g transform="translate('+x+','+y+') rotate('+(o.rot||0)+')"><g class="fx pop"'+A(o.on==null?0:o.on,o.off)+' style="transition-delay:'+(o.d||0)+'s"><rect x="'+(-w/2)+'" y="'+(-hh/2)+'" width="'+w+'" height="'+hh+'" rx="'+(o.rx==null?hh/2:o.rx)+'" fill="'+(o.fill||P.cream)+'" filter="url(#rough)"/><text y="'+((o.size||34)*0.36)+'" text-anchor="middle" font-size="'+(o.size||34)+'" fill="'+(o.ink||P.ink)+'">'+s+'</text></g></g>';}
+function wrap(cls,on,d,inner,off){return '<g class="fx '+cls+'"'+A(on,off)+' style="transition-delay:'+(d||0)+'s">'+inner+'</g>';}
+function heart(x,y,s,f){return '<g transform="translate('+x+','+y+') scale('+s+')"><path d="M0,34 C-70,-14 -34,-58 0,-24 C34,-58 70,-14 0,34Z" fill="'+(f||HC)+'" filter="url(#rough)"/></g>';}
+function bandaid(x,y,s,rot){return '<g transform="translate('+x+','+y+') rotate('+(rot||-20)+') scale('+s+')"><rect x="-50" y="-17" width="100" height="34" rx="17" fill="#e8b48c" filter="url(#rough)"/><rect x="-15" y="-13" width="30" height="26" rx="4" fill="#f6dcc4"/></g>';}
+function trophy(x,y,s){return '<g transform="translate('+x+','+y+') scale('+(s||1)+')"><path d="M-44,-70 Q-78,-70 -70,-40 Q-64,-18 -36,-22 M44,-70 Q78,-70 70,-40 Q64,-18 36,-22" fill="none" stroke="'+P.brass+'" stroke-width="10"/><g filter="url(#rough)"><path d="M-44,-90 L44,-90 Q44,-16 0,-6 Q-44,-16 -44,-90Z" fill="'+P.mustard+'"/><rect x="-9" y="-8" width="18" height="30" fill="'+P.brass+'"/><rect x="-38" y="20" width="76" height="20" fill="'+P.wood+'"/></g><text y="-38" text-anchor="middle" font-size="34" fill="'+P.ink+'">#1</text></g>';}
+var HART={skin:"#c98f62",shirt:"#2f8f8a",pants:"#256f6b",hair:"#1c1a22",hairType:"side",glasses:true,body:'<path d="M-22,-196 Q-26,-128 0,-126 Q26,-128 22,-196" fill="none" stroke="#1c1a22" stroke-width="6"/><circle cx="0" cy="-120" r="11" fill="#c9c9c9"/>'};
+var KLUTZ={skin:"#f3d2b3",shirt:"#f1ede2",pants:"#55606e",hair:"#c9622a",hairType:"wild",body:'<ellipse cx="24" cy="-108" rx="22" ry="15" fill="#a9713f"/><ellipse cx="-20" cy="-84" rx="9" ry="7" fill="#a9713f"/><path d="M-12,-196 L0,-168 L12,-196Z" fill="#8fb7bf"/>',extra:'<rect x="-54" y="-304" width="44" height="15" rx="7" fill="#e8b48c" transform="rotate(-18 -32 -296)"/>'};
+function hosp(){var s=bg("#bfe3ea")+'<rect y="610" width="1280" height="110" fill="#8fb7bf"/><rect x="0" y="596" width="1280" height="14" fill="#f4ead2"/>';return s;}
+function banner(s,w,f,on){return '<g transform="translate(640,74) rotate(-1.5)"><g class="fx pop"'+A(on==null?0:on)+'><rect x="'+(-w/2)+'" y="-44" width="'+w+'" height="88" fill="'+(f||P.tomato)+'" filter="url(#rough)"/><text y="19" text-anchor="middle" font-size="52" fill="'+P.cream+'">'+s+'</text></g></g>';}
+function plate(x,s,on){return pill(x,690,230,s,{on:on,fill:P.ink,ink:P.cream,size:30,h:50,rx:8});}
+function big(x,s,on,o){o=o||{};return pill(x,o.y||200,o.w||230,s,{on:on,d:o.d,size:84,h:124,rx:12,fill:o.fill||P.cream,ink:o.ink,rot:o.rot||-3});}
+function grid(x0,y0,colors,on,d){var s='';for(var i=0;i<100;i++)s+='<circle cx="'+(x0+(i%10)*32)+'" cy="'+(y0+Math.floor(i/10)*32)+'" r="12" fill="'+colors(i)+'"/>';return wrap('fade',on,d||0,s);}
+var HX=330,KX=950;
+
+// 1 — meet the doctors
+(function(){
+  var h=hosp()+banner('MEET TWO DOCTORS',560,P.navy,1);
+  h+=person(mix(HART,{x:HX,y:650,s:1.0,wrap:{c:'left',on:2},armR:{on:2,a:-150}}));
+  h+=wrap('pop',2,0.3,heart(HX+92,275,0.8))+plate(HX,'DR. HART',2)+pill(HX,196,330,'brilliant heart surgeon',{on:2,d:0.5,size:28,h:54});
+  h+=person(mix(KLUTZ,{x:KX,y:650,s:1.0,wrap:{c:'right',on:3}}));
+  h+=plate(KX,'DR. KLUTZ',3)+bubble(KX+10,186,390,84,['The stapler started it.'],{on:3,size:30,tx:-30});
+  h+='<g transform="translate('+(KX+98)+',548)"><g class="fx pop"'+A(3)+' style="transition-delay:.4s"><rect x="-34" y="-12" width="68" height="14" rx="4" fill="#55606e"/><rect x="-34" y="4" width="68" height="12" rx="4" fill="'+P.ink+'"/></g></g>';
+  S.push(h);
+})();
+// 2 — doctor of the year
+(function(){
+  var h=hosp()+banner('DOCTOR OF THE YEAR',600,P.tomato,1);
+  h+=person(mix(HART,{x:HX,y:650,s:1.0}))+plate(HX,'DR. HART');
+  h+=person(mix(KLUTZ,{x:KX,y:650,s:1.0,armR:{on:5,a:-150}}))+plate(KX,'DR. KLUTZ');
+  h+='<g transform="translate(640,380)"><g class="fx pop"'+A(2)+'><rect x="-120" y="-90" width="240" height="180" fill="'+P.cream+'" filter="url(#rough)"/><rect x="-36" y="-106" width="72" height="30" rx="8" fill="'+P.brass+'"/><text y="-26" text-anchor="middle" font-size="32" fill="'+P.ink+'">SUCCESS</text><text y="12" text-anchor="middle" font-size="32" fill="'+P.ink+'">RATE</text><text y="56" text-anchor="middle" font-size="24" fill="'+P.ink+'">all patients</text></g></g>';
+  h+=big(KX,'83%',3,{fill:P.mustard,rot:3})+big(HX,'73%',4);
+  h+=wrap('drop',5,0,trophy(KX+150,470,1.2));
+  S.push(h);
+})();
+// 3 — look closer
+(function(){
+  var h=bg(P.navy);
+  h+=txt(420,96,'BUT WAIT.',70,P.mustard,{fx:'pop',on:1})+txt(840,96,'LOOK CLOSER.',70,P.cream,{fx:'pop',on:2});
+  h+=grid(96,210,function(){return "#8d95a0";},3)+grid(896,210,function(){return "#8d95a0";},3,0.2);
+  h+=pill(240,580,330,'DR. HART: 100',{on:3,size:32,h:60,rx:8})+pill(1040,580,330,'DR. KLUTZ: 100',{on:3,d:0.2,size:32,h:60,rx:8});
+  h+=txt(640,640,'procedures each',30,P.cream,{fx:'pop',on:3});
+  h+='<g transform="translate(640,270)"><g class="fx pop"'+A(4)+'><rect x="-170" y="-80" width="340" height="160" fill="'+P.cream+'" filter="url(#rough)"/><text x="46" y="12" text-anchor="middle" font-size="32" fill="'+P.ink+'">HEART SURGERY</text>'+heart(-118,0,0.62)+'</g></g>';
+  h+='<g transform="translate(640,460)"><g class="fx pop"'+A(5)+'><rect x="-170" y="-80" width="340" height="160" fill="'+P.cream+'" filter="url(#rough)"/><text x="46" y="-6" text-anchor="middle" font-size="32" fill="'+P.ink+'">REMOVING</text><text x="46" y="32" text-anchor="middle" font-size="32" fill="'+P.ink+'">BAND-AIDS</text>'+bandaid(-116,4,0.7)+'</g></g>';
+  S.push(h);
+})();
+// 4 — heart surgery
+(function(){
+  var h=hosp()+banner('HEART SURGERY',480,P.tomato,1)+wrap('pop',1,0.2,heart(940,74,0.8,P.pink));
+  h+=person(mix(HART,{x:HX,y:650,s:1.0,armR:{on:2,a:-150}}))+plate(HX,'DR. HART');
+  h+=person(mix(KLUTZ,{x:KX,y:650,s:1.0}))+plate(KX,'DR. KLUTZ');
+  h+=big(HX,'70%',2,{fill:P.mustard})+big(KX,'20%',3,{rot:3});
+  h+=pill(640,330,220,'BETTER',{on:3,d:0.5,size:40,h:72,rx:8,fill:P.green,ink:P.cream})+'<path class="fx fade"'+A(3)+' style="transition-delay:.5s" d="M520,330 L470,300" stroke="'+P.green+'" stroke-width="10" stroke-linecap="round"/>';
+  S.push(h);
+})();
+// 5 — band-aids
+(function(){
+  var h=hosp()+banner('REMOVING BAND-AIDS',600,"#b5677d",1)+wrap('pop',1,0.2,bandaid(1000,70,0.9));
+  h+=person(mix(HART,{x:HX,y:650,s:1.0,armR:{on:2,a:-150}}))+plate(HX,'DR. HART');
+  h+=person(mix(KLUTZ,{x:KX,y:650,s:1.0,extra:KLUTZ.extra+'<g class="fx pop"'+A(4)+'><g transform="translate(34,-236) rotate(25)"><rect x="-34" y="-11" width="68" height="22" rx="11" fill="#e8b48c"/><rect x="-10" y="-8" width="20" height="16" rx="3" fill="#f6dcc4"/></g></g>'}))+plate(KX,'DR. KLUTZ');
+  h+=big(HX,'100%',2,{fill:P.mustard,w:280})+big(KX,'90%',3,{rot:3});
+  h+=pill(640,330,220,'BETTER',{on:3,d:0.5,size:40,h:72,rx:8,fill:P.green,ink:P.cream})+'<path class="fx fade"'+A(3)+' style="transition-delay:.5s" d="M520,330 L490,310" stroke="'+P.green+'" stroke-width="10" stroke-linecap="round"/>';
+  h+=pill(640,450,400,'fails 1 band-aid in 10',{on:4,size:30,h:58,rx:8,fill:P.tomato,ink:P.cream,rot:-3});
+  S.push(h);
+})();
+// 6 — what each was given
+(function(){
+  var g="#8d95a0",h=bg(P.navy);
+  h+=txt(640,96,'HART IS BETTER AT BOTH.',62,P.cream,{fx:'pop',on:1,off:2})+txt(640,96,'SO HOW DOES KLUTZ WIN?',62,P.mustard,{fx:'pop',on:2});
+  h+=grid(96,200,function(){return g;},3)+grid(896,200,function(){return g;},3);
+  h+=pill(240,160,220,'DR. HART',{on:3,size:30,h:50,rx:8})+pill(1040,160,230,'DR. KLUTZ',{on:3,size:30,h:50,rx:8});
+  h+=grid(96,200,function(i){return i<90?HC:"none";},4)+grid(96,200,function(i){return i<90?"none":BC;},5);
+  h+=grid(896,200,function(i){return i<90?BC:"none";},6)+grid(896,200,function(i){return i<90?"none":HC;},7);
+  h+=pill(180,570,270,'90 heart surgeries',{on:4,size:26,h:50,rx:8,fill:HC,ink:P.cream})+pill(410,570,180,'10 band-aids',{on:5,size:26,h:50,rx:8,fill:BC});
+  h+=pill(980,570,210,'90 band-aids',{on:6,size:26,h:50,rx:8,fill:BC})+pill(1175,628,270,'10 heart surgeries',{on:7,size:26,h:50,rx:8,fill:HC,ink:P.cream}).replace('translate(1175,628)','translate(1120,632)');
+  h+='<g class="fx pop"'+A(3)+'><circle cx="530" cy="300" r="16" fill="'+HC+'"/><text x="556" y="311" font-size="28" fill="'+P.cream+'">heart surgery</text><text x="556" y="342" font-size="22" fill="'+P.cream+'" opacity=".8">(hard)</text><circle cx="530" cy="410" r="16" fill="'+BC+'"/><text x="556" y="421" font-size="28" fill="'+P.cream+'">band-aid</text><text x="556" y="452" font-size="22" fill="'+P.cream+'" opacity=".8">(easy)</text></g>';
+  S.push(h);
+})();
+// 7 — mix them together
+(function(){
+  var h=bg(P.teal)+txt(640,90,'MIX THEM TOGETHER…',60,P.cream,{fx:'pop',on:3});
+  function card(cx,name,sub,r1,r2,tot,pct,on,win){
+    var s='<rect x="'+(cx-270)+'" y="150" width="540" height="440" fill="'+P.cream+'" filter="url(#rough)"/><rect x="'+(cx-270)+'" y="150" width="540" height="92" fill="'+P.ink+'"/><text x="'+cx+'" y="196" text-anchor="middle" font-size="40" fill="'+P.cream+'">'+name+'</text><text x="'+cx+'" y="230" text-anchor="middle" font-size="24" fill="'+P.mustard+'">'+sub+'</text>';
+    s+='<circle cx="'+(cx-230)+'" cy="298" r="14" fill="'+HC+'"/><text x="'+(cx-204)+'" y="310" font-size="32" fill="'+P.ink+'">Heart surgery</text><text x="'+(cx+240)+'" y="310" text-anchor="end" font-size="32" fill="'+P.ink+'">'+r1+'</text>';
+    s+='<circle cx="'+(cx-230)+'" cy="368" r="14" fill="'+BC+'"/><text x="'+(cx-204)+'" y="380" font-size="32" fill="'+P.ink+'">Band-aids</text><text x="'+(cx+240)+'" y="380" text-anchor="end" font-size="32" fill="'+P.ink+'">'+r2+'</text>';
+    s+='<path d="M'+(cx-244)+',420 L'+(cx+244)+',420" stroke="'+P.ink+'" stroke-width="5"/>';
+    s+='<g class="fx pop"'+A(3)+' style="transition-delay:'+(win?0.9:0.4)+'s"><text x="'+(cx-244)+'" y="476" font-size="32" fill="'+P.ink+'">All patients</text><text x="'+(cx+240)+'" y="476" text-anchor="end" font-size="32" fill="'+P.ink+'">'+tot+'</text><rect x="'+(cx-110)+'" y="498" width="220" height="80" rx="10" fill="'+(win?P.mustard:"#d9d2bd")+'"/><text x="'+cx+'" y="556" text-anchor="middle" font-size="56" fill="'+P.ink+'">'+pct+'</text></g>';
+    return wrap('up',on,0,s);
+  }
+  h+=card(960,'DR. KLUTZ','mostly easy cases','2 of 10','81 of 90','83 of 100','83%',1,true);
+  h+=card(320,'DR. HART','mostly hard cases','63 of 90','10 of 10','73 of 100','73%',2,false);
+  h+=pill(640,656,640,'…and the worse doctor looks better.',{on:3,d:1.3,size:34,h:66,rx:8,fill:P.tomato,ink:P.cream});
+  S.push(h);
+})();
+// 8 — Simpson's paradox
+(function(){
+  var h=bg(P.navy)+'<circle cx="640" cy="640" r="330" fill="#2b3c6e"/>'+banner('SIMPSON’S PARADOX',600,P.tomato,1);
+  function row(y,ic,lab,who,f,d){return '<g class="fx pop"'+A(2)+' style="transition-delay:'+d+'s"><rect x="370" y="'+(y-34)+'" width="540" height="68" rx="10" fill="'+f+'" filter="url(#rough)"/>'+ic+'<text x="440" y="'+(y+11)+'" font-size="30" fill="'+P.ink+'">'+lab+'</text><text x="890" y="'+(y+11)+'" text-anchor="end" font-size="30" fill="'+P.ink+'">'+who+'</text></g>';}
+  h+=row(190,'<circle cx="408" cy="190" r="14" fill="'+HC+'"/>','Heart surgery','Hart wins',P.cream,0);
+  h+=row(270,'<circle cx="408" cy="270" r="14" fill="'+BC+'"/>','Band-aids','Hart wins',P.cream,0.5);
+  h+=row(350,'<circle cx="408" cy="350" r="14" fill="'+P.ink+'"/>','Combined','Klutz wins?!',P.mustard,1.6);
+  h+=txt(640,440,'Before you trust a total,',40,P.cream,{fx:'pop',on:3})+txt(640,494,'ask what is hiding inside it.',46,P.mustard,{fx:'pop',on:4});
+  h+=person(mix(HART,{x:190,y:700,s:0.8,armR:{on:4,a:-150}}))+person(mix(KLUTZ,{x:1090,y:700,s:0.8}));
+  h+=wrap('pop',0,0,trophy(1210,560,0.9),4)+wrap('drop',4,0.2,trophy(262,388,0.8));
+  S.push(h);
+})();
+
+/* ---------- timeline ---------- */
+var OFF=[0,8.046,21.447,30.851,37.773,47.334,61.44,68.911],TOTAL=79.75;
+var BEATS=[[0.4,2.0,5.1],[0.3,3.2,7.0,9.6,11.1],[0.1,1.0,2.7,7.0,8.0],[0.1,1.4,6.0],[0.1,2.4,5.2,6.9],[0.1,2.5,4.4,6.8,8.8,10.4,12.4],[0.3,2.8,4.5],[0.1,2.3,6.5,8.8]];
+var NAMES=["Meet the doctors","Doctor of the year","Look closer","Heart surgery","Band-aids","What each was given","Mix them together","Simpson’s paradox"];
+var CAP=[
+ [[0,"Meet two doctors."],[1.9,"Doctor Hart is a brilliant heart surgeon."],[5.0,"Doctor Klutz once lost a fight with a stapler."]],
+ [[0,"The hospital has to pick its doctor of the year."],[3.1,"So the manager checks the success rates."],[5.9,"Doctor Klutz: eighty-three percent."],[8.5,"Doctor Hart: seventy-three percent."],[11.0,"The trophy goes to Doctor Klutz."]],
+ [[0,"But wait. Let’s look closer."],[2.6,"Each doctor did one hundred procedures."],[5.5,"Only two kinds: heart surgery, and removing band-aids."]],
+ [[0,"Heart surgery."],[1.3,"Doctor Hart succeeds seventy percent of the time."],[4.7,"Doctor Klutz: twenty percent."]],
+ [[0,"Band-aids."],[1.3,"Doctor Hart: one hundred percent."],[4.1,"Doctor Klutz: ninety."],[6.0,"Yes. He sometimes fails at removing a band-aid."]],
+ [[0,"So Hart is better at both."],[2.4,"How does Klutz win overall?"],[4.4,"Look at what each of them was given."],[6.7,"Hart did ninety heart surgeries, and ten band-aids."],[10.4,"Klutz did ninety band-aids, and only ten heart surgeries."]],
+ [[0,"Klutz spent the year on easy cases."],[2.7,"Hart got the hard ones."],[4.4,"Mix them together, and the worse doctor looks better."]],
+ [[0,"This is Simpson’s paradox."],[2.3,"A pattern in every group can reverse when the groups are combined."],[6.5,"So before you trust a total, ask what is hiding inside it."]]
+];
+
+var $=function(id){return document.getElementById(id)};
+var stage=$("stage"),aud=$("aud"),overlay=$("overlay"),capEl=$("caption"),player=$("player");
+var html='<defs><filter id="rough" x="-8%" y="-8%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".04" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="5" result="d"/><feOffset in="d" dx="4" dy="5" result="o"/><feColorMatrix in="o" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .28 0" result="s"/><feMerge><feMergeNode in="s"/><feMergeNode in="d"/></feMerge></filter></defs>';
+for(var i=0;i<S.length;i++) html+='<g class="scene" id="sc'+i+'">'+S[i]+'</g>';
+stage.innerHTML=html;
+var sceneEls=[],fxEls=[];
+for(i=0;i<S.length;i++){sceneEls.push($("sc"+i));fxEls.push([].slice.call(sceneEls[i].querySelectorAll("[data-on]")));}
+
+var dots=$("dots");
+NAMES.forEach(function(n,k){var b=document.createElement("button");b.type="button";b.textContent=k+1;b.setAttribute("aria-label","Scene "+(k+1)+": "+n);b.addEventListener("click",function(){seek(OFF[k]+0.01);});dots.appendChild(b);});
+
+var cur=-1,playing=false,useTimer=false,t0=0,tPaused=0,ended=false,raf=0;
+var forced=null;window.__frame=function(t){forced=t;render();};window.__cap={OFF:OFF,TOTAL:TOTAL};function now(){if(forced!==null)return forced;if(!useTimer)return aud.currentTime;return playing?Math.min(TOTAL,(performance.now()-t0)/1000):tPaused;}
+function fmt(s){s=Math.floor(s);return Math.floor(s/60)+":"+("0"+s%60).slice(-2);}
+function render(){
+  var t=Math.max(0,Math.min(TOTAL-0.01,now())),k=0;
+  for(var j=0;j<OFF.length;j++) if(t>=OFF[j]) k=j;
+  if(k!==cur){
+    if(cur>=0){sceneEls[cur].classList.remove("cur");fxEls[cur].forEach(function(e){e.classList.remove("on")});dots.children[cur].classList.remove("cur");}
+    cur=k;sceneEls[k].classList.add("cur");dots.children[k].classList.add("cur");
+    sceneEls[k].getBoundingClientRect(); // let the hidden state land before the beats switch on
+  }
+  var lt=t-OFF[k],beat=0,B=BEATS[k];
+  for(j=0;j<B.length;j++) if(lt>=B[j]) beat=j+1;
+  var els=fxEls[k];
+  for(j=0;j<els.length;j++){var e=els[j],on=+e.getAttribute("data-on"),off=e.getAttribute("data-off");e.classList.toggle("on",beat>=on&&(off===null||beat<+off));}
+  var c=CAP[k],line=c[0][1];for(j=0;j<c.length;j++) if(lt>=c[j][0]) line=c[j][1];
+  if(capEl.textContent!==line) capEl.textContent=line;
+  $("prog").style.width=(t/TOTAL*100)+"%";$("time").textContent=fmt(t)+" / "+fmt(TOTAL);
+}
+function loop(){render();if(playing){if(useTimer&&now()>=TOTAL){finish();return;}raf=requestAnimationFrame(loop);}}
+function setPlaying(p){playing=p;$("bplay").textContent=p?"Pause":"Play";player.classList.toggle("paused",!p);cancelAnimationFrame(raf);if(p){overlay.hidden=true;loop();}else render();}
+function fallback(){if(useTimer)return;useTimer=true;$("note").hidden=false;t0=performance.now()-tPaused*1000;}
+function play(){
+  if(ended){ended=false;seek(0);}
+  if(useTimer){t0=performance.now()-tPaused*1000;setPlaying(true);return;}
+  var pr;try{pr=aud.play();}catch(e){tPaused=aud.currentTime||0;fallback();setPlaying(true);return;}
+  setPlaying(true);
+  if(pr&&pr.catch) pr.catch(function(){tPaused=aud.currentTime||0;fallback();t0=performance.now()-tPaused*1000;});
+}
+function pause(){if(useTimer){tPaused=now();}else aud.pause();setPlaying(false);}
+function seek(t){ended=false;if(useTimer){tPaused=t;t0=performance.now()-t*1000;}else{try{aud.currentTime=t;}catch(e){}}render();}
+function finish(){ended=true;if(useTimer)tPaused=TOTAL;setPlaying(false);$("overlaytxt").textContent="Play again";overlay.hidden=false;}
+aud.addEventListener("ended",finish);
+aud.addEventListener("error",function(){tPaused=0;fallback();});
+aud.addEventListener("seeked",render);
+overlay.addEventListener("click",play);
+$("bplay").addEventListener("click",function(){playing?pause():play();});
+$("brestart").addEventListener("click",function(){seek(0);if(!playing)play();});
+$("bcc").addEventListener("click",function(){var on=this.getAttribute("aria-pressed")!=="true";this.setAttribute("aria-pressed",on);capEl.classList.toggle("off",!on);});
+$("bfs").addEventListener("click",function(){try{if(document.fullscreenElement)document.exitFullscreen();else{var p=player.requestFullscreen&&player.requestFullscreen();if(p&&p.catch)p.catch(function(){});}}catch(e){}});
+/* load the narration as a blob so jumping between scenes works on any host */
+function ready(){overlay.disabled=false;$("bplay").disabled=false;$("overlaytxt").textContent="Play episode";}
+overlay.disabled=true;$("bplay").disabled=true;$("overlaytxt").textContent="Loading narration…";
+fetch("audio/narration.mp3").then(function(r){if(!r.ok)throw 0;return r.blob();}).then(function(b){aud.src=URL.createObjectURL(b);ready();}).catch(function(){aud.src="audio/narration.mp3";ready();});
+window.__seek=seek;
+player.classList.add("paused");
+render();
+})();
+</script>
+</body>
+</html>
